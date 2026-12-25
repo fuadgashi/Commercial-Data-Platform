@@ -1,0 +1,40 @@
+/// One-row table holding the moment the model last refreshed. Built in Power Query, so it is set by the refresh that loads the data, and MAX(refresh_model[last_refresh_utc]) is the refresh timestamp, in the client's local time: the hours of BaseOffsetHours ahead of UTC, and one hour more in summer time. Worked out from the UTC clock, so it is the same whether Desktop or the service refreshes.
+table refresh_model
+	isHidden
+	lineageTag: 42f46d6b-ff88-529c-b41e-f563022638fb
+
+	/// The refresh moment, already shifted from UTC to local time.
+	column last_refresh_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 58dd4d7c-9a24-5051-b904-b280838b6613
+		summarizeBy: none
+		sourceColumn: LastRefreshUTC
+
+		annotation SummarizationSetBy = Automatic
+
+	partition refresh_model = m
+		mode: import
+		queryGroup: Infrastructure
+		source =
+				let
+				    // Query group: Infrastructure (docs/model.md, Query groups).
+				    // refresh_model - one row: the moment of the last refresh, in the client's local time.
+				    // No source: the time is read from the clock when the refresh runs.
+				    UtcNow = DateTimeZone.RemoveZone(DateTimeZone.UtcNow()),
+				    CurrentYear = Date.Year(UtcNow),
+				    // The last Sunday of a month: its 31st, less the days since Sunday (Date.DayOfWeek with Sunday as day 0).
+				    March31 = #datetime(CurrentYear, 3, 31, 0, 0, 0),
+				    October31 = #datetime(CurrentYear, 10, 31, 0, 0, 0),
+				    SummerStart = March31 - #duration(Date.DayOfWeek(March31, Day.Sunday), 0, 0, 0) + #duration(0, 1, 0, 0),
+				    SummerEnd = October31 - #duration(Date.DayOfWeek(October31, Day.Sunday), 0, 0, 0) + #duration(0, 1, 0, 0),
+				    // Example value: the hours of the client's time zone ahead of UTC; summer time adds an hour.
+				    BaseOffsetHours = 1,
+				    OffsetHours = if UtcNow >= SummerStart and UtcNow < SummerEnd then BaseOffsetHours + 1 else BaseOffsetHours,
+				    LocalTime = UtcNow + #duration(0, OffsetHours, 0, 0),
+				    RefreshRow = #table(type table [LastRefreshUTC = DateTime.Type], {{LocalTime}})
+				in
+				    RefreshRow
+
+	annotation PBI_ResultType = Table
+

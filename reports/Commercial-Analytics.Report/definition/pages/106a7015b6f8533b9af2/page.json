@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "106a7015b6f8533b9af2",
+  "displayName": "Actual",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "36fdb3ded5575fefbd43",
+      "target": "04549bf0908d52368317",
+      "type": "DataFilter"
+    },
+    {
+      "source": "36fdb3ded5575fefbd43",
+      "target": "b99298702cad58b59dbb",
+      "type": "DataFilter"
+    }
+  ]
+}

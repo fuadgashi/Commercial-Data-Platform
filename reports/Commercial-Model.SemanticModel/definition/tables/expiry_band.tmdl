@@ -1,0 +1,51 @@
+/// The expiry groups of the lots of Contoso's stock: a fixed list that filters store_stock_lot. The gold notebook puts each lot in one group.
+table expiry_band
+	lineageTag: 9d2c9f92-db0d-54f4-98fa-1718251921f3
+
+	/// The group's name. It is data, so it reads the same in every language, as the bands of product_band do.
+	column expiry_band
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: ef76fc5a-d035-5f0f-945d-33119b15280c
+		summarizeBy: none
+		sourceColumn: expiry_band
+		sortByColumn: expiry_band_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The group's number, set in gold (EXPIRY_BAND_MONTHS), and its order, the most urgent first. Sorts expiry_band.
+	column expiry_band_no
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e9a6b815-9c9c-5e1c-9241-d7b4f6dccd50
+		summarizeBy: none
+		sourceColumn: expiry_band_no
+
+		annotation SummarizationSetBy = Automatic
+
+	partition expiry_band = m
+		mode: import
+		queryGroup: Infrastructure
+		source =
+				let
+				    // Query group: Infrastructure (docs/model.md, Query groups).
+				    // The names of the expiry groups - a fixed list, no source. The gold notebook decides the group of a lot (EXPIRY_BAND_MONTHS);
+				    // a change of the months there changes the names here. the names are the same for every reader.
+				    Source = #table(
+				        type table [expiry_band_no = Int64.Type, expiry_band = text],
+				        {
+				            {1, "Expired"},
+				            {2, "Up to 6 months"},
+				            {3, "6–12 months"},
+				            {4, "Over 12 months"},
+				            {5, "No date"}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

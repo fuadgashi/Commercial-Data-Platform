@@ -1,0 +1,45 @@
+/// The retailers' k-means clusters, worked out at the refresh: four clusters on the last twelve whole months of the sell-out, by the value bought and the products bought. A the strongest, D the weakest. The retailer table reads its Cluster column from here (docs/business-rules.md, Groups and matrix).
+table retailer_cluster
+	isHidden
+	lineageTag: 76a83648-083e-5034-b8ff-76316b680516
+
+	/// The retailer (its tax number). Only the retailers named in the sell-out of the last twelve whole months are here.
+	column tax_no
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b3c4fb67-2b5f-5912-a482-2cd2f5dd6471
+		summarizeBy: none
+		sourceColumn: [tax number]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The retailer's cluster, A the strongest to D the weakest.
+	column cluster
+		dataType: string
+		isHidden
+		lineageTag: 4836a098-9a67-50d9-adb2-0caa091b1842
+		summarizeBy: none
+		sourceColumn: [Cluster]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition retailer_cluster = calculated
+		mode: import
+		source =
+				VAR _points =
+					FILTER(
+						ADDCOLUMNS(
+							VALUES( sell_out[tax_no] ),
+							"@Sales", CALCULATE( TwelMonthFull( [Sales Value] ), data_set[data_set_order] = 2 ),
+							"@Products", CALCULATE( TwelMonthFull( [Products Count] ), data_set[data_set_order] = 2 )
+						),
+						NOT ISBLANK( sell_out[tax_no] ) && [@Sales] > 0 && [@Products] > 0
+					)
+				VAR _ranked = KMeans4( SELECTCOLUMNS( _points, "@Key", sell_out[tax_no], "@A", LOG10( [@Sales] ), "@B", [@Products] ) )
+				RETURN
+					-- the retailers' letters run down: A the strongest, the client's order
+					SELECTCOLUMNS( _ranked, "tax number", [@Key], "Cluster", SWITCH( [@Rank], 1, "A", 2, "B", 3, "C", "D" ) )
+
+	annotation PBI_Id = be858d5843a5f5b889feb6dc27333740
+

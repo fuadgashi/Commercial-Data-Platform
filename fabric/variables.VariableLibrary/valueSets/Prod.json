@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
+  "name": "Prod",
+  "variableOverrides": [
+    {
+      "name": "workspace_id",
+      "value": "YOUR-WORKSPACE-ID"
+    },
+    {
+      "name": "bronze_lakehouse_id",
+      "value": "YOUR-BRONZE-LAKEHOUSE-ID"
+    },
+    {
+      "name": "silver_lakehouse_id",
+      "value": "YOUR-SILVER-LAKEHOUSE-ID"
+    },
+    {
+      "name": "gold_lakehouse_id",
+      "value": "YOUR-GOLD-LAKEHOUSE-ID"
+    },
+    {
+      "name": "report_workspace_id",
+      "value": "YOUR-REPORT-WORKSPACE-ID"
+    },
+    {
+      "name": "semantic_model_id",
+      "value": "YOUR-SEMANTIC-MODEL-ID"
+    }
+  ]
+}

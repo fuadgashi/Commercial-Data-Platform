@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "notebook_bronze_sharepoint"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8addae27-6b9f-5891-a525-7d7d8e0744ce"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "notebook_silver_business_central",
+    "description": "Silver layer of Business Central: the bronze tables in TABLES, columns kept, renamed and cast."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "88147435-f9f4-5b1f-ab8e-a5106b855de5"
+  }
+}

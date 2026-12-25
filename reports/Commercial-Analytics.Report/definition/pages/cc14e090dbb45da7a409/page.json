@@ -1,0 +1,46 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "cc14e090dbb45da7a409",
+  "displayName": "Market",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "3ed5562334b857bf9b65",
+      "target": "f305e3bc9dd65a2ba16c",
+      "type": "DataFilter"
+    },
+    {
+      "source": "3ed5562334b857bf9b65",
+      "target": "50bc630df30a5821b1aa",
+      "type": "DataFilter"
+    },
+    {
+      "source": "3ed5562334b857bf9b65",
+      "target": "5ee062b4384756c5b6bc",
+      "type": "DataFilter"
+    },
+    {
+      "source": "3ed5562334b857bf9b65",
+      "target": "1c39c8721c8f52bd87fb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "50bc630df30a5821b1aa",
+      "target": "1c39c8721c8f52bd87fb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "50bc630df30a5821b1aa",
+      "target": "5ee062b4384756c5b6bc",
+      "type": "DataFilter"
+    },
+    {
+      "source": "50bc630df30a5821b1aa",
+      "target": "f305e3bc9dd65a2ba16c",
+      "type": "DataFilter"
+    }
+  ]
+}

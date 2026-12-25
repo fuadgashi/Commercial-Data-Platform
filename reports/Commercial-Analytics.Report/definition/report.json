@@ -1,0 +1,160 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY25SU12",
+      "reportVersionAtImport": {
+        "visual": "2.5.0",
+        "report": "3.1.0",
+        "page": "2.3.0"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "contoso-light.json",
+      "reportVersionAtImport": {
+        "visual": "2.5.0",
+        "report": "3.1.0",
+        "page": "2.3.0"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          },
+          "visible": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "publicCustomVisuals": [
+    "htmlContent443BE3AD55E043BF878BED274D3A6865"
+  ],
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY25SU12",
+          "path": "BaseThemes/CY25SU12.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "close.png",
+          "path": "close.png",
+          "type": "Image"
+        },
+        {
+          "name": "contoso-light.json",
+          "path": "contoso-light.json",
+          "type": "Image"
+        },
+        {
+          "name": "distribution.png",
+          "path": "distribution.png",
+          "type": "Image"
+        },
+        {
+          "name": "globe.png",
+          "path": "globe.png",
+          "type": "Image"
+        },
+        {
+          "name": "menu.png",
+          "path": "menu.png",
+          "type": "Image"
+        },
+        {
+          "name": "package-storage.png",
+          "path": "package-storage.png",
+          "type": "Image"
+        },
+        {
+          "name": "performance-metrics.png",
+          "path": "performance-metrics.png",
+          "type": "Image"
+        },
+        {
+          "name": "product-selling.png",
+          "path": "product-selling.png",
+          "type": "Image"
+        },
+        {
+          "name": "profit-report.png",
+          "path": "profit-report.png",
+          "type": "Image"
+        },
+        {
+          "name": "transaction-history.png",
+          "path": "transaction-history.png",
+          "type": "Image"
+        },
+        {
+          "name": "trend.png",
+          "path": "trend.png",
+          "type": "Image"
+        },
+        {
+          "name": "contoso-logo.png",
+          "path": "contoso-logo.png",
+          "type": "Image"
+        },
+        {
+          "name": "contoso-symbol.jpg",
+          "path": "contoso-symbol.jpg",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  },
+  "slowDataSourceSettings": {
+    "isCrossHighlightingDisabled": false,
+    "isSlicerSelectionsButtonEnabled": false,
+    "isFilterSelectionsButtonEnabled": false,
+    "isFieldWellButtonEnabled": false,
+    "isApplyAllButtonEnabled": false
+  }
+}

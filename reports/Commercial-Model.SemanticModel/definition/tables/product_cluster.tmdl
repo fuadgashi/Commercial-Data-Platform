@@ -1,0 +1,44 @@
+/// The products' k-means clusters, worked out at the refresh: four clusters on the last twelve whole months of the sell-out, by the value sold and the retailers reached. D the strongest, A the weakest. The item table reads its Cluster column from here (docs/business-rules.md, Groups and matrix).
+table product_cluster
+	isHidden
+	lineageTag: 42f2da79-db99-5226-a85b-cc7e438ec770
+
+	/// The product (the item number). Only the products sold in the sell-out in the last twelve whole months are here.
+	column item_no
+		dataType: string
+		isHidden
+		lineageTag: 8234d540-c96a-5c3e-9976-6740bc4e9481
+		summarizeBy: none
+		sourceColumn: [Item No]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The product's cluster, D the strongest to A the weakest.
+	column cluster
+		dataType: string
+		isHidden
+		lineageTag: 018f9a74-6e05-5414-9929-a34f72fa2c83
+		summarizeBy: none
+		sourceColumn: [Cluster]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition product_cluster = calculated
+		mode: import
+		source =
+				VAR _points =
+					FILTER(
+						ADDCOLUMNS(
+							VALUES( sell_out[item_no] ),
+							"@Sales", CALCULATE( TwelMonthFull( [Sales Value] ), data_set[data_set_order] = 2 ),
+							"@Reach", CALCULATE( TwelMonthFull( [Numeric Distribution] ), data_set[data_set_order] = 2 )
+						),
+						[@Sales] > 0 && [@Reach] > 0
+					)
+				VAR _ranked = KMeans4( SELECTCOLUMNS( _points, "@Key", sell_out[item_no], "@A", LOG10( [@Sales] ), "@B", [@Reach] ) )
+				RETURN
+					-- the products' letters run up: D the strongest, the client's order
+					SELECTCOLUMNS( _ranked, "Item No", [@Key], "Cluster", SWITCH( [@Rank], 1, "D", 2, "C", 3, "B", "A" ) )
+
+	annotation PBI_Id = 0ac0b38906a86f6788a549b06fa4e2f9
+

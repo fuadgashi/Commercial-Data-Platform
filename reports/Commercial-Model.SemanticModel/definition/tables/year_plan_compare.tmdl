@@ -1,0 +1,135 @@
+/// Switches the measure on a visual between the prior-year, plan and current-year views, and the index and variance comparisons between them. Generic over whichever measure is selected, including the Value / Quantity field parameter. Items call the function library directly on SELECTEDMEASURE(), unguarded by repo convention, so do not place this column on a visual alongside a text measure such as one from label_measures. The plan exists for sales value and quantity only: for the sell-out the sales agents' plan excl. VAT; for Contoso's own sales the distributors' plan incl. VAT plus the other customers' own sales this year to date (Sales Plan). Any other measure shows it blank. A measure of a tooltip panel, named after the panel (Plan …), and any measure that returns text (the labels, the HTML and User Culture, which the formats read), pass through every item and its format untouched, so the panel shows its own figures and labels whichever column of a matrix is hovered. Every item sets its own format string, so the matrices show full numbers (#,0, +#,0 for the differences, the arrow % for the indexes) even though the measures format compact through NumberFormat; a measure formatted as a percentage keeps its own format, and its differences show as signed percentages.
+table year_plan_compare
+	lineageTag: fbad7fb1-dc6b-51f5-8c5d-b6e3654c9337
+
+	calculationGroup
+
+		/// The selected measure over the prior year, for the window the date slicer selects. Same unit as the selected measure.
+		calculationItem 'Prior Year' =
+				-- a measure of a tooltip panel (Plan …) and a measure that returns text pass through untouched: the panel shows its own figures, labels and formats whichever column is hovered
+				IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    PrevYear(SELECTEDMEASURE())
+				)
+
+			formatStringDefinition =
+					IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(),
+					    -- a percentage keeps its own format; any other measure shows the full number
+					    IF( CONTAINSSTRING( SELECTEDMEASUREFORMATSTRING(), "%" ), SELECTEDMEASUREFORMATSTRING(), "#,0" )
+					)
+
+		/// The plan for the selected measure (sales value or quantity): for the sell-out the sales agents' plan excl. VAT, by month, from the plan workbook; for Contoso's own sales the distributors' plan incl. VAT plus the other customers' own sales this year to date (Sales Plan). Follows the date slicer, so selecting an in-progress period returns that whole period's plan. Blank for any other measure.
+		calculationItem Plan =
+				-- a measure of a tooltip panel (Plan …) and a measure that returns text pass through untouched: the panel shows its own figures, labels and formats whichever column is hovered
+				IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    IF(
+					        ISSELECTEDMEASURE( [Sales Value] ), [Sales Plan],
+					        IF( ISSELECTEDMEASURE( [Sales Quantity] ), [Sales Plan Quantity] )
+					    )
+				)
+
+			formatStringDefinition =
+					IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(),
+					    -- a percentage keeps its own format; any other measure shows the full number
+					    IF( CONTAINSSTRING( SELECTEDMEASUREFORMATSTRING(), "%" ), SELECTEDMEASUREFORMATSTRING(), "#,0" )
+					)
+
+		/// The selected measure for the current year through today. Clamped to today however far past it the slicer reaches. Same unit as the selected measure.
+		calculationItem 'Actual Year' =
+				-- a measure of a tooltip panel (Plan …) and a measure that returns text pass through untouched: the panel shows its own figures, labels and formats whichever column is hovered
+				IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    YearToDay(SELECTEDMEASURE())
+				)
+
+			formatStringDefinition =
+					IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(),
+					    -- a percentage keeps its own format; any other measure shows the full number
+					    IF( CONTAINSSTRING( SELECTEDMEASUREFORMATSTRING(), "%" ), SELECTEDMEASUREFORMATSTRING(), "#,0" )
+					)
+
+		/// Percentage difference between current-year-to-date and prior year for the selected measure. Direction is carried by the trend arrow, not a minus sign. See Ind. Plan for how the two windows interact with the date slicer.
+		calculationItem 'Index PY' =
+				-- a measure of a tooltip panel (Plan …) and a measure that returns text pass through untouched: the panel shows its own figures, labels and formats whichever column is hovered
+				IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    VAR _actual_year = YearToDay(SELECTEDMEASURE())
+				    VAR _prior_year = PrevYear(SELECTEDMEASURE())
+				    RETURN
+				    IndexDif(_actual_year,_prior_year)
+				)
+
+			formatStringDefinition =
+					IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(),
+					    IndexFormat(SELECTEDMEASURE(), 0)
+					)
+
+		/// Value difference between current-year-to-date and prior year for the selected measure. Same unit as the selected measure, shown with a sign: +596 above, -596 below, 0 when equal.
+		calculationItem 'Variance PY' =
+				-- a measure of a tooltip panel (Plan …) and a measure that returns text pass through untouched: the panel shows its own figures, labels and formats whichever column is hovered
+				IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    VAR _actual_year = YearToDay(SELECTEDMEASURE())
+				    VAR _prior_year = PrevYear(SELECTEDMEASURE())
+				    RETURN
+				    ValueVariance(_actual_year,_prior_year)
+				)
+
+			formatStringDefinition =
+					IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(),
+					    -- a difference of percentages is shown as a percentage with its sign: + or -
+					    IF( CONTAINSSTRING( SELECTEDMEASUREFORMATSTRING(), "%" ), "+0.00%;-0.00%;0.00%", "+#,0;-#,0;#,0" )
+					)
+
+		/// Percentage difference between actual-to-date and the plan for the selected window. The plan follows the date slicer; the actual is clamped to today. A completed period therefore compares like-for-like, an in-progress period compares actual-so-far against that whole period's plan (the pacing view), and setting the slicer end to today forces like-for-like on demand. Deliberate: do not wrap the plan in YearToDay, that would remove the pacing view entirely.
+		calculationItem 'Index Plan' =
+				-- a measure of a tooltip panel (Plan …) and a measure that returns text pass through untouched: the panel shows its own figures, labels and formats whichever column is hovered
+				IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    VAR _plan = IF(
+					        ISSELECTEDMEASURE( [Sales Value] ), [Sales Plan],
+					        IF( ISSELECTEDMEASURE( [Sales Quantity] ), [Sales Plan Quantity] )
+					    )
+				    VAR _actual_year = YearToDay ( SELECTEDMEASURE () )
+				    RETURN
+				        -- a customer whose sales stand in for its plan is exactly on plan: IndexDif would read a negative plan as +100%
+				        IF( NOT ISBLANK( _actual_year ) && NOT ISBLANK( _plan ) && ROUND( _actual_year - _plan, 2 ) = 0, 0, IndexDif ( _actual_year, _plan ) )
+				)
+
+			formatStringDefinition =
+					IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(),
+					    IndexFormat(SELECTEDMEASURE(), 0)
+					)
+
+		/// Value difference between actual-to-date and the plan for the selected window, in the selected measure's unit, shown with a sign (+596 / -1,561). Same deliberate window behaviour as Ind. Plan: the plan follows the slicer, the actual is clamped to today.
+		calculationItem 'Variance Plan' =
+				-- a measure of a tooltip panel (Plan …) and a measure that returns text pass through untouched: the panel shows its own figures, labels and formats whichever column is hovered
+				IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    VAR _plan = IF(
+					        ISSELECTEDMEASURE( [Sales Value] ), [Sales Plan],
+					        IF( ISSELECTEDMEASURE( [Sales Quantity] ), [Sales Plan Quantity] )
+					    )
+				    VAR _actual_year = YearToDay ( SELECTEDMEASURE () )
+				    RETURN
+				        IF( ISBLANK( _plan ), BLANK(), ValueVariance ( _actual_year, _plan ) )
+				)
+
+			formatStringDefinition =
+					IF( LEFT( SELECTEDMEASURENAME(), 5 ) = "Plan " || ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(),
+					    -- a difference of percentages is shown as a percentage with its sign: + or -
+					    IF( CONTAINSSTRING( SELECTEDMEASUREFORMATSTRING(), "%" ), "+0.00%;-0.00%;0.00%", "+#,0;-#,0;#,0" )
+					)
+
+	column year_plan_compare
+		dataType: string
+		lineageTag: 1c9bc54b-5140-5fcc-bc2d-5376de8fc54d
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordinal
+		dataType: int64
+		formatString: 0
+		lineageTag: 202a9490-b99e-5c86-9f73-b238267eea43
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+

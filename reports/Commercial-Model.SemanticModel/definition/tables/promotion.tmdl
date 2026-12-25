@@ -1,0 +1,111 @@
+/// The promotional activities Contoso runs with the distributors: one row per item, period and quantity step (the quantity a retailer buys and the discount it then earns), from the workbooks in the promotions folder on SharePoint. The file is updated monthly by Contoso; a period with no workbook shows no promotion.
+table promotion
+	lineageTag: 662a6dc5-7865-5c15-a90e-07d54e475b8a
+
+	/// First day of the promotion. Joins to date.
+	column start_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 5df0f4c6-a50a-5095-8afd-bb1e77d62204
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Last day of the promotion (inactive relationship to date).
+	column end_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 40d553be-2135-5acd-b759-b9da96e874ed
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// The item on promotion. Joins to item.
+	column item_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 4189a79b-cac6-5933-9099-bfa66ed7c5a3
+		summarizeBy: none
+		sourceColumn: item_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The quantity step: the packs of the item a retailer buys in a day from which the step's discount applies.
+	column quantity_step
+		dataType: double
+		formatString: 0
+		lineageTag: e96c0df3-c742-5db7-88ef-b334e4f56aeb
+		summarizeBy: none
+		sourceColumn: quantity_step
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The discount the step earns, as a share of the value.
+	column discount
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: cf4942de-99a0-55a1-9927-03af69d6f6b0
+		summarizeBy: none
+		sourceColumn: discount
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Tax number of the retailer the promotion is for, where it names one; empty on every row today, so a promotion holds for every retailer.
+	column tax_no
+		dataType: double
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: c6a0fef3-56d6-5ef6-9a3d-5859c2084137
+		summarizeBy: none
+		sourceColumn: tax_no
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition promotion = m
+		mode: import
+		queryGroup: Dimension
+		source =
+				let
+				    // Query group: Dimension (docs/model.md, Query groups).
+				    // The promotional activities, built in the gold Lakehouse (dbo.promotion) from the workbooks of the folder Promotions,
+				    // one per period, updated by Contoso each month; owned by Contoso. An empty tax_no means every retailer.
+				    // Grain: one row per item, period and quantity step; no key.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        a.[start_date]    AS [start_date],
+				                        a.[end_date]      AS [end_date],
+				                        a.[item_no]       AS [item_no],
+				                        a.[quantity_step] AS [quantity_step],
+				                        a.[tax_no]           AS [tax_no],
+				                        a.[discount]      AS [discount]
+				                    FROM dbo.[promotion] AS a
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {{"start_date", type date}, {"end_date", type date}, {"item_no", type text}, {"quantity_step", type number}, {"tax_no", type number}, {"discount", type number}},
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

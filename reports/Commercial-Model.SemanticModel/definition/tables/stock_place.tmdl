@@ -1,0 +1,79 @@
+/// The places the stock sits, for the stock page's chart: the central store and each supply group of distributors, read from distributor[supply_group] in gold. Disconnected; the Stock Place measures read it.
+table stock_place
+	lineageTag: 44cef1bf-bf95-5332-a731-1b8858bd4168
+
+	/// The place's name: the central store (the label CentralStore), a supply group by its distributors' names. Data, so it reads the same in every language, as the Value-Quantity items do.
+	column place
+		dataType: string
+		lineageTag: 935e2af3-c8f5-5157-ab1d-24024a1074b0
+		summarizeBy: none
+		sourceColumn: place
+		sortByColumn: sort
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The place's order, top to bottom: 1 the central store, then the supply groups by name. Sorts Place.
+	column sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 156cb02a-f502-51c4-b369-37e46079ec4a
+		summarizeBy: none
+		sourceColumn: sort
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The supply group of the distributors the place stands for (distributor[supply_group]); blank for the central store.
+	column supply_group
+		dataType: string
+		isHidden
+		lineageTag: 16403e94-3a41-514d-ae97-b06b1a109772
+		summarizeBy: none
+		sourceColumn: supply_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stock_place = m
+		mode: import
+		queryGroup: Dimension
+		source =
+				let
+				    // Query group: Dimension (docs/model.md, Query groups).
+				    // The places of the stock, built from the gold Lakehouse (dbo.distributor); owned by Contoso. The supply group
+				    // (the distributor whose invoices supply each one) is set in gold.
+				    // Grain: one row per place - the central store, then each supply group of distributors; key: sort.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    -- the central store, first: its name is the text of the label CentralStore (labels, owner 521), as data
+				                    SELECT
+				                        'Central Store'               AS [place],
+				                        CAST(1 AS INT)              AS [sort],
+				                        CAST(NULL AS VARCHAR(100))  AS [supply_group]
+				                    UNION ALL
+				                    -- each supply group, named by its distributors, the supplier first; then by name
+				                    SELECT
+				                        STRING_AGG(d.[distributor], ' + ')
+				                            WITHIN GROUP (ORDER BY CASE WHEN d.[distributor] = d.[supply_group] THEN 0 ELSE 1 END, d.[distributor]) AS [place],
+				                        CAST(1 + ROW_NUMBER() OVER (ORDER BY d.[supply_group]) AS INT) AS [sort],
+				                        d.[supply_group]            AS [supply_group]
+				                    FROM dbo.[distributor] AS d
+				                    GROUP BY d.[supply_group]
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {{"place", type text}, {"sort", Int64.Type}, {"supply_group", type text}},
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

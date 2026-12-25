@@ -1,0 +1,58 @@
+/// The kinds of the commercial credit notes (commercial activities, Product promotion, Tailspin reimbursement, bonus, quarterly, per agreement, per invoice, other), from the shared list CREDIT_KIND of the gold notebook. Filters credit_note.
+table credit_kind
+	lineageTag: 6a8c109c-93dd-5be6-acab-e64b35b2216b
+
+	/// The kind's id, also its order: the order the kinds are tried in. Sorts credit_kind. Joins to credit_note.
+	column credit_kind_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8d46399a-87e1-5017-a51a-28dd1c910089
+		summarizeBy: none
+		sourceColumn: credit_kind_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The kind's name: data, so it reads the same in every language.
+	column credit_kind
+		dataType: string
+		lineageTag: 385c4314-f46e-5055-a3ba-efd7169bbe10
+		summarizeBy: none
+		sourceColumn: credit_kind
+		sortByColumn: credit_kind_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition credit_kind = m
+		mode: import
+		queryGroup: Dimension
+		source =
+				let
+				    // Query group: Dimension (docs/model.md, Query groups).
+				    // The kinds of the commercial credit notes, owned by Contoso: the kinds the gold Lakehouse gives the credit-note lines
+				    // (dbo.credit_note, from the list CREDIT_KIND of the gold notebook). Grain: one row per kind; key: credit_kind_id.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT DISTINCT
+				                        c.[credit_kind_id] AS [credit_kind_id],
+				                        c.[credit_kind]    AS [credit_kind]
+				                    FROM dbo.[credit_note] AS c
+				            ",
+				            CommandTimeout = #duration(0, 0, 5, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {{"credit_kind_id", Int64.Type}, {"credit_kind", type text}},
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

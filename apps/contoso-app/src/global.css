@@ -1,0 +1,271 @@
+@layer fabric-visual-tokens, theme, base, fabric-visuals, components, utilities;
+
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Typeface, DM Sans, served with the app (public/fonts/dm-sans, SIL OFL 1.1).
+   One rule per subset, each with its own unicode-range. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/dm-sans/dmsans-latin.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/dm-sans/dmsans-latin-ext.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* These tokens are consumed directly as CSS variables, so emit them
+   even when no Tailwind utility references them. */
+@theme static {
+  --grid-gap: calc(var(--spacing) * 4);
+  --radius-scale: 1;
+  --color-brand:            #312644;  /* branded surfaces: indigo */
+  --color-brand-foreground: #312644;  /* brand-colored content on standard surfaces */
+  --color-hover:            rgba(49, 38, 68, 0.04);  /* row/cell hover surface in DataGrid + visuals */
+  --color-emphasis-foreground: #312644;  /* page and visual titles, KPI values */
+  --font-page-title: var(--font-heading);
+  --font-page-subtitle: var(--font-base);
+  --font-visual-title: var(--font-heading);
+  --font-visual-subtitle: var(--font-base);
+  --font-data-label: var(--font-base);
+  --text-page-title: var(--text-600);
+  --text-page-title--font-weight: var(--font-weight-semibold);
+  --text-page-subtitle: var(--text-300);
+  --text-page-subtitle--font-weight: var(--font-weight-regular);
+  --text-visual-title: var(--text-400);
+  --text-visual-title--font-weight: var(--font-weight-semibold);
+  --text-visual-subtitle: var(--text-300);
+  --text-visual-subtitle--font-weight: var(--font-weight-regular);
+  --text-data-label: 11px;
+  --text-data-label--font-weight: var(--font-weight-regular);
+  --text-kpi-value: var(--text-600);
+  --text-kpi-value--font-weight: var(--font-weight-bold);
+  /* The routes on the map of the country, AG1, AG2 and so on and FR1, FR2 and so on, told apart also with a colour-vision deficiency */
+  --color-route-1: #6f91fc;
+  --color-route-2: #767117;
+  --color-route-3: #684190;
+  --color-route-4: #d25c8f;
+  --color-route-5: #8ec554;
+}
+
+@theme {
+  /* Color tokens — light theme
+     Usage: bg-*, text-*, border-* (e.g. bg-brand text-on-brand). */
+  /* Light theme */
+  --color-background: #f7f7fb;                                       /* page background */
+  --color-foreground: #212121;                                       /* default text: charcoal */
+
+  --color-card: #ffffff;                                             /* cards: charts sit on white */
+
+  --color-on-brand: #ffffff;                                         /* text/icons on brand surfaces */
+
+  --color-muted: #e9e7f0;                                            /* subtle backgrounds */
+  --color-muted-foreground: #554b6b;                                 /* secondary text */
+
+  --color-accent: #e9e7f0;                                           /* accent highlights */
+
+  --color-destructive: #c6402a;                                      /* errors: status bad */
+  --color-destructive-foreground: #ffffff;
+
+  --color-success: #078a68;                                          /* status good */
+  --color-success-foreground: #ffffff;
+
+  --color-border: #e9e7f0;                                           /* default border */
+  --color-strong-border: #d5d1e0;                                    /* zero line, dividers */
+  --color-ring: #8a85d7;                                             /* focus rings */
+
+  /* Data marks */
+  --color-signal: #8a85d7;                                           /* the one accent shape: scrub line, active tab, last point (chart violet; the lighter violet is too faint on white) */
+  --color-ghost: #918aa3;                                            /* comparison series: prior year */
+  --color-this-year: #312644;                                        /* bars of this year's sales and the plan mark, beside the prior year */
+  --color-last-year: #a39eb8;                                        /* bars of the prior year's sales, beside this year */
+  --color-plan: #db7c07;                                             /* bars and dots of the plan, beside this year and the prior year */
+  --color-good: #078a68;                                             /* status good, always with a label */
+  --color-bad: #c6402a;                                              /* status bad, once per screen */
+  --color-rail: #ffffff;                                             /* navigation rail and tab bar */
+
+  --shadow-container-2:  var(--shadow-xs);
+  --shadow-container-4:  var(--shadow-sm);
+  --shadow-container-8:  var(--shadow-md);
+  --shadow-container-16: var(--shadow-lg);
+
+  --radius-none: 0;
+  --radius-sm: calc(2px * var(--radius-scale));
+  --radius-md: calc(4px * var(--radius-scale));
+  --radius-lg: calc(6px * var(--radius-scale));
+  --radius-xl: calc(8px * var(--radius-scale));
+  --radius-2xl: calc(12px * var(--radius-scale));
+  --radius-3xl: calc(16px * var(--radius-scale));
+  --radius-4xl: calc(24px * var(--radius-scale));
+  --radius-5xl: calc(32px * var(--radius-scale));
+  --radius-6xl: calc(40px * var(--radius-scale));
+  --radius-full: calc(9999px * var(--radius-scale));
+  --radius: calc(6px * var(--radius-scale));
+  --radius-card: 22px;                                               /* chart cards */
+
+  /* Spacing base unit
+     Usage: p-*, m-*, gap-* (e.g. p-4 gap-3) */
+  --spacing: 4px;
+
+  /* Font Sizes — 100-based scale 
+     Usage: text-* (e.g. text-300, text-hero-900) */
+  --text-100: 10px;
+  --text-200: 12px;
+  --text-300: 14px;
+  --text-400: 16px;
+  --text-500: 20px;
+  --text-600: 24px;
+  --text-hero-700: 28px;
+  --text-hero-800: 32px;
+  --text-hero-900: 40px;
+  --text-hero-1000: 68px;
+  --text-hero-1100: 88px;
+
+  /* Line Heights — paired with font sizes
+     Usage: leading-* (e.g. leading-300) */
+  --leading-100: 14px;
+  --leading-200: 16px;
+  --leading-300: 20px;
+  --leading-400: 22px;
+  --leading-500: 28px;
+  --leading-600: 32px;
+  --leading-hero-700: 36px;
+  --leading-hero-800: 40px;
+  --leading-hero-900: 52px;
+  --leading-hero-1000: 92px;
+  --leading-hero-1100: 96px;
+
+  /* Font Weights
+     Usage: font-* (e.g. font-semibold) */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Font Families
+     Usage: font-* (e.g. font-heading, font-base) */
+  --font-heading: "DM Sans", Arial, sans-serif;                      /* Typeface */
+  --font-base: "DM Sans", Arial, sans-serif;
+  --font-monospace: Consolas, 'Courier New', Courier, monospace;     /* code, pre-formatted text */
+  --font-numeric: "DM Sans", Arial, sans-serif;                      /* KPI values, with tabular digits */
+
+  /* Icon Sizes — 100-based scale
+     Usage: icon-size-* custom utility (e.g. icon-size-200) */
+  --icon-size-100: 12px;
+  --icon-size-200: 16px;
+  --icon-size-300: 20px;
+  --icon-size-400: 24px;
+  --icon-size-500: 28px;
+  --icon-size-600: 32px;
+  --icon-size-700: 48px;
+}
+
+@utility icon-size-* {
+  width: --value(--icon-size-*);
+  height: --value(--icon-size-*);
+}
+
+@layer base {
+  .dark {
+    /* Color tokens — dark theme */
+    /* Dark theme */
+    --color-background: #17111f;
+    --color-foreground: #ffffff;
+
+    --color-card: #312644;
+
+    --color-on-brand: #0d0b15;
+
+    --color-muted: #2a223a;
+    --color-muted-foreground: #c0bad3;
+
+    --color-accent: #45385f;
+
+    --color-destructive: #fe5e38;
+    --color-destructive-foreground: #0d0b15;
+
+    --color-success: #27c096;
+    --color-success-foreground: #0d0b15;
+
+    --color-border: #4c3f68;
+    --color-strong-border: #5f4f7d;
+    --color-ring: #9794eb;
+
+    --color-brand:            #9794eb;
+    --color-brand-foreground: #9794eb;
+    --color-hover:            rgba(190, 197, 251, 0.08);
+    --color-emphasis-foreground: #ffffff;
+
+    --color-signal: #9794eb;
+    --color-ghost: #a39eb8;
+    --color-this-year: #9794eb;
+    --color-last-year: #e0e2fe;
+    --color-plan: #ed9235;
+    --color-good: #27c096;
+    --color-bad: #fe5e38;
+    --color-rail: #0d0b15;
+    --color-route-1: #4a6ab7;
+    --color-route-2: #7f6e06;
+    --color-route-3: #b371da;
+    --color-route-4: #b43970;
+    --color-route-5: #8fab40;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-optical-sizing: none;  /* DM Sans text version at every size */
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased font-base;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dark body {
+    background-image: radial-gradient(120% 100% at 80% 10%, #2a223a, #17111f 52%, #0d0b15);
+    background-attachment: fixed;
+  }
+
+  select,
+  input,
+  textarea,
+  button {
+    font-family: inherit;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Safari on an iPhone zooms in on a field with letters below 16 pixels, and stays zoomed in. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  input[type="search"] {
+    min-height: 44px;
+  }
+  /* The negative margin keeps the box around a search field near 44 pixels. */
+  label > input[type="search"] {
+    margin-block: -4px;
+  }
+}

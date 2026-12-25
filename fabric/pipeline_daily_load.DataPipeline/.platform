@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pipeline_daily_load",
+    "description": "Daily load of Contoso: bronze from Business Central and the wholesale ERP, silver from the notebooks of Business Central, the wholesale ERP and the SharePoint files, then gold."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0525e44d-7fdc-5a28-b358-d4d67e2af2cc"
+  }
+}

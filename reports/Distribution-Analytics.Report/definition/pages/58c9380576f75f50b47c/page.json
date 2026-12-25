@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "58c9380576f75f50b47c",
+  "displayName": "Distributors",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "17dfc5d0e1d4579e86b0",
+      "target": "e50804db67cb59839c42",
+      "type": "HighlightFilter"
+    }
+  ]
+}

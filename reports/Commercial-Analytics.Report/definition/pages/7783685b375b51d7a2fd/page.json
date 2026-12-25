@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "7783685b375b51d7a2fd",
+  "displayName": "Partner",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "097d83e228495e4cbefd",
+      "target": "0bd0be068c915e72bd01",
+      "type": "DataFilter"
+    },
+    {
+      "source": "097d83e228495e4cbefd",
+      "target": "2e8fb303378357e09711",
+      "type": "DataFilter"
+    },
+    {
+      "source": "097d83e228495e4cbefd",
+      "target": "32e2a329fdcd522db61e",
+      "type": "DataFilter"
+    },
+    {
+      "source": "32e2a329fdcd522db61e",
+      "target": "2e8fb303378357e09711",
+      "type": "DataFilter"
+    }
+  ]
+}

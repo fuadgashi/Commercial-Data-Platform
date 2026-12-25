@@ -1,0 +1,155 @@
+/// Customer balances at every month end of the reporting window and on the day of the last gold load: one row per customer with a balance and day, with the balance by the age of its open entries, from the Business Central detailed customer ledger. Contoso's invoices carry no payment terms, so the age counts from the posting date of each open entry; the customer's unapplied payments and credits pay its oldest open entries first.
+table balance
+	lineageTag: 68057b90-7c51-5ba8-8b6f-ef19b20eee65
+
+	/// Customer. Joins to customer.
+	column customer_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 035414da-b528-5b89-a4ed-b95befc4087f
+		summarizeBy: none
+		sourceColumn: customer_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The customer's balance as at the last gold load: the sum of its detailed ledger entries (Business Central's Balance LCY). Minus when the customer is in credit. Euro.
+	column balance
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: a51f2507-5f52-5700-bfde-3cf73fa2e052
+		summarizeBy: none
+		sourceColumn: balance
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The part of the balance whose open entries were posted 0 to 30 days before the last gold load, after the customer's unapplied payments and credits pay its oldest open entries. Euro.
+	column balance_0_30_days
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 1f05dd9d-e1c6-5b79-83e3-2c22c25a028c
+		summarizeBy: none
+		sourceColumn: balance_0_30_days
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The part of the balance whose open entries were posted 31 to 60 days before the last gold load, after the customer's unapplied payments and credits pay its oldest open entries. Euro.
+	column balance_31_60_days
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 5dbac81c-fb5e-548e-ab3d-32f8df1f0419
+		summarizeBy: none
+		sourceColumn: balance_31_60_days
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The part of the balance whose open entries were posted 61 to 90 days before the last gold load, after the customer's unapplied payments and credits pay its oldest open entries. Euro.
+	column balance_61_90_days
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 5b3467c7-8055-5c83-8ce3-d97d14983ed4
+		summarizeBy: none
+		sourceColumn: balance_61_90_days
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The part of the balance whose open entries were posted more than 90 days before the last gold load, after the customer's unapplied payments and credits pay its oldest open entries. Euro.
+	column balance_over_90_days
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 09ae1ef0-e681-5d1e-b4a1-0a71aca65044
+		summarizeBy: none
+		sourceColumn: balance_over_90_days
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The balance of a customer whose payments and credits exceed its open entries: minus, else zero. With the four age bands it sums to the balance. Euro.
+	column balance_in_credit
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 7e33d845-1760-5a41-ae57-7ac204037f20
+		summarizeBy: none
+		sourceColumn: balance_in_credit
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The day the balance is at: a month end, or the day of the last gold load. Not related to date: the balance measures choose the day themselves.
+	column balance_date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		isAvailableInMdx: false
+		lineageTag: 55ab299c-ff39-52ea-b0cc-3d4a8b4be762
+		summarizeBy: none
+		sourceColumn: balance_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition balance = m
+		mode: import
+		queryGroup: Fact
+		source =
+				let
+				    // Query group: Fact (docs/model.md, Query groups).
+				    // Customer balances, built in the gold Lakehouse (dbo.balance), owned by Contoso finance / Business Central. Gold sums the detailed
+				    // customer ledger entries as Business Central computes a balance, and splits it by the age of its open entries, at every month end and as at the last load.
+				    // Grain: one row per customer with a balance and day; key: customer_no + balance_date. As at the last load of gold.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        b.[customer_no]          AS [customer_no],
+				                        b.[balance_date]         AS [balance_date],
+				                        b.[balance]              AS [balance],
+				                        b.[balance_0_30_days]    AS [balance_0_30_days],
+				                        b.[balance_31_60_days]   AS [balance_31_60_days],
+				                        b.[balance_61_90_days]   AS [balance_61_90_days],
+				                        b.[balance_over_90_days] AS [balance_over_90_days],
+				                        b.[balance_in_credit]    AS [balance_in_credit]
+				                    FROM dbo.[balance] AS b
+				                    -- Business rule: the month ends from the last day before the reporting window, so a balance can be rolled forward from it,
+				                    -- and the day of the last load
+				                    WHERE b.[balance_date] >= DATEADD(DAY, -1, DATEFROMPARTS(YEAR(GETDATE()) - 1, 1, 1))
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"customer_no", type text},
+				            {"balance_date", type date},
+				            {"balance", type number},
+				            {"balance_0_30_days", type number},
+				            {"balance_31_60_days", type number},
+				            {"balance_61_90_days", type number},
+				            {"balance_over_90_days", type number},
+				            {"balance_in_credit", type number}
+				        },
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

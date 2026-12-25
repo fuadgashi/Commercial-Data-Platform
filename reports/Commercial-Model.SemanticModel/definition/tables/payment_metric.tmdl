@@ -1,0 +1,35 @@
+/// The metric the Payment page shows: the page's metric cards are a slicer on it, and the Payment Metric measures switch on its order (0 Balance, 1 Over 90 Days, 2 DSO, 3 Collected).
+table payment_metric
+	lineageTag: c07a972f-2f69-5a3a-9605-db4d5b9f2aef
+
+	/// The metric's name, as the page's cards show it.
+	column metric
+		dataType: string
+		lineageTag: 83e1ac1a-5bfd-5d79-ad77-994ee8c34ec3
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: metric_order
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The metric's position on the page and in the Payment Metric switch.
+	column metric_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 174b5874-1f25-5247-aea6-ceca25243e7c
+		summarizeBy: none
+		sourceColumn: [Value2]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition payment_metric = calculated
+		mode: import
+		source =
+				{
+				    ("Balance", 0),
+				    ("Over 90 Days", 1),
+				    ("DSO", 2),
+				    ("Receipts", 3)
+				}
+

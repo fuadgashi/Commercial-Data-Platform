@@ -1,0 +1,47 @@
+/// The switch between the report's two data sets: Contoso's own sales (Business Central) and the distributors' sell-out (to retailers). A disconnected table: the measures read the selection and answer from one data set or the other; no table is filtered by it.
+table data_set
+	lineageTag: f9963c19-2591-5a00-9b13-1f1c75c54928
+
+	/// The data set the pages show: Contoso (Contoso's own sales, from Business Central) or Sell-out (the distributors' sales to retailers). Read by the root measures; it filters no table.
+	column data_set
+		dataType: string
+		lineageTag: 9ed262a0-2db1-51ae-9a7a-18983ad6e10e
+		summarizeBy: none
+		sourceColumn: Data Set
+		sortByColumn: data_set_order
+
+		annotation SummarizationSetBy = Automatic
+
+	/// 1 for Contoso, 2 for Sell-out. Sorts data_set and is the number the measures read.
+	column data_set_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2e9aa7cd-8ae6-57b8-8758-1d18bd730a1d
+		summarizeBy: none
+		sourceColumn: Data Set Order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition data_set = m
+		mode: import
+		queryGroup: Infrastructure
+		source =
+				let
+				    // Query group: Infrastructure (docs/model.md, Query groups).
+				    // The switch between the two data sets of the report, a fixed list with no source. The values are the same in every language:
+				    // Contoso (the company's own name) and Sell-out (the term Contoso and its distributors use).
+				    Source = #table(
+				        type table [#"Data Set" = text, #"Data Set Order" = Int64.Type],
+				        {
+				            {"Contoso", 1},
+				            {"Sell-out", 2}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

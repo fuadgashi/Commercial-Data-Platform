@@ -1,0 +1,38 @@
+/// The three series of the Month page's week charts, on whichever measure the chart shows: the prior year, the average week over the last twelve whole months, and the current year. Placed as the chart's legend, so every week chart shows the same three series under the same names. Items call the function library directly on SELECTEDMEASURE() and keep the measure's own format. Precedence 5 (year_plan_compare is 0).
+table week_compare
+	lineageTag: 779c6f5b-940d-5eb7-8b2e-6891b1a85789
+
+	calculationGroup
+		precedence: 5
+
+		/// The selected measure over the prior year, for the window the date slicers select (each week of the month one year back). Same unit as the selected measure.
+		calculationItem 'Prior Year' = PrevYear(SELECTEDMEASURE())
+
+		/// The selected measure per calendar week over the last twelve whole months, the date slicers ignored, so every week of the chart shows the same reference value. A week without a value counts as 0 from the first week with one (AvgWeek). Same unit as the selected measure, per week.
+		calculationItem 'Weekly Average' =
+				-- the date slicers are ignored so the average is one reference value, the same on every week
+				-- of the chart, the weeks still to come included; AvgWeek returns blank when there is no value
+				CALCULATE( TwelMonthFull( AvgWeek( SELECTEDMEASURE() ) ), REMOVEFILTERS( 'date' ) )
+
+		/// The selected measure for the current year through today, for the window the date slicers select. Same unit as the selected measure.
+		calculationItem 'Actual Year' = YearToDay(SELECTEDMEASURE())
+
+	column week_compare
+		dataType: string
+		lineageTag: 837c0379-6db4-53fd-a2fa-1c1d964cc73c
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordinal
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 098fc67b-7631-5324-bf64-b51a731ce108
+		summarizeBy: none
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+

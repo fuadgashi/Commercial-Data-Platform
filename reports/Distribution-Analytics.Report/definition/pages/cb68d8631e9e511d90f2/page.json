@@ -1,0 +1,107 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "cb68d8631e9e511d90f2",
+  "displayName": "DT-Retailer",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "8f7d31c0378a5771a003",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "item"
+              }
+            },
+            "Property": "product_family"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "8b515b7fff8a5a66bf00",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "item"
+              }
+            },
+            "Property": "agent_group"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "8dddf9a9ff7754019bcd",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "item"
+              }
+            },
+            "Property": "description"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "ca55357069e45e64bd14",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "ec605c8cf17754eeba64",
+        "boundFilter": "8f7d31c0378a5771a003",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "item"
+              }
+            },
+            "Property": "product_family"
+          }
+        }
+      },
+      {
+        "name": "eeff9487926654cb86f5",
+        "boundFilter": "8b515b7fff8a5a66bf00",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "item"
+              }
+            },
+            "Property": "agent_group"
+          }
+        }
+      },
+      {
+        "name": "fcf0c349ee5055d7b456",
+        "boundFilter": "8dddf9a9ff7754019bcd",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "item"
+              }
+            },
+            "Property": "description"
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
+  "type": "Drillthrough"
+}

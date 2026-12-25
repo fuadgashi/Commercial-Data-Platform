@@ -1,0 +1,66 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "ac818c7fcda556449e35",
+  "displayName": "Payment",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "e0761ceab85f5c438dca",
+      "target": "22b59d98da525946b112",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e0761ceab85f5c438dca",
+      "target": "9cf57c424d3a5e6a8aad",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e0761ceab85f5c438dca",
+      "target": "06a722547d565191af9b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e0761ceab85f5c438dca",
+      "target": "68738d5ca66154a39aad",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e0761ceab85f5c438dca",
+      "target": "6134d07927a154b39344",
+      "type": "DataFilter"
+    },
+    {
+      "source": "e0761ceab85f5c438dca",
+      "target": "238984d282b35d29a358",
+      "type": "DataFilter"
+    },
+    {
+      "source": "e0761ceab85f5c438dca",
+      "target": "4d994315e30f53ddb728",
+      "type": "DataFilter"
+    },
+    {
+      "source": "e0761ceab85f5c438dca",
+      "target": "b02c36f05cf1546b8a18",
+      "type": "DataFilter"
+    },
+    {
+      "source": "e0761ceab85f5c438dca",
+      "target": "8617ef1b8e025ec09cd2",
+      "type": "DataFilter"
+    },
+    {
+      "source": "8617ef1b8e025ec09cd2",
+      "target": "6134d07927a154b39344",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "4d994315e30f53ddb728",
+      "target": "6134d07927a154b39344",
+      "type": "DataFilter"
+    }
+  ]
+}

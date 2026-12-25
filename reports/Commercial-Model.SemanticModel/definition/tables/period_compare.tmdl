@@ -1,0 +1,60 @@
+/// The selected period against the period before it, for whichever measure a query selects: the period itself this year to today, the same period moved back by its own length in months (PrevPeriod), and the index and the difference between the two. 1 to 10 September compares with 1 to 10 August; August to October compares with May to July; with no date selected, the year so far compares with the same days of the year before. Select one item. Precedence 8 (time_window is 7).
+table period_compare
+	lineageTag: f04501fa-af6d-5815-9cb5-42088abda360
+
+	calculationGroup
+		precedence: 8
+
+		/// The selected measure over the selected period, this year to today (YearToDay).
+		calculationItem 'Current Period' = YearToDay(SELECTEDMEASURE())
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// The selected measure over the previous period: the selected period moved back by its own length in months, keeping the same days (PrevPeriod). January compares with December of the year before.
+		calculationItem 'Prior Period' = YearToDay(PrevPeriod(SELECTEDMEASURE()))
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// Percentage difference of the selected period against the previous period (IndexDif). A text measure passes through untouched.
+		calculationItem 'Index Current/Prior' =
+				IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    VAR _current_period = YearToDay(SELECTEDMEASURE())
+				    VAR _prior_period = YearToDay(PrevPeriod(SELECTEDMEASURE()))
+				    RETURN
+				    IndexDif(_current_period, _prior_period)
+				)
+
+			formatStringDefinition = IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(), IndexFormat(SELECTEDMEASURE(), 0) )
+
+		/// Value difference of the selected period against the previous period, in the unit of the selected measure (ValueVariance). A text measure passes through untouched.
+		calculationItem 'Variance Current/Prior' =
+				IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    VAR _current_period = YearToDay(SELECTEDMEASURE())
+				    VAR _prior_period = YearToDay(PrevPeriod(SELECTEDMEASURE()))
+				    RETURN
+				    ValueVariance(_current_period, _prior_period)
+				)
+
+			formatStringDefinition = IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(), IF( CONTAINSSTRING( SELECTEDMEASUREFORMATSTRING(), "%" ), "+0.00%;-0.00%;0.00%", "+#,0;-#,0;#,0" ) )
+
+	/// The comparison a query selects: the period, the period before, the index, the difference.
+	column period_compare
+		dataType: string
+		lineageTag: cfb0e896-6315-51ab-ba9e-9c6892e857c6
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sort order of the comparison.
+	column ordinal
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6f404dd2-82d2-5007-b371-35571f33e312
+		summarizeBy: none
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+

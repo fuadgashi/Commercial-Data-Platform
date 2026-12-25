@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "e93faafa857950f39b3c",
+  "displayName": "Promotions",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "df5254cf9166576cbb83",
+      "target": "d367f63c062853f9985c",
+      "type": "DataFilter"
+    },
+    {
+      "source": "df5254cf9166576cbb83",
+      "target": "d7d0a2633c1a5082bc84",
+      "type": "DataFilter"
+    },
+    {
+      "source": "2a9aa03676145b8aacc8",
+      "target": "d367f63c062853f9985c",
+      "type": "DataFilter"
+    },
+    {
+      "source": "2a9aa03676145b8aacc8",
+      "target": "d7d0a2633c1a5082bc84",
+      "type": "DataFilter"
+    },
+    {
+      "source": "d7d0a2633c1a5082bc84",
+      "target": "d367f63c062853f9985c",
+      "type": "DataFilter"
+    },
+    {
+      "source": "d367f63c062853f9985c",
+      "target": "d7d0a2633c1a5082bc84",
+      "type": "DataFilter"
+    }
+  ]
+}

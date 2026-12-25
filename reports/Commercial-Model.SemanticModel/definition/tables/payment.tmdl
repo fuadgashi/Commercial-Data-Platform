@@ -1,0 +1,99 @@
+/// Customer payments received in the current and prior year: one row per receipt entry of the customer ledger balanced against a bank account, from Business Central. Money paid back to a customer is not a payment received and is not here.
+table payment
+	lineageTag: d6879df9-14c7-5325-a39f-685a62cfa849
+
+	/// Customer who paid. Joins to customer.
+	column customer_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 5008539f-96b6-504c-9dbf-024011fb8784
+		summarizeBy: none
+		sourceColumn: customer_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Posting date of the receipt. Joins to date.
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		isAvailableInMdx: false
+		lineageTag: 1314c301-5a0a-5ad0-8f3d-e67d9d5d1f27
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Receipt document number.
+	column document_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 0c9cc68f-989c-580b-a8c1-599b7de43b8c
+		summarizeBy: none
+		sourceColumn: document_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Money received from the customer, excl. nothing: a payment carries no VAT split. Euro. Received Payments sums it.
+	column amount
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: ba4da8a1-2c9b-5d88-90ac-a8e9824ba189
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition payment = m
+		mode: import
+		queryGroup: Fact
+		source =
+				let
+				    // Query group: Fact (docs/model.md, Query groups).
+				    // Customer cash receipts, built in the gold Lakehouse (dbo.payment), owned by Contoso finance / Business Central. The receipt
+				    // rules (balanced against a bank account, receipt document types, not reversed, the initial entry's amount) are set in gold.
+				    // Grain: one row per receipt entry of the customer ledger balanced against a bank account; key: document_no + customer_no.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        p.[customer_no] AS [customer_no],
+				                        p.[date]        AS [date],
+				                        p.[document_no] AS [document_no],
+				                        p.[amount]      AS [amount]
+				                    FROM dbo.[payment] AS p
+				                    WHERE
+				                        -- Business rule: reporting window = full prior year + current year to date
+				                        p.[date] >= DATEFROMPARTS(YEAR(GETDATE()) - 1, 1, 1)
+				                        AND p.[date] < DATEADD(DAY, 1, CAST(GETDATE() AS DATE))
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"customer_no", type text},
+				            {"date", type date},
+				            {"document_no", type text},
+				            {"amount", type number}
+				        },
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,14 @@
+/// The SQL analytics endpoint of the gold Lakehouse in the Contoso Prod data workspace: the server every table of the model reads. Text.
+expression pServer = "YOUR-SQL-ANALYTICS-ENDPOINT" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a5a9f300-037f-502b-844a-846457d040e2
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// The gold Lakehouse, the database of pServer; every table of the model reads its schema dbo. Text.
+expression pDatabase = "gold" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c541bee6-dfd9-507f-9bc4-bfe310a383d3
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+

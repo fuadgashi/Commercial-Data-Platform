@@ -1,0 +1,94 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  documents-and-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Documents
+        run: python3 scripts/docs_check.py
+      - name: Fabric items
+        if: success() || failure()
+        run: python3 scripts/fabric_check.py
+      - name: DAX names
+        if: success() || failure()
+        run: python3 scripts/dax_names.py
+      - name: Colours of the changes
+        if: success() || failure()
+        run: python3 scripts/rag_colors.py --check
+      - name: Phone layout
+        if: success() || failure()
+        run: python3 scripts/mobile_check.py --strict
+      - name: Catalogue of the assistant
+        if: success() || failure()
+        run: node scripts/chat-schema.mjs --check
+        working-directory: apps/contoso-app
+  data-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install the packages of the notebooks
+        run: |
+          python -m pip install --require-hashes -r scripts/tests_gold/requirements.txt
+          python -m pip install --require-hashes -r scripts/tests_silver/requirements.txt
+      - name: Business rules of the gold notebook
+        run: python -m unittest discover -b -s scripts/tests_gold
+      - name: Files of the distributors
+        if: success() || failure()
+        run: python -m unittest discover -b -s scripts/tests_silver
+      - name: Model, release, guards and cleaning
+        if: success() || failure()
+        run: python -m unittest discover -b -s scripts/tests
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/contoso-app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Install the packages of the lockfile
+        run: npm ci --ignore-scripts
+      - name: One copy of fabric-visuals-core
+        run: test "$(npm ls @microsoft/fabric-visuals-core --all --parseable | wc -l)" -eq 1
+      - name: Type check
+        run: npx tsc -b
+      - name: Lint
+        run: npx eslint .
+      - name: Unit tests
+        run: npx vitest run
+      - name: Install the packages of the functions
+        run: npm ci --ignore-scripts
+        working-directory: apps/contoso-app/rayfin/functions
+      - name: Type check of the functions
+        run: npx tsc --noEmit -p .
+        working-directory: apps/contoso-app/rayfin/functions

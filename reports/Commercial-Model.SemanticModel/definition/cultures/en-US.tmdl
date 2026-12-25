@@ -1,0 +1,997 @@
+cultureInfo en-US
+	translations
+		model Model
+			table data_set
+				column data_set
+					caption: Data Set
+			table date
+				column year
+					caption: Year
+				column month
+					caption: Month
+				column date
+					caption: Date
+				column quarter
+					caption: Quarter
+				column week
+					caption: Week
+				column day_month
+					caption: Date
+				column month_name
+					caption: Month
+				column month_working_day
+					caption: Day
+				column working_days
+					caption: Working Days
+				column day_year
+					caption: Day of Year
+				column week_month
+					caption: Week of Month
+				column day_initial
+					caption: Day Initial
+				column day_week
+					caption: Weekday No
+				column day
+					caption: Day
+				column month_year
+					caption: Month/Year
+				column week_name
+					caption: Week (Text)
+				column quarter_name
+					caption: Quarter Name
+				column working_day
+					caption: Working Day
+				column working_day_index
+					caption: Working Day No
+				column week_start
+					caption: Week Start
+				column month_pick
+					caption: Month
+			table measure
+				measure 'Index Sales Value Actual/Prior'
+					caption: Ind Prior Year
+				measure 'Variance Sales Value Actual/Prior'
+					caption: Dif Prior Year
+				measure 'Sales Value Actual Year'
+					caption: Sales Current Year
+				measure 'Sales Value Prior Year'
+					caption: Prior Year
+				measure 'Sales Value Prior Year YTD'
+					caption: Prior Year TD
+				measure 'Index Sales Value Actual/Prior YTD'
+					caption: Index
+				measure 'Variance Sales Value Actual/Prior YTD'
+					caption: Difference
+				measure 'Sales Value Twelve Months'
+					caption: 12 Months
+				measure 'Sales Value Actual Year Product Share'
+					caption: Share Current Year
+				measure 'Index Returns Value Actual/Monthly Min'
+					caption: Ind Min Month
+				measure 'Returns Value Actual Year'
+					caption: Current Year
+				measure 'Returns Value Prior Year'
+					caption: Prior Year
+				measure 'Returns Value Prior Year YTD'
+					caption: Prior Year TD
+				measure 'Products Count Actual Year'
+					caption: Products Current Year
+				measure 'Index Products Count Actual/Monthly Max'
+					caption: Ind Max Month
+				measure 'Index Products Count Actual/Prior'
+					caption: Ind Prior Year
+				measure 'Products Count Monthly Max'
+					caption: Max Month
+				measure 'Products Count Prior Year'
+					caption: Prior Year
+				measure 'Products Count Prior Year YTD'
+					caption: Prior Year TD
+				measure 'Index Numeric Distribution Actual/Monthly Max'
+					caption: Ind Max Month
+				measure 'Index Numeric Distribution Actual/Prior'
+					caption: Ind Prior Year
+				measure 'Numeric Distribution Monthly Max'
+					caption: Max Month
+				measure 'Numeric Distribution Actual Year'
+					caption: Retailers Current Year
+				measure 'Numeric Distribution Prior Year'
+					caption: Prior Year
+				measure 'Numeric Distribution Prior Year YTD'
+					caption: Prior Year TD
+				measure 'Index Invoices Count Actual/Monthly Max'
+					caption: Ind Max Month
+				measure 'Index Invoices Count Actual/Prior'
+					caption: Ind Prior Year
+				measure 'Invoices Count Monthly Max'
+					caption: Max Month
+				measure 'Invoices Count Actual Year'
+					caption: Invoices Current Year
+				measure 'Invoices Count Prior Year'
+					caption: Prior Year
+				measure 'Invoices Count Prior Year YTD'
+					caption: Prior Year TD
+				measure 'Index Products per Invoice Actual/Prior'
+					caption: Ind Prior Year
+				measure 'Products per Invoice Actual Year'
+					caption: Current Year
+				measure 'Products per Invoice Prior Year'
+					caption: Prior Year
+				measure 'Variance Sales Value Actual/Plan'
+					caption: Dif Plan
+				measure 'Variance Sales Value Actual/Plan YTD'
+					caption: Dif Plan
+				measure 'Index Ratio Sales Value Actual/Plan'
+					caption: Ind Plan
+				measure 'Index Sales Value Actual/Plan'
+					caption: Ind Plan
+				measure 'Index Sales Value Actual/Plan YTD'
+					caption: Ind Plan
+				measure 'Index Sales Value Projected/Plan'
+					caption: Trend Var
+				measure 'Sales Plan YTD'
+					caption: Plan to Date
+				measure 'Sales Plan Quantity YTD'
+					caption: Packs Plan to Date
+				measure 'Sales Value Projected Year-End'
+					caption: Trend
+				measure 'Gross Margin Actual Year'
+					caption: Margin Current Year
+				measure 'Gross Margin Prior Year'
+					caption: Margin Prior Year
+				measure 'Gross Profit Actual Year'
+					caption: Profit Current Year
+				measure 'Gross Profit Prior Year'
+					caption: Profit Prior Year
+				measure 'Index Gross Margin Actual/Monthly Max'
+					caption: Ind Max Month
+				measure 'Index Gross Margin Actual/Prior'
+					caption: Margin Ind Prior Year
+				measure 'Sales Value'
+					caption: Sales
+				measure 'Sales Cost'
+					caption: Cost of Sales
+				measure 'Gross Margin Monthly Max'
+					caption: Max Month
+				measure 'Returns Value Monthly Min'
+					caption: Min Month
+				measure 'Sales Value Prior Year Product Share'
+					caption: Share Prior Year
+				measure 'Net Price ex VAT Actual Year'
+					caption: Net Price Current Year
+				measure 'Net Price ex VAT Prior Year'
+					caption: Net Price Prior Year
+				measure 'Index Net Price ex VAT Actual/Prior'
+					caption: Ind Price
+				measure 'Gross Margin Prior Year YTD'
+					caption: Prior Year TD
+				measure 'Index Returns Value Actual/Prior'
+					caption: Ind Prior Year
+				measure 'Sales Value ex VAT'
+					caption: Sales No VAT
+				measure 'Index Gross Profit Actual/Prior'
+					caption: Profit Ind Prior Year
+				measure 'Received Payments Actual Year'
+					caption: Current Year
+				measure 'Received Payments Prior Year'
+					caption: Prior Year
+				measure 'Index Received Payments Actual/Prior'
+					caption: Ind Prior Year
+				measure 'Sales Value ex VAT Actual Year'
+					caption: Sales ex VAT Current Year
+				measure 'Sales Value ex VAT Prior Year'
+					caption: Sales ex VAT Prior Year
+				measure 'Index Sales Value ex VAT Actual/Prior'
+					caption: Sales ex VAT Ind Prior Year
+				measure 'Working Days Month To Date'
+					caption: Current Day
+				measure 'Working Days Passed'
+					caption: Past Days
+				measure 'Working Days Remaining'
+					caption: Days Left
+				measure 'Working Days Total'
+					caption: Work Days
+				measure 'Actual Week'
+					caption: Current Week
+				measure 'Month Name Localized'
+					caption: Month
+				measure 'Day Name'
+					caption: Day
+				measure 'Sales Value Actual Year Daily Average'
+					caption: Avg Day
+				measure 'Sales Value Actual Year Monthly Average'
+					caption: Avg Month
+				measure 'Sales Value Actual Year Weekly Average'
+					caption: Avg Week
+				measure 'Index Sales Value Daily Average Actual/Prior'
+					caption: Ind Prior Year
+				measure 'Index Sales Value Monthly Average Actual/Prior'
+					caption: Ind Prior Year
+				measure 'Index Sales Value Weekly Average Actual/Prior'
+					caption: Ind Prior Year
+				measure 'Sales Value Actual Year Daily Max'
+					caption: Max Day
+				measure 'Products per Invoice Actual Year Monthly Max'
+					caption: Max Month
+				measure 'Index Invoices Count Actual/Prior YTD'
+					caption: Ind Prior Year
+				measure 'Index Numeric Distribution Actual/Prior YTD'
+					caption: Ind Prior Year
+				measure 'Index Products Count Actual/Prior YTD'
+					caption: Ind Prior Year
+				measure 'Index Gross Margin Actual/Prior YTD'
+					caption: Ind Prior Year
+				measure 'Index Returns Value Actual/Prior YTD'
+					caption: Ind Prior Year
+				measure 'Plan Target To Date'
+					caption: Plan to Date
+				measure 'Plan Actual Sales'
+					caption: Sales to Date
+				measure 'Plan Variance'
+					caption: Variance to Plan
+				measure 'Plan Index'
+					caption: Plan Achieved
+				measure 'Plan Target'
+					caption: Sales Plan
+				measure 'Plan Sales Trend'
+					caption: Sales Trend
+				measure 'Plan Trend Index'
+					caption: Trend vs Plan
+				measure 'Plan Remaining'
+					caption: Remaining to Plan
+				measure 'Plan Daily Pace'
+					caption: Daily Pace
+				measure 'Plan Daily Need'
+					caption: Daily Need
+				measure 'Plan Working Days Remaining'
+					caption: Working Days Left
+				measure 'Plan Prior Year Sales'
+					caption: Sales Last Year
+				measure 'Plan Growth Actual/Prior'
+					caption: Growth vs Last Year
+				measure 'Sales Value Daily Average Const'
+					caption: Avg Day
+				measure 'Variance Invoices Count Actual/Prior YTD'
+					caption: Difference
+				measure 'Variance Numeric Distribution Actual/Prior YTD'
+					caption: Difference
+				measure 'Variance Products Count Actual/Prior YTD'
+					caption: Difference
+				measure 'Received Payments Monthly Max'
+					caption: Max Month
+				measure 'Received Payments Prior Year YTD'
+					caption: Prior Year TD
+				measure 'Index Received Payments Actual/Prior YTD'
+					caption: Ind Prior Year
+				measure 'Index Received Payments Actual/Monthly Max'
+					caption: Ind Max Month
+				measure 'BCG Sales Actual Year'
+					caption: Sales Current Year
+				measure 'BCG Sales Prior Year YTD'
+					caption: Sales Prior Year TD
+				measure 'BCG Product Growth'
+					caption: Growth
+				measure 'BCG Product Quadrant'
+					caption: Quadrant No
+				measure 'BCG Product Growth Axis'
+					caption: Growth (axis to 300%)
+				measure 'Sales Net Value'
+					caption: Net Sales Value
+				measure 'Sales Quantity'
+					caption: Quantity
+				measure 'Returns Value'
+					caption: Returns
+				measure 'Gross Profit'
+					caption: Profit
+				measure 'Gross Margin'
+					caption: Margin
+				measure 'Numeric Distribution'
+					caption: Customers
+				measure 'Products Count'
+					caption: Products
+				measure 'Invoices Count'
+					caption: Invoices
+				measure 'Products per Invoice'
+					caption: Prod / Inv
+				measure 'Net Price ex VAT'
+					caption: Net Price ex VAT
+				measure 'Invoice Discount'
+					caption: Invoice Discount
+				measure 'Credit Notes'
+					caption: Credit Notes
+				measure 'Total Discount'
+					caption: Total Discount
+				measure 'Discount Share'
+					caption: Discount Share
+				measure 'Received Payments'
+					caption: Payments Received
+				measure Balance
+					caption: Current Balance
+				measure 'Last Sale Date'
+					caption: Last Purchase
+				measure 'Last Payment Date'
+					caption: Last Date
+				measure 'Last Payment Value'
+					caption: Last Payment
+				measure 'BCG Product Relative Share'
+					caption: Relative Share
+				measure 'Sales Plan Product Share'
+					caption: Share Plan
+				measure 'Sales Value Actual Year Customer Share'
+					caption: Share Current Year
+				measure 'Sales Value Prior Year Customer Share'
+					caption: Share Prior Year
+				measure 'Sales Plan Customer Share'
+					caption: Share Plan
+				measure 'Discount Share Actual Year'
+					caption: Current Year
+				measure 'Discount Share Prior Year'
+					caption: Prior Year
+				measure 'Sales Value Last Sale'
+					caption: Last Sale
+				measure 'Sales Value Monthly Max'
+					caption: Max Month
+				measure 'Index Sales Value Actual/Monthly Max'
+					caption: Ind Max Month
+				measure 'Sell-in Value Prior Year YTD'
+					caption: Prior Year TD
+				measure 'Sell-out Value Prior Year YTD'
+					caption: Prior Year TD
+				measure 'Sell-through Actual Year'
+					caption: Sell-through
+				measure 'Sell-in Value'
+					caption: Sell-in Total
+				measure 'Sell-out Value'
+					caption: Sell-out Total
+				measure 'Sell-in Value Actual Year'
+					caption: Sell-in
+				measure 'Sell-out Value Actual Year'
+					caption: Sell-out
+				measure 'Channel Difference Value Actual Year'
+					caption: Difference
+				measure 'Numeric Distribution New Actual Year'
+					caption: New Retailers
+				measure 'Numeric Distribution Lost Actual Year'
+					caption: Lost Retailers
+				measure 'Sales Value per Customer Actual Year'
+					caption: Per Retailer
+				measure 'Sales Value With Customer Share Actual Year'
+					caption: With Retailer
+				measure 'Sales Value Actual Year Distributor Share'
+					caption: Share
+				measure 'Retailers in Band'
+					caption: Retailers
+				measure 'Sales Value in Band'
+					caption: Sell-out
+				measure 'Sales Value in Band Share'
+					caption: Share of Sell-out
+				measure 'Sales Value Change in Band'
+					caption: Change
+				measure 'Months with Sales Actual Year'
+					caption: Months
+				measure 'Customer Main Place'
+					caption: Place
+				measure 'Sales Value per Customer Prior Year YTD'
+					caption: Per Retailer Prior Year
+				measure 'Variance Sales Value per Customer Actual/Prior YTD'
+					caption: Difference
+				measure 'Index Sales Value per Customer Actual/Prior YTD'
+					caption: Index
+				measure 'Products per Customer Actual Year'
+					caption: Products per Retailer
+				measure 'Products per Customer Prior Year YTD'
+					caption: Products per Retailer Prior Year
+				measure 'Variance Products per Customer Actual/Prior YTD'
+					caption: Difference
+				measure 'Index Products per Customer Actual/Prior YTD'
+					caption: Index
+				measure 'Top 10 Percent Customers Share Actual Year'
+					caption: Largest 10%
+				measure 'Top 20 Percent Customers Share Actual Year'
+					caption: Largest 20%
+				measure 'Retailers Eighty Percent Count Actual Year'
+					caption: Retailers for 80%
+				measure 'Retailers Eighty Percent Share Actual Year'
+					caption: Share of Retailers for 80%
+				measure 'Top 3 Products Share Actual Year'
+					caption: Top 3 Products
+				measure 'Top 10 Products Share Actual Year'
+					caption: Top 10 Products
+				measure 'Products New Actual Year'
+					caption: New Products
+				measure 'Products Could Reach More Actual Year'
+					caption: Could Reach More
+				measure 'Retailers Known'
+					caption: Known Retailers
+				measure 'Coverage Actual Year'
+					caption: Coverage
+				measure 'Coverage Prior Year YTD'
+					caption: Coverage Prior Year
+				measure 'Products Known'
+					caption: Known Products
+				measure 'Products Coverage Actual Year'
+					caption: Product Coverage
+				measure 'Products Coverage Prior Year YTD'
+					caption: Product Coverage Prior Year
+				measure 'Numeric Distribution Share Actual Year'
+					caption: Reach
+				measure 'Customers per Product Actual Year'
+					caption: Retailers per Product
+				measure 'Customers per Product Share Actual Year'
+					caption: Average Reach
+				measure 'Products in Band'
+					caption: Products
+				measure 'Sales Value in Product Band'
+					caption: Sell-out
+				measure 'Sales Value in Product Band Share'
+					caption: Share of Sell-out
+				measure 'Products Wide Reach Actual Year'
+					caption: Products in 75%+
+				measure 'Products Wide Reach Sales Share Actual Year'
+					caption: Their Share of Sell-out
+				measure 'Products with Plan Actual Year'
+					caption: With a Plan
+				measure 'Products Under Plan Actual Year'
+					caption: Below Plan
+				measure 'Stock Packs Central Store'
+					caption: Central Store
+				measure 'Stock Packs Production Store'
+					caption: Production Store
+				measure 'Stock Value Central Store'
+					caption: Central Store Value
+				measure 'Stock Value Production Store'
+					caption: Production Store Value
+				measure 'Stock Lot Packs'
+					caption: Packs in Stock
+				measure 'Stock Lot Value'
+					caption: Stock Value
+				measure 'Distributor Stock Count Packs'
+					caption: Packs Counted
+				measure 'Distributor Stock Packs'
+					caption: At the Distributors
+				measure 'Sell-out Packs per Day'
+					caption: Sell-out per Day
+				measure 'Stock Packs Total'
+					caption: Total Stock
+				measure 'Stock Cover Days Total'
+					caption: Cover (days)
+				measure 'Stock Cover Days Central Store'
+					caption: Central Cover (days)
+				measure 'Distributor Stock Cover Days'
+					caption: Distributors' Cover (days)
+				measure 'Stock Place Packs'
+					caption: Packs
+				measure 'Stock Place Cover Days'
+					caption: Days
+				measure 'Sell-out Packs Actual Year'
+					caption: This Year
+				measure 'Sell-out Packs Prior Year'
+					caption: Last Year
+				measure 'Sell-out Packs Prior Year YTD'
+					caption: Last Year to Date
+				measure 'Index Sell-out Packs Actual/Prior YTD'
+					caption: Growth
+				measure 'Sell-out Packs YTG'
+					caption: Forecast to December
+				measure 'Sell-out Packs Prior Year YTG'
+					caption: Last Year, Same Days
+				measure 'Sell-out Packs Projected Year-End'
+					caption: Expected Year
+				measure 'Sell-out Plan Packs'
+					caption: Plan
+				measure 'Index Sell-out Packs Projected/Plan'
+					caption: Expected against Plan
+				measure 'Central Store Balance Year-End'
+					caption: Left in Central Store
+				measure 'Stock Balance Year-End With Production'
+					caption: Left with Production
+				measure 'Products Short Central Store Count'
+					caption: Short at Central Store
+				measure 'Products Short With Production Count'
+					caption: Short with Production
+				measure 'Sell-out Packs'
+					caption: Sell-out Packs
+				measure 'Import Value Latest Year'
+					caption: Import Value
+				measure 'Import Value Prior Year'
+					caption: Import Value, Year Before
+				measure 'Index Import Value Latest/Prior'
+					caption: Growth
+				measure 'Import Packs Latest Year'
+					caption: Packs Imported
+				measure 'Import Packs Prior Year'
+					caption: Packs Imported, Year Before
+				measure 'Index Import Packs Latest/Prior'
+					caption: Growth in Packs
+				measure 'Import Value Latest Year Share'
+					caption: Share
+				measure 'Importers Count Latest Year'
+					caption: Importers
+				measure 'Manufacturers Count Latest Year'
+					caption: Manufacturers
+				measure 'Top 10 Importers Share Latest Year'
+					caption: Top 10 Importers
+				measure 'Top 10 Manufacturers Share Latest Year'
+					caption: Top 10 Manufacturers
+				measure 'Import Packs Contoso Market Latest Year'
+					caption: Market Packs
+				measure 'Sell-out Packs Market Year'
+					caption: Contoso Packs
+				measure 'Contoso Market Share Market Year'
+					caption: Contoso Share
+				measure 'Contoso Market Share Expected Year'
+					caption: Contoso Share, Expected Year
+				measure 'Import Price Latest Year'
+					caption: Price per Pack
+				measure 'Import Price Prior Year'
+					caption: Price per Pack, Year Before
+				measure 'Index Import Price Latest/Prior'
+					caption: Change in Price
+				measure 'Variance Import Value Latest/Prior'
+					caption: Change in Value
+				measure 'Top 10 Importers Share Prior Year'
+					caption: Top 10 Importers, Year Before
+				measure 'Top 10 Manufacturers Share Prior Year'
+					caption: Top 10 Manufacturers, Year Before
+				measure 'Leading Importer Latest Year'
+					caption: Leading Importer
+				measure 'Leading Importer Share Latest Year'
+					caption: Leading Importer's Share
+				measure 'Import Packs Contoso Market Prior Year'
+					caption: Market Packs, Year Before
+				measure 'Index Import Packs Contoso Market Latest/Prior'
+					caption: Market Growth
+				measure 'Import Price Contoso Market Latest Year'
+					caption: Market Price per Pack
+				measure 'Importers Count Contoso Market Latest Year'
+					caption: Importers in the Market
+				measure 'Sell-out Packs Expected Year'
+					caption: Contoso Packs, Expected Year
+				measure 'Importers Count Prior Year'
+					caption: Importers, Year Before
+				measure 'Manufacturers Count Prior Year'
+					caption: Manufacturers, Year Before
+				measure 'Supplier Status Latest Year'
+					caption: Status
+				measure 'Variance Top 10 Importers Share Latest/Prior'
+					caption: Change in Top 10 Importers' Share
+				measure 'List Price ex VAT'
+					caption: Invoiced Price ex VAT
+				measure 'Sales Unit Cost'
+					caption: Unit Cost
+				measure 'Sales Unit Gross Profit'
+					caption: Unit Profit
+				measure 'List Price ex VAT Actual Year'
+					caption: Invoiced Price Current Year
+				measure 'List Price ex VAT Prior Year'
+					caption: Invoiced Price Prior Year
+				measure 'Sales Unit Cost Actual Year'
+					caption: Unit Cost Current Year
+				measure 'Sales Unit Cost Prior Year'
+					caption: Unit Cost Prior Year
+				measure 'Sales Unit Gross Profit Actual Year'
+					caption: Unit Profit Current Year
+				measure 'Card Unit Price'
+					caption: Card Price ex VAT (today)
+				measure 'Card Unit Cost'
+					caption: Card Cost (today)
+				measure 'Card Profit Rate'
+					caption: Card Profit % (today)
+				measure 'Invoice Discount Share'
+					caption: Invoice Discount %
+				measure 'Effective VAT Rate'
+					caption: VAT %
+				measure 'List Price with VAT'
+					caption: Invoiced Price with VAT
+				measure 'Invoice Discount Share Actual Year'
+					caption: Invoice Discount % Current Year
+				measure 'Effective VAT Rate Actual Year'
+					caption: VAT % Current Year
+				measure 'List Price with VAT Actual Year'
+					caption: Invoiced Price with VAT Current Year
+				measure 'Invoice Discount Actual Year'
+					caption: Invoice Discount Current Year
+				measure 'Variance Invoice Discount Actual/Prior YTD'
+					caption: Difference
+				measure 'Index Invoice Discount Actual/Prior YTD'
+					caption: Index
+				measure 'Credit Notes Actual Year'
+					caption: Credit Notes Current Year
+				measure 'Variance Credit Notes Actual/Prior YTD'
+					caption: Difference
+				measure 'Index Credit Notes Actual/Prior YTD'
+					caption: Index
+				measure 'Total Discount Actual Year'
+					caption: Investment Current Year
+				measure 'Variance Total Discount Actual/Prior YTD'
+					caption: Difference
+				measure 'Index Total Discount Actual/Prior YTD'
+					caption: Index
+				measure 'Discount Share Prior Year YTD'
+					caption: Prior Year TD
+				measure 'Index Discount Share Actual/Prior YTD'
+					caption: Index
+				measure 'Promotion Discount Calculated'
+					caption: Calculated Discount
+				measure 'Promotion Discount Paid'
+					caption: Paid Discount
+				measure 'Variance Promotion Discount Paid/Calculated'
+					caption: Difference
+				measure 'Index Promotion Discount Paid/Calculated'
+					caption: Index
+				measure 'Promotion Sales'
+					caption: Sales on Promotion
+				measure 'Promotion Sales Share'
+					caption: Share of Sell-out
+				measure 'Promotion Discount Calculated Rate'
+					caption: Average Discount Calculated
+				measure 'Promotion Discount Paid Rate'
+					caption: Average Discount Paid
+				measure 'Promotion Discount Calculated Share'
+					caption: Share of Total
+				measure 'Numeric Distribution Twelve Months'
+					caption: Customers 12 Months
+				measure 'Products Count Twelve Months'
+					caption: Products 12 Months
+				measure 'Customer Main Place Prior Year'
+					caption: Place Prior Year
+				measure 'First Sale Date'
+					caption: First Purchase
+				measure 'Days Since Last Sale'
+					caption: Days Since Last Purchase
+				measure 'Sales Quantity Actual Year'
+					caption: Packs Current Year
+				measure 'Sales Quantity Prior Year YTD'
+					caption: Packs Prior Year TD
+				measure 'Index Sales Quantity Actual/Prior YTD'
+					caption: Index
+				measure 'Sales Unit Actual Year'
+					caption: Sales Current Year
+				measure 'Sales Unit Prior Year'
+					caption: Prior Year
+				measure 'Sales Plan Unit'
+					caption: Plan
+				measure 'Index Sales Unit Actual/Prior'
+					caption: Ind Prior Year
+				measure 'Index Sales Unit Actual/Prior YTD'
+					caption: Index
+				measure 'Variance Sales Unit Actual/Prior'
+					caption: Dif Prior Year
+				measure 'Index Sales Unit Actual/Plan'
+					caption: Ind Plan
+				measure 'Index Sales Unit Actual/Plan YTD'
+					caption: Ind Plan
+				measure 'Index Ratio Sales Unit Actual/Plan'
+					caption: Ind Plan
+				measure 'Variance Sales Unit Actual/Plan'
+					caption: Dif Plan
+				measure 'Sales Value Actual Year Retailer Share'
+					caption: Share Current Year
+				measure 'Balance 0-30 Days'
+					caption: 0-30 Days
+				measure 'Balance 31-60 Days'
+					caption: 31-60 Days
+				measure 'Balance 61-90 Days'
+					caption: 61-90 Days
+				measure 'Balance Over 90 Days'
+					caption: Over 90 Days
+				measure 'Balance In Credit'
+					caption: In Credit
+				measure 'Balance Previous Month End'
+					caption: Previous Month End
+				measure 'Balance At Period Start'
+					caption: Balance at Start
+				measure 'Balance Change'
+					caption: Balance Change
+				measure 'Balance Open'
+					caption: Open Invoices
+				measure 'Over 90 Share'
+					caption: Over 90 Days Share
+				measure 'Over 90 Share Previous Month End'
+					caption: Over 90 Days Share, Previous Month End
+				measure Invoiced
+					caption: Invoiced
+				measure 'Credit Memos'
+					caption: Credit Memos
+				measure 'Net Credit Sales'
+					caption: Net Credit Sales
+				measure Collected
+					caption: Collected
+				measure 'Collection Rate'
+					caption: Collection Rate
+				measure DSO
+					caption: DSO (days)
+				measure 'DSO Actual Year'
+					caption: DSO
+				measure 'DSO Distributors'
+					caption: Distributors' DSO
+				measure 'Days Since Last Payment'
+					caption: Days Since Last Payment
+				measure 'Not Moving'
+					caption: Not Moving
+				measure 'Payment Metric Value'
+					caption: Value
+				measure 'Payment Metric Comparison'
+					caption: Comparison
+				measure 'Payment Metric Change'
+					caption: Change
+				measure 'Index Payment Metric'
+					caption: Change %
+				measure 'Payment Metric Prior Year'
+					caption: Prior Year
+				measure 'Index Payment Metric Prior Year'
+					caption: Change vs Prior Year %
+				measure 'Payment Metric Gap Prior Year'
+					caption: Gap vs Same Month Prior Year
+				measure 'Payment Metric Gap Prior Year 3 Month Average'
+					caption: 3-Month Average
+				measure 'Balance Change Month End'
+					caption: Change since Month End
+				measure '0-30 Share'
+					caption: 0-30 Days
+				measure '31-60 Share'
+					caption: 31-60 Days
+				measure '61-90 Share'
+					caption: 61-90 Days
+				measure 'Not Moving Customers'
+					caption: Customers
+				measure 'Not Moving Balance'
+					caption: Balance
+				measure 'Not Moving Over 90 Days'
+					caption: Over 90 Days
+				measure 'Not Moving Last Payment Date'
+					caption: Last Payment
+				measure 'Not Moving Days Since Last Payment'
+					caption: Days Since Payment
+				measure 'Sales Volume Effect'
+					caption: Volume Effect
+				measure 'Sales Price Effect'
+					caption: Price Effect
+				measure 'Customers per Product Prior Year YTD'
+					caption: Retailers per Product Prior Year TD
+				measure 'Customers per Product Share Prior Year YTD'
+					caption: Average Reach Prior Year TD
+				measure 'Index Customers per Product Share Actual/Prior YTD'
+					caption: Index
+				measure 'Distributors Count Actual Year'
+					caption: Distributors
+				measure 'Retailers One Distributor Count'
+					caption: From One Distributor
+				measure 'Retailers Two Distributors Count'
+					caption: From Two Distributors
+				measure 'Retailers Three Distributors Count'
+					caption: From Three or More
+				measure 'Sell-out File Monthly'
+					caption: Monthly File
+				measure 'Sell-out File Complete'
+					caption: Complete File
+				measure 'Distributor Stock Products Count'
+					caption: Products in Stock
+			table html
+				measure 'Period Label | HTML'
+					caption: Period
+				measure 'Last Refresh | HTML'
+					caption: Last Refresh
+				measure 'Distribution | HTML'
+					caption: Distribution
+				measure 'Assortment | HTML'
+					caption: Assortment
+				measure 'Orders | HTML'
+					caption: Invoices
+				measure 'Basket | HTML'
+					caption: Basket
+				measure 'Channel Sell-in | HTML'
+					caption: Sell-in
+				measure 'Channel Sell-out | HTML'
+					caption: Sell-out
+				measure 'Channel Sell-through | HTML'
+					caption: Sell-through
+				measure 'Channel Difference | HTML'
+					caption: Difference
+				measure 'Net Sales | HTML'
+					caption: Net Sales
+				measure 'Cost of Sales | HTML'
+					caption: Cost of Sales
+				measure 'Gross Profit | HTML'
+					caption: Gross Profit
+				measure 'Gross Margin | HTML'
+					caption: Gross Margin
+				measure 'Discount Share | HTML'
+					caption: Discount Share
+				measure 'Profit Bridge | HTML'
+					caption: Gross Profit Drivers
+				measure 'Sell-out Growth | HTML'
+					caption: Where the Growth Comes From
+				measure 'Shared Retailers | HTML'
+					caption: Shared Retailers
+				measure 'File Quality | HTML'
+					caption: File Quality
+				measure 'Concentration | HTML'
+					caption: Concentration
+				measure 'Retailers That Stopped | HTML'
+					caption: Retailers That Stopped
+				measure 'Could Reach More | HTML'
+					caption: Could Reach More Retailers
+				measure 'New Products | HTML'
+					caption: New Products
+				measure 'Stock Watch | HTML'
+					caption: Watch
+				measure 'Stock Short | HTML'
+					caption: Not Enough Stock
+				measure 'Market Bridge | HTML'
+					caption: What Changed the Import Value
+				measure 'Importers | HTML'
+					caption: Importers
+				measure 'Manufacturers | HTML'
+					caption: Manufacturers
+				measure 'Top 10 Importers Share | HTML'
+					caption: Top 10 Importers' Share
+				measure 'Top 10 Manufacturers Share | HTML'
+					caption: Top 10 Manufacturers' Share
+				measure 'Contoso Share | HTML'
+					caption: Contoso's Share
+			table year_plan_compare
+				column year_plan_compare
+					caption: Comparison
+			table week_compare
+				column week_compare
+					caption: Week Comparison
+			table time_window
+				column time_window
+					caption: Time Window
+			table period_compare
+				column period_compare
+					caption: Period Comparison
+			table value_quantity
+				column parameter
+					caption: Value / Quantity
+				column parameter_fields
+					caption: Parameter Fields
+			table bcg_quadrant
+				column quadrant
+					caption: Quadrant
+			table refresh_model
+				column last_refresh_utc
+					caption: Last Refresh (UTC)
+			table security
+				column user
+					caption: User
+				column culture
+					caption: Language
+				column privilege
+					caption: Privilege
+				measure 'User Culture'
+					caption: Language
+				measure 'User Privilege'
+					caption: Privilege
+			table payment
+				column document_no
+					caption: Document No
+			table credit_note
+				column document_no
+					caption: Document No
+				column description
+					caption: Description
+			table store_stock
+				column location_code
+					caption: Location
+			table store_stock_lot
+				column store
+					caption: Store
+				column lot
+					caption: Lot
+				column expiry_date
+					caption: Expires
+			table promotion
+				column start_date
+					caption: Start
+				column end_date
+					caption: End
+				column quantity_step
+					caption: From Packs
+				column discount
+					caption: Discount
+			table customs_import
+				column importer_name
+					caption: Importer
+				column class_code
+					caption: Class Code
+				column material
+					caption: Product Family
+				column product_name
+					caption: Product Name
+				column product_form
+					caption: Product Form
+				column variant
+					caption: Variant
+				column package_size
+					caption: Package Size
+				column quantity
+					caption: Quantity
+				column import_price
+					caption: Import Price
+				column total_value_import
+					caption: Total Import Value
+				column manufacturer_name
+					caption: Manufacturer
+				column origin_country
+					caption: Origin Country
+				column usage_group
+					caption: Usage group
+				column primary_segment
+					caption: Primary Segment
+				column secondary_segment
+					caption: Secondary Segment
+				column class_group
+					caption: Class Group
+			table customer
+				column name
+					caption: Name
+				column city
+					caption: Place
+				column customer_type
+					caption: Customer Type
+			table item
+				column description
+					caption: Description
+				column product_family
+					caption: Product Family
+				column inventory_posting_group
+					caption: Inventory Group
+				column agent_group
+					caption: Agent Group
+				column market_family
+					caption: Market Family
+				column cluster
+					caption: Group
+				column fieldrep_group
+					caption: FieldRep Group
+			table retailer
+				column name
+					caption: Retailer
+				column cluster
+					caption: Group
+			table place
+				column place
+					caption: Place
+				column agent
+					caption: Agent
+			table distributor
+				column distributor
+					caption: Distributor
+				column supply_group
+					caption: Supply Group
+			table year_compare
+				column year_compare
+					caption: Year Comparison
+			table retailer_band
+				column band
+					caption: Band
+				column group
+					caption: Group
+				column purchase_frequency
+					caption: Purchase Frequency
+				column products_bought
+					caption: Products Bought
+			table product_band
+				column retailer_reach
+					caption: Reach
+			table expiry_band
+				column expiry_band
+					caption: Expiry
+			table stock
+				column count_date
+					caption: Count Date
+				column month_end
+					caption: Month End
+			table stock_place
+				column place
+					caption: Place
+			table credit_kind
+				column credit_kind
+					caption: Credit Note Kind
+			table fieldrep_place
+				column fieldrep
+					caption: FieldRep
+				column place
+					caption: Place
+

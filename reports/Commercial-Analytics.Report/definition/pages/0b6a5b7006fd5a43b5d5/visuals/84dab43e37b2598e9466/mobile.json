@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.9.0/schema.json",
+  "position": {
+    "x": 0,
+    "y": 115,
+    "z": 3000,
+    "height": 30,
+    "width": 155,
+    "tabOrder": 3000
+  },
+  "objects": {
+    "contentFormatting": [
+      {
+        "properties": {
+          "fontSize": {
+            "expr": {
+              "Literal": {
+                "Value": "11D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "compatibility": []
+  },
+  "visualContainerObjects": {
+    "title": [],
+    "padding": [],
+    "border": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "1D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "general": []
+  }
+}

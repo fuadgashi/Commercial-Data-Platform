@@ -1,0 +1,17 @@
+* text=auto
+
+*.tmdl text eol=crlf
+*.pbip text eol=crlf
+*.pbism text eol=crlf
+*.json text eol=crlf
+apps/contoso-app/package.json text eol=lf
+apps/contoso-app/package-lock.json text eol=lf
+.platform text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+
+# Fabric writes the files under fabric/ and commits the files to GitHub as
+# written; some files carry CRLF inside Git. Git keeps the bytes unchanged.
+fabric/** -text

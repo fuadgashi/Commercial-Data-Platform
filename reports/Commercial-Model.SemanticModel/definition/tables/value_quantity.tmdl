@@ -1,0 +1,49 @@
+/// The switch between sales value and quantity: a field parameter that swaps which measure a visual shows (Sales Value or Sales Quantity of the selected data set).
+table value_quantity
+	lineageTag: eb3657c2-0b45-5112-9c40-9cd781671532
+
+	column parameter
+		lineageTag: 73094495-a9a3-5e12-9dba-331a13c60012
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: parameter_order
+
+		relatedColumnDetails
+			groupByColumn: parameter_fields
+
+		annotation SummarizationSetBy = Automatic
+
+	column parameter_fields
+		isHidden
+		lineageTag: be5aec03-f792-5eb1-8181-1ba7bb035f4b
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: parameter_order
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column parameter_order
+		isHidden
+		formatString: 0
+		lineageTag: b9f6e292-8831-5868-aa59-ef8746213dd7
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition value_quantity = calculated
+		mode: import
+		source =
+				{
+				    ("Value", NAMEOF('measure'[Sales Value]), 0),
+				    ("Quantity", NAMEOF('measure'[Sales Quantity]), 1)
+				}
+
+	annotation PBI_Id = 93027b6ea9008fe0e4791f2bf5b9ee94
+

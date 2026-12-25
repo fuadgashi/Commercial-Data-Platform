@@ -1,0 +1,16 @@
+export * as contosoPeriod from "./period";
+export * as contosoSalesKpis from "./sales-kpis";
+export * as contosoSalesDays from "./sales-days";
+export * as contosoSalesMonths from "./sales-months";
+export * as contosoDayPartners from "./day-partners";
+export * as contosoFilters from "./filters";
+export * as contosoFilterChoices from "./filter-choices";
+export * as contosoItemsKpis from "./items-kpis";
+export * as contosoItemsTable from "./items-table";
+export * as contosoItemPartners from "./item-partners";
+export * as contosoItemRetailers from "./item-retailers";
+export * as contosoItemDetails from "./item-details";
+export * as contosoPartners from "./partners";
+export * as contosoFigureDetail from "./figure-detail";
+export * as contosoSalesWeeks from "./sales-weeks";
+export * as contosoProfit from "./profit";

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "fabbfa3ed7f5561ba80a",
+  "displayName": "BCG Product",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "106e98bf16af509cbc83",
+      "target": "dadf111aadbe577a94d8",
+      "type": "DataFilter"
+    },
+    {
+      "source": "106e98bf16af509cbc83",
+      "target": "08d0a41e0afe51b7ae38",
+      "type": "DataFilter"
+    }
+  ]
+}

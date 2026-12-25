@@ -1,0 +1,113 @@
+/// The sales team: the sell-out without Business Central. Agent sees the whole sell-out and plan; FieldRep only the lines of the field representatives. A user with no privilege, more than one, or one that the role does not serve sees no row of the sell-out, the plan or the customs (docs/security.md, The roles).
+role Sales
+	modelPermission: read
+
+	tablePermission security = [user] = USERPRINCIPALNAME()
+
+	tablePermission payment
+		metadataPermission: none
+
+	tablePermission credit_note
+		metadataPermission: none
+
+	tablePermission store_stock
+		metadataPermission: none
+
+	tablePermission store_stock_lot
+		metadataPermission: none
+
+	tablePermission expiry_band
+		metadataPermission: none
+
+	tablePermission balance
+		metadataPermission: none
+
+	tablePermission customer
+		metadataPermission: none
+
+	tablePermission receivable_movement
+		metadataPermission: none
+
+	tablePermission stock
+		metadataPermission: none
+
+	tablePermission credit_kind
+		metadataPermission: none
+
+	tablePermission plan =
+			// Business rule (Contoso): Agent sees every line, FieldRep the lines of the representatives only, the SKUs of the plan in the places that the representatives cover, any other privilege no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Agent", TRUE(),
+			        "FieldRep", NOT ISBLANK( [fieldrep_place_id] ),
+			        FALSE()
+			    )
+
+	tablePermission customs_import =
+			// Business rule (Contoso): every user of the role sees the customs; a user with no privilege, more than one, or one that the role does not serve sees no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Agent", TRUE(),
+			        "FieldRep", TRUE(),
+			        FALSE()
+			    )
+
+	tablePermission sell_in =
+			// Contoso's own sales do not exist for this role: no row passes. A row filter, not object-level security, so the measures that switch
+			// between the two data sets keep working and read the sell-out. The columns that only Business Central fills are hidden below.
+			FALSE()
+
+		columnPermission customer_no = none
+
+		columnPermission credit_memo_type = none
+
+		columnPermission net_amount = none
+
+		columnPermission cost_amount = none
+
+		columnPermission document_type = none
+
+	tablePermission sell_out =
+			// Business rule (Contoso): Agent sees every line, FieldRep the lines of the representatives only, the SKUs of the plan in the places that the representatives cover, any other privilege no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Agent", TRUE(),
+			        "FieldRep", NOT ISBLANK( [fieldrep_place_id] ),
+			        FALSE()
+			    )
+
+		columnPermission customer_no = none
+
+	tablePermission item
+
+		columnPermission inventory_posting_group = none
+
+		columnPermission card_unit_price = none
+
+		columnPermission card_unit_cost = none
+
+		columnPermission card_profit_rate = none
+
+	annotation PBI_Id = 4b722e920fd9502cfbe3d4026d05cc75
+

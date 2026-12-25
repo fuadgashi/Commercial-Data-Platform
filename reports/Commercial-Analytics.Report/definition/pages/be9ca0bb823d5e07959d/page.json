@@ -1,0 +1,111 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "be9ca0bb823d5e07959d",
+  "displayName": "Responsible",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "921bee1d68535cde8efd",
+        "displayName": "Data set",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "data_set"
+              }
+            },
+            "Property": "data_set"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "data_set",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "data_set"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Sell-out'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User",
+        "isLockedInViewMode": true
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "d01bbc0797b05541b1a1",
+      "target": "41c63f9f2f705d41a361",
+      "type": "DataFilter"
+    },
+    {
+      "source": "41c63f9f2f705d41a361",
+      "target": "d01bbc0797b05541b1a1",
+      "type": "DataFilter"
+    },
+    {
+      "source": "151a971a3f70535ea490",
+      "target": "41c63f9f2f705d41a361",
+      "type": "DataFilter"
+    },
+    {
+      "source": "d01bbc0797b05541b1a1",
+      "target": "2279d6db0d805c92b07c",
+      "type": "DataFilter"
+    },
+    {
+      "source": "d01bbc0797b05541b1a1",
+      "target": "151a971a3f70535ea490",
+      "type": "DataFilter"
+    },
+    {
+      "source": "151a971a3f70535ea490",
+      "target": "2279d6db0d805c92b07c",
+      "type": "DataFilter"
+    },
+    {
+      "source": "2279d6db0d805c92b07c",
+      "target": "151a971a3f70535ea490",
+      "type": "DataFilter"
+    },
+    {
+      "source": "2279d6db0d805c92b07c",
+      "target": "41c63f9f2f705d41a361",
+      "type": "DataFilter"
+    }
+  ]
+}

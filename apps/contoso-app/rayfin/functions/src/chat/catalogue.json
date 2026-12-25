@@ -1,0 +1,2666 @@
+{
+  "model": "Commercial-Model",
+  "source": "Commercial-Data-Platform",
+  "tables": [
+    {
+      "name": "bcg_quadrant",
+      "description": "The four BCG quadrants, for the quadrant slicer of the BCG product page: a disconnected list that BCG Product Quadrant reads."
+    },
+    {
+      "name": "credit_kind",
+      "description": "The kinds of the commercial credit notes (commercial activities, Product promotion, Tailspin reimbursement, bonus, quarterly, per agreement, per invoice, other), from the shared list CREDIT_KIND of the gold notebook. Filters credit_note."
+    },
+    {
+      "name": "credit_note",
+      "description": "Credit notes issued to customers in the current and prior year: one row per posted credit memo line, general-ledger and item lines, from Business Central, with the line's text and its kind. The commercial credits (monthly activities, bonus, rebates) are the discount a distributor gets beyond the invoice discount."
+    },
+    {
+      "name": "customer",
+      "description": "Customers of Business Central: one row per customer, with its city and type. The customers of Contoso's own sales, payments, credit notes and balances; the retailers of the sell-out are in retailer."
+    },
+    {
+      "name": "customs_import",
+      "description": "The customs import records of the national market, one row per import record, from the customs workbooks on SharePoint: who imported which product, how much, at what value, from where. The market the distributors and Contoso sell in."
+    },
+    {
+      "name": "data_set",
+      "description": "The switch between the report's two data sets: Contoso's own sales (Business Central) and the distributors' sell-out (to retailers). A disconnected table: the measures read the selection and answer from one data set or the other; no table is filtered by it."
+    },
+    {
+      "name": "date",
+      "description": "The calendar, one row per day, from the gold Lakehouse (dbo.date): the marked date table that every fact joins."
+    },
+    {
+      "name": "distributor",
+      "description": "The distributors whose sell-out Contoso tracks, one row each: Fabrikam, Litware, Proseware, Adatum and Tailspin. Their own sales (invoices from Contoso) and their sell-out (to retailers) both join here."
+    },
+    {
+      "name": "expiry_band",
+      "description": "The expiry groups of the lots of Contoso's stock: a fixed list that filters store_stock_lot. The gold notebook puts each lot in one group."
+    },
+    {
+      "name": "fieldrep_place",
+      "description": "The places that have a field representative, with the representative: the dimension the representatives' sales and plan are read by (fieldrep > place). A sell-out line or a plan line joins here only when it is the representative's: one of the representatives' SKUs (the representatives' SKUs of dbo.plan) in a place they cover. Every other line has no representative. place reads every line of a place; this table only the representative's (docs/business-rules.md, Plan)."
+    },
+    {
+      "name": "item",
+      "description": "Items of Business Central: one row per item, with its product family and the product groups of the sales agents and of the field representatives. The one product dimension of both data sets."
+    },
+    {
+      "name": "period_compare",
+      "description": "The selected period against the period before it, for whichever measure a query selects: the period itself this year to today, the same period moved back by its own length in months (PrevPeriod), and the index and the difference between the two. 1 to 10 September compares with 1 to 10 August; August to October compares with May to July; with no date selected, the year so far compares with the same days of the year before. Select one item. Precedence 8 (time_window is 7)."
+    },
+    {
+      "name": "place",
+      "description": "The places of the wholesale ERP, the system of Northwind Logistics, with the sales agent covering each: the place of every sell-out line and plan line, and the dimension the agents' figures are read by (every product of the place). A place with no agent shows with a blank agent. The representatives are in fieldrep_place."
+    },
+    {
+      "name": "product_band",
+      "description": "The reach bands of the Reach page: a disconnected list that the band measures read through ProductsInReachBand. A product's reach is the share of the retailers with a purchase this year that bought it."
+    },
+    {
+      "name": "promotion",
+      "description": "The promotional activities Contoso runs with the distributors: one row per item, period and quantity step (the quantity a retailer buys and the discount it then earns), from the workbooks in the promotions folder on SharePoint. The file is updated monthly by Contoso; a period with no workbook shows no promotion."
+    },
+    {
+      "name": "retailer",
+      "description": "The retailers the distributors sell to: one row per tax number, with the name held in the wholesale ERP, the system of Northwind Logistics. A sell-out row whose tax number is not here shows with no retailer name."
+    },
+    {
+      "name": "retailer_band",
+      "description": "The retailer bands of the Retailers page: a disconnected list that the band measures read through CustomersInBand. Group 1 is the share of this year's months a retailer bought in, 2 its change on the prior year, 3 the products it bought. Each visual keeps one group with a hidden visual filter; the two tables show the band under their own column, purchase_frequency and products_bought."
+    },
+    {
+      "name": "stock",
+      "description": "The distributors' stock counts: one row per product (and lot, where the file lists lots) of each stock file a distributor sends, with the day it was counted, the Business Central item and the item card's selling price. Counts only: the stock between two counts is worked out in measures."
+    },
+    {
+      "name": "stock_place",
+      "description": "The places the stock sits, for the stock page's chart: the central store and each supply group of distributors, read from distributor[supply_group] in gold. Disconnected; the Stock Place measures read it."
+    },
+    {
+      "name": "store_stock_lot",
+      "description": "Contoso's stock today by lot: one row per Business Central item number, finished-goods store, lot and expiry date, expired lots included. The lots of an item and store add up to its row in store_stock."
+    },
+    {
+      "name": "time_window",
+      "description": "The time window of whichever measure a query selects, for the chat and the pages of Contoso App. Each item calls the function library on SELECTEDMEASURE(), so an item on a base measure equals the named measure with the same words: Prior Year on Sales Value equals Sales Value Prior Year. Select one item, on a base measure, never on a measure that already carries a window in its name. Precedence 7 (year_compare is 6, week_compare is 5)."
+    }
+  ],
+  "measures": [
+    {
+      "name": "Index Sales Value Actual/Prior",
+      "description": "Percentage difference of sales ([Sales Value]): this year to date against the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Sales\\Value",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Variance Sales Value Actual/Prior",
+      "description": "Difference of sales ([Sales Value]): this year to date less the prior year (the date slicers' window one year back). Euro, signed.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value Actual Year",
+      "description": "Sales ([Sales Value]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value Prior Year",
+      "description": "Sales ([Sales Value]), in the prior year: the date slicers' window one year back, inside last calendar year. Euro.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value Prior Year YTD",
+      "description": "Sales ([Sales Value]), in the prior year up to the same day: the date slicers' window cut at today, one year back (1 January to today's date one year back when no slicer is set). Euro.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Sales Value Actual/Prior YTD",
+      "description": "Percentage difference of sales ([Sales Value]): this year to date against the prior year up to the same day, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Sales\\Value",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Variance Sales Value Actual/Prior YTD",
+      "description": "Difference of sales ([Sales Value]): this year to date less the prior year up to the same day. Euro, signed.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value Twelve Months",
+      "description": "Sales ([Sales Value]), over the rolling twelve whole months before the month in view: the last selected month, or the current month when no date is selected. Whole euro, in a fixed format so it reads on a continuous chart axis. Euro.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value Actual Year Product Share",
+      "description": "A product's share of the sales of the current year to date: its sales over those of all products, whatever the item filters.",
+      "folder": "Sales\\Share",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Returns Value Actual/Monthly Min",
+      "description": "Percentage difference of returns ([Returns Value]): this year to date against the month with the fewest returns of the last twelve complete months, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below. Compared on absolute amounts, so more returns reads as a rise.",
+      "folder": "KPI\\Returns",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Returns Value Actual Year",
+      "description": "Returns ([Returns Value]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro.",
+      "folder": "KPI\\Returns",
+      "format": "#,0"
+    },
+    {
+      "name": "Returns Value Prior Year",
+      "description": "Returns ([Returns Value]), in the prior year: the date slicers' window one year back, inside last calendar year. Euro.",
+      "folder": "KPI\\Returns",
+      "format": "#,0"
+    },
+    {
+      "name": "Returns Value Prior Year YTD",
+      "description": "Returns ([Returns Value]), in the prior year up to the same day: the date slicers' window cut at today, one year back (1 January to today's date one year back when no slicer is set). Euro.",
+      "folder": "KPI\\Returns",
+      "format": "#,0"
+    },
+    {
+      "name": "Products Count Actual Year",
+      "description": "Distinct products sold ([Products Count]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Whole number.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Products Count Actual/Monthly Max",
+      "description": "Percentage difference of distinct products sold ([Products Count]): this year to date against the best calendar month of the last twelve complete months, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "KPI\\Products Count",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Products Count Actual/Prior",
+      "description": "Percentage difference of distinct products sold ([Products Count]): this year to date against the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "KPI\\Products Count",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Products Count Monthly Max",
+      "description": "Distinct products sold ([Products Count]) in its best calendar month of the rolling twelve whole months before the month in view. Whole number.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Products Count Prior Year",
+      "description": "Distinct products sold ([Products Count]), in the prior year: the date slicers' window one year back, inside last calendar year. Whole number.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Products Count Prior Year YTD",
+      "description": "Distinct products sold ([Products Count]), in the prior year up to the same day: the date slicers' window cut at today, one year back (1 January to today's date one year back when no slicer is set). Whole number.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Numeric Distribution Actual/Monthly Max",
+      "description": "Percentage difference of customers with a sale ([Numeric Distribution]): this year to date against the best calendar month of the last twelve complete months, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Numeric Distribution Actual/Prior",
+      "description": "Percentage difference of customers with a sale ([Numeric Distribution]): this year to date against the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Numeric Distribution Monthly Max",
+      "description": "Customers with a sale ([Numeric Distribution]) in its best calendar month of the rolling twelve whole months before the month in view. Whole number.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Numeric Distribution Actual Year",
+      "description": "Customers with a sale ([Numeric Distribution]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Whole number.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Numeric Distribution Prior Year",
+      "description": "Customers with a sale ([Numeric Distribution]), in the prior year: the date slicers' window one year back, inside last calendar year. Whole number.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Numeric Distribution Prior Year YTD",
+      "description": "Customers with a sale ([Numeric Distribution]), in the prior year up to the same day: the date slicers' window cut at today, one year back (1 January to today's date one year back when no slicer is set). Whole number.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Invoices Count Actual/Monthly Max",
+      "description": "Percentage difference of sales invoices ([Invoices Count]): this year to date against the best calendar month of the last twelve complete months, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "KPI\\Invoices Count",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Invoices Count Actual/Prior",
+      "description": "Percentage difference of sales invoices ([Invoices Count]): this year to date against the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "KPI\\Invoices Count",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Invoices Count Monthly Max",
+      "description": "Sales invoices ([Invoices Count]) in its best calendar month of the rolling twelve whole months before the month in view. Whole number.",
+      "folder": "KPI\\Invoices Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Invoices Count Actual Year",
+      "description": "Sales invoices ([Invoices Count]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Whole number.",
+      "folder": "KPI\\Invoices Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Invoices Count Prior Year",
+      "description": "Sales invoices ([Invoices Count]), in the prior year: the date slicers' window one year back, inside last calendar year. Whole number.",
+      "folder": "KPI\\Invoices Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Invoices Count Prior Year YTD",
+      "description": "Sales invoices ([Invoices Count]), in the prior year up to the same day: the date slicers' window cut at today, one year back (1 January to today's date one year back when no slicer is set). Whole number.",
+      "folder": "KPI\\Invoices Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Products per Invoice Actual/Prior",
+      "description": "Percentage difference of product lines per invoice ([Products per Invoice]): this year to date against the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "KPI\\Products per Invoice",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Products per Invoice Actual Year",
+      "description": "Product lines per invoice ([Products per Invoice]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Lines per invoice.",
+      "folder": "KPI\\Products per Invoice",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Products per Invoice Prior Year",
+      "description": "Product lines per invoice ([Products per Invoice]), in the prior year: the date slicers' window one year back, inside last calendar year. Lines per invoice.",
+      "folder": "KPI\\Products per Invoice",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Variance Sales Value Actual/Plan",
+      "description": "Difference of sales ([Sales Value]): this year to date less the plan of the window. Euro, signed. Blank where there is no plan (a distributor with no plan line).",
+      "folder": "Sales\\Plan",
+      "format": "#,0"
+    },
+    {
+      "name": "Variance Sales Value Actual/Plan YTD",
+      "description": "Difference of sales ([Sales Value]): this year to date less the plan up to today. Euro, signed. Blank where there is no plan (a distributor with no plan line).",
+      "folder": "Sales\\Plan",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Ratio Sales Value Actual/Plan",
+      "description": "Ratio of sales ([Sales Value]): this year to date over the plan for the period in the date slicers. 100% is equal; shown with an arrow, ▲ at or above 100%.",
+      "folder": "Sales\\Plan",
+      "format": "0.0%"
+    },
+    {
+      "name": "Index Sales Value Actual/Plan",
+      "description": "Percentage difference of sales ([Sales Value]): this year to date against the plan for the period in the date slicers, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Sales\\Plan",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Sales Value Actual/Plan YTD",
+      "description": "Percentage difference of sales ([Sales Value]): this year to date against the plan up to today, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Sales\\Plan",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Sales Value Projected/Plan",
+      "description": "Percentage difference of the projected year-end sales against the plan for the period in the date slicers, (projection - plan) / plan. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Sales\\Plan",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Plan YTD",
+      "description": "Sales plan ([Sales Plan]) up to today: the date slicers' window within this year, cut at today; the plan lines are dated by working day, so the running month counts the plan of the working days up to today. Euro.",
+      "folder": "Sales\\Plan",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Plan Quantity YTD",
+      "description": "The plan in packs ([Sales Plan Quantity]) up to today, as Sales Plan YTD is in euro: the date slicers' window within this year, cut at today; the plan lines are dated by working day, so the running month counts the plan of the working days up to today. Packs.",
+      "folder": "Sales\\Plan",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value Projected Year-End",
+      "description": "Projected sales at the end of the period: sales this year to date plus the working days left times the daily pace of the last twelve months. Euro.",
+      "folder": "Sales\\Plan",
+      "format": "#,0"
+    },
+    {
+      "name": "Gross Margin Actual Year",
+      "description": "Gross margin ([Gross Margin]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Percentage.",
+      "folder": "Margin\\Ratios",
+      "format": "0.00%;-0.00%;0.00%"
+    },
+    {
+      "name": "Gross Margin Prior Year",
+      "description": "Gross margin ([Gross Margin]), in the prior year: the date slicers' window one year back, inside last calendar year. Percentage.",
+      "folder": "Margin\\Ratios",
+      "format": "0.00%;-0.00%;0.00%"
+    },
+    {
+      "name": "Gross Profit Actual Year",
+      "description": "Gross profit ([Gross Profit]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro.",
+      "folder": "Margin\\Profit",
+      "format": "#,0"
+    },
+    {
+      "name": "Gross Profit Prior Year",
+      "description": "Gross profit ([Gross Profit]), in the prior year: the date slicers' window one year back, inside last calendar year. Euro.",
+      "folder": "Margin\\Profit",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Gross Margin Actual/Monthly Max",
+      "description": "Percentage difference of gross margin ([Gross Margin]): this year to date against the best calendar month of the last twelve complete months, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Margin\\Ratios",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Gross Margin Actual/Prior",
+      "description": "Percentage difference of gross margin ([Gross Margin]): this year to date against the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Margin\\Ratios",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Value",
+      "description": "Sales of the selected data set, on that data set's own basis: Contoso's own sales are the list price x quantity with VAT, before discount, net of credit memos (Business Central); the sell-out is the distributors' quantity x Contoso's price to them, excl. VAT, before discount. The headline sales of the report; no visual title names the basis (docs/model.md, Two bases). Euro.",
+      "folder": "Calculation Roots\\Sales",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Cost",
+      "description": "Cost of Contoso's own sales: the actual cost of the goods from the Business Central value ledger, excl. VAT, net of credit memos. Blank for the sell-out: Contoso does not hold the distributors' cost. Euro.",
+      "folder": "Calculation Roots\\Sales",
+      "format": "#,0"
+    },
+    {
+      "name": "Gross Margin Monthly Max",
+      "description": "Gross margin ([Gross Margin]) in its best calendar month of the rolling twelve whole months before the month in view. Percentage.",
+      "folder": "Margin\\Ratios",
+      "format": "0.00%;-0.00%;0.00%"
+    },
+    {
+      "name": "Returns Value Monthly Min",
+      "description": "Returns ([Returns Value]) in the month with the fewest returns of the rolling twelve whole months before the month in view; returns are stored negative, so that month holds the highest value. Euro.",
+      "folder": "KPI\\Returns",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value Prior Year Product Share",
+      "description": "A product's share of the sales of the prior year: its sales over those of all products, whatever the item filters.",
+      "folder": "Sales\\Share",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Net Price ex VAT Actual Year",
+      "description": "Net price per unit without VAT ([Net Price ex VAT]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro per unit.",
+      "folder": "Prices\\Product Prices",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Net Price ex VAT Prior Year",
+      "description": "Net price per unit without VAT ([Net Price ex VAT]), in the prior year: the date slicers' window one year back, inside last calendar year. Euro per unit.",
+      "folder": "Prices\\Product Prices",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Index Net Price ex VAT Actual/Prior",
+      "description": "Percentage difference of net price per unit without VAT ([Net Price ex VAT]): this year to date against the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Prices\\Product Prices",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Gross Margin Prior Year YTD",
+      "description": "Gross margin, in the prior year up to the same day: the date slicers' window cut at today, one year back (1 January to today's date one year back when no slicer is set). Percentage.",
+      "folder": "Margin\\Ratios",
+      "format": "0.00%;-0.00%;0.00%"
+    },
+    {
+      "name": "Index Returns Value Actual/Prior",
+      "description": "Percentage difference of returns ([Returns Value]): this year to date against the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below. Compared on absolute amounts, so more returns reads as a rise.",
+      "folder": "KPI\\Returns",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Value ex VAT",
+      "description": "Sales of the selected data set, excl. VAT and before discount, on the same basis for both data sets: Contoso's list price x quantity (Business Central), net of credit memos; the sell-out value at Contoso's price to the distributor. Euro.",
+      "folder": "Calculation Roots\\Sales",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Gross Profit Actual/Prior",
+      "description": "Percentage difference of gross profit ([Gross Profit]): this year to date against the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Margin\\Profit",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Received Payments Actual Year",
+      "description": "Received payments ([Received Payments]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro.",
+      "folder": "Receivables\\Payments",
+      "format": "#,0"
+    },
+    {
+      "name": "Received Payments Prior Year",
+      "description": "Received payments ([Received Payments]), in the prior year: the date slicers' window one year back, inside last calendar year. Euro.",
+      "folder": "Receivables\\Payments",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Received Payments Actual/Prior",
+      "description": "Percentage difference of received payments ([Received Payments]): this year to date against the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Receivables\\Payments",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Value ex VAT Actual Year",
+      "description": "Sales without VAT ([Sales Value ex VAT]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro.",
+      "folder": "Sales\\Value ex VAT",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value ex VAT Prior Year",
+      "description": "Sales without VAT ([Sales Value ex VAT]), in the prior year: the date slicers' window one year back, inside last calendar year. Euro.",
+      "folder": "Sales\\Value ex VAT",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Sales Value ex VAT Actual/Prior",
+      "description": "Percentage difference of sales without VAT ([Sales Value ex VAT]): this year to date against the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Sales\\Value ex VAT",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Working Days Month To Date",
+      "description": "Working days from the first of this month up to today, from the calendar. Days.",
+      "folder": "Calendar\\Working Days",
+      "format": "0"
+    },
+    {
+      "name": "Working Days Passed",
+      "description": "Working days this year before today, within the date slicers, from the calendar. Days.",
+      "folder": "Calendar\\Working Days",
+      "format": "0"
+    },
+    {
+      "name": "Working Days Remaining",
+      "description": "Working days after today up to the end of the period in the date slicers, from the calendar. Days.",
+      "folder": "Calendar\\Working Days",
+      "format": "0"
+    },
+    {
+      "name": "Working Days Total",
+      "description": "Months of this year that have working days, from the calendar. Whole number.",
+      "folder": "Calendar\\Working Days",
+      "format": "0"
+    },
+    {
+      "name": "Actual Week",
+      "description": "Week number of today. Whole number.",
+      "folder": "Calendar\\Current Period",
+      "format": "0"
+    },
+    {
+      "name": "Sales Value Actual Year Daily Average",
+      "description": "Sales ([Sales Value]) per working day this year to date, from the first sale in the window. Euro per day.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value Actual Year Monthly Average",
+      "description": "Sales ([Sales Value]) per month this year to date: the average per working day times the working days in a month. The date slicers do not change it. Euro per month.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value Actual Year Weekly Average",
+      "description": "Sales ([Sales Value]) per week this year to date: the average per working day times the working days in a week. The date slicers do not change it. Euro per week.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Sales Value Daily Average Actual/Prior",
+      "description": "Percentage difference of sales ([Sales Value]): the average per working day this year to date against the same average per working day in the prior year up to the same day, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Sales\\Value",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Sales Value Monthly Average Actual/Prior",
+      "description": "Percentage difference of sales ([Sales Value]): the average per month this year to date against the same average per month in the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Sales\\Value",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Sales Value Weekly Average Actual/Prior",
+      "description": "Percentage difference of sales ([Sales Value]): the average per week this year to date against the same average per week in the prior year (the date slicers' window one year back), (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Sales\\Value",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Value Actual Year Daily Max",
+      "description": "Sales ([Sales Value]) on the best working day this year to date. Euro.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Products per Invoice Actual Year Monthly Max",
+      "description": "Product lines per invoice ([Products per Invoice]) in the best calendar month this year to date. Lines per invoice.",
+      "folder": "KPI\\Products per Invoice",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Index Invoices Count Actual/Prior YTD",
+      "description": "Percentage difference in invoice count between the current year to date and the same period last year.",
+      "folder": "KPI\\Invoices Count",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Numeric Distribution Actual/Prior YTD",
+      "description": "Percentage difference in numeric distribution between the current year to date and the same period last year.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Products Count Actual/Prior YTD",
+      "description": "Percentage difference in article presence between the current year to date and the same period last year.",
+      "folder": "KPI\\Products Count",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Gross Margin Actual/Prior YTD",
+      "description": "Percentage difference in gross margin between the current year to date and the same period last year.",
+      "folder": "Margin\\Ratios",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Returns Value Actual/Prior YTD",
+      "description": "Percentage change in the size of returns, current year to date against the same period last year. Positive (▲) when returns grew, negative (▼) when they shrank. Read with its Color measure: growth is bad.",
+      "folder": "KPI\\Returns",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Plan Target To Date",
+      "description": "Sales plan for the period so far. Euro; a Plan\\Lookup view of Sales Plan YTD for the plan tooltip.",
+      "folder": "Lookup\\Plan",
+      "format": "#,0 \"€\""
+    },
+    {
+      "name": "Plan Actual Sales",
+      "description": "Sales for the period so far. Euro; a Plan\\Lookup view of Sales Value Actual Year for the plan tooltip.",
+      "folder": "Lookup\\Plan",
+      "format": "#,0 \"€\""
+    },
+    {
+      "name": "Plan Variance",
+      "description": "Sales so far less the plan so far; negative is behind plan. Euro; a Plan\\Lookup view of Variance Sales Value Actual/Plan YTD for the plan tooltip.",
+      "folder": "Lookup\\Plan",
+      "format": "+#,0 \"€\";-#,0 \"€\";#,0 \"€\""
+    },
+    {
+      "name": "Plan Index",
+      "description": "How far sales so far are above or below the plan. Percentage difference, arrow down below 0%; a Plan\\Lookup view of Index Sales Value Actual/Plan YTD for the plan tooltip.",
+      "folder": "Lookup\\Plan",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Plan Target",
+      "description": "Sales plan for the whole period - the year, or the month on a month row. Euro; a Plan\\Lookup view of Sales Plan for the plan tooltip.",
+      "folder": "Lookup\\Plan",
+      "format": "#,0 \"€\""
+    },
+    {
+      "name": "Plan Sales Trend",
+      "description": "Projected sales for the whole period - the year, or the month on a month row: sales so far plus the current daily pace over the remaining working days. Euro; a Plan\\Lookup view of Sales Value Projected Year-End for the plan tooltip.",
+      "folder": "Lookup\\Plan",
+      "format": "#,0 \"€\""
+    },
+    {
+      "name": "Plan Trend Index",
+      "description": "How far projected sales for the whole period are above or below the plan. Percentage difference, arrow down below 0%; a Plan\\Lookup view of Index Sales Value Projected/Plan for the plan tooltip.",
+      "folder": "Lookup\\Plan",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Plan Remaining",
+      "description": "Sales still needed to reach the plan for the whole period; on a closed period (a finished month), the part of the plan that was not reached. Euro; zero once the plan is reached, blank where there is no plan.",
+      "folder": "Lookup\\Plan",
+      "format": "#,0 \"€\""
+    },
+    {
+      "name": "Plan Daily Pace",
+      "description": "Current daily sales pace - the same daily average the projected year uses: sales over the rolling 12 months per working day (Monday to Friday, as date[Working Day]). Euro per working day; a Plan\\Lookup view of Sales Value Daily Average Const for the plan tooltip.",
+      "folder": "Lookup\\Plan",
+      "format": "#,0"
+    },
+    {
+      "name": "Plan Daily Need",
+      "description": "Daily sales needed on each remaining working day to reach the plan for the whole period. Euro per working day; zero once no working days remain (a finished month), blank where there is no plan. Compare with Plan Daily Pace.",
+      "folder": "Lookup\\Plan",
+      "format": "#,0"
+    },
+    {
+      "name": "Plan Working Days Remaining",
+      "description": "Working days (Monday to Friday, as date[Working Day]) left in the period. Days; zero on a closed period (a finished month). A Plan\\Lookup view of Working Days Remaining for the plan tooltip.",
+      "folder": "Lookup\\Plan",
+      "format": "#,0"
+    },
+    {
+      "name": "Plan Prior Year Sales",
+      "description": "Sales in the same period last year. Euro; a Plan\\Lookup view of Sales Value Prior Year YTD for the plan tooltip.",
+      "folder": "Lookup\\Plan",
+      "format": "#,0 \"€\""
+    },
+    {
+      "name": "Plan Growth Actual/Prior",
+      "description": "Growth of sales so far over the same period last year. Percentage, arrow down when negative; a Plan\\Lookup view of Index Sales Value Actual/Prior YTD for the plan tooltip.",
+      "folder": "Lookup\\Plan",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Value Daily Average Const",
+      "description": "Sales per working day (Monday to Friday, as date[Working Day]) over the rolling twelve whole months, the running month left out, independent of the date in context. Euro per working day. The pace behind Sales Value Projected Year-End: multiplied by the working days left, so both sides count the same calendar working days. AvgDayFullMonths over the sales.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Variance Invoices Count Actual/Prior YTD",
+      "description": "Difference of sales invoices ([Invoices Count]): this year to date less the prior year up to the same day. Whole number, signed.",
+      "folder": "KPI\\Invoices Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Variance Numeric Distribution Actual/Prior YTD",
+      "description": "Difference of customers with a sale ([Numeric Distribution]): this year to date less the prior year up to the same day. Whole number, signed.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Variance Products Count Actual/Prior YTD",
+      "description": "Difference of distinct products sold ([Products Count]): this year to date less the prior year up to the same day. Whole number, signed.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Received Payments Monthly Max",
+      "description": "Payments received in the best month of the rolling twelve whole months before the month in view, in euros. The card's reference for the current year.",
+      "folder": "Receivables\\Payments",
+      "format": "#,0"
+    },
+    {
+      "name": "Received Payments Prior Year YTD",
+      "description": "Payments received last year up to the same day, in euros.",
+      "folder": "Receivables\\Payments",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Received Payments Actual/Prior YTD",
+      "description": "Percentage change in payments received this year to date against last year to the same day. ▲ when payments grew.",
+      "folder": "Receivables\\Payments",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Received Payments Actual/Monthly Max",
+      "description": "Payments received this year against the best month of the last twelve, as a percentage change.",
+      "folder": "Receivables\\Payments",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "BCG Sales Actual Year",
+      "description": "Sales this year to date ([Sales Value Actual Year]) where above zero, for the BCG matrices: an item that sold nothing this year, or returned more than it sold, is left out. Euro.",
+      "folder": "Analytical Models\\BCG",
+      "format": "#,0"
+    },
+    {
+      "name": "BCG Sales Prior Year YTD",
+      "description": "Sales in the same period last year ([Sales Value Prior Year YTD]) where above zero, for the BCG matrices. Euro.",
+      "folder": "Analytical Models\\BCG",
+      "format": "#,0"
+    },
+    {
+      "name": "BCG Product Growth",
+      "description": "Growth of a product's sales this year to date against the same period last year, the vertical axis of the BCG product matrix: -100% for a product that sold last year and not this year, 100% for a product new this year. Percentage.",
+      "folder": "Analytical Models\\BCG",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "BCG Product Quadrant",
+      "description": "The product's BCG quadrant as its sort number - 1 Cash Cow, 2 Star, 3 Question Mark, 4 Dog: high share is sales at or above the average product of its product family (relative share 1), high growth is growth at or above 0%. Blank when the BCG Quadrant slicer names another quadrant, so a selection keeps only its products. Whole number.",
+      "folder": "Analytical Models\\BCG",
+      "format": "0"
+    },
+    {
+      "name": "BCG Product Growth Axis",
+      "description": "The product's growth ([BCG Product Growth]) for the vertical axis of the BCG product scatter: growth above the top of the axis ([BCG Product Growth Axis Max]) is drawn on the top edge, so a product growing on a tiny base stays on the chart without flattening the others. The quadrant and the tooltip read the real growth. Percentage.",
+      "folder": "Analytical Models\\BCG",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Net Value",
+      "description": "Sales of the selected data set after invoice discount, excl. VAT: the amount Business Central posts for Contoso's own sales (net of credit memos); for the sell-out the value at Contoso's price, which has no discount to take off. Euro.",
+      "folder": "Calculation Roots\\Sales",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Quantity",
+      "description": "Packs sold in the selected data set: Contoso's own sales net of credit memos, or the distributors' sell-out (Proseware's units already converted to packs).",
+      "folder": "Calculation Roots\\Sales",
+      "format": "#,0"
+    },
+    {
+      "name": "Returns Value",
+      "description": "Returns of Contoso's own sales at the list price with VAT: the credit memos of type RETURN, booked minus. Blank for the sell-out. Euro.",
+      "folder": "Calculation Roots\\Sales",
+      "format": "#,0"
+    },
+    {
+      "name": "Gross Profit",
+      "description": "Gross profit of Contoso's own sales: net sales after discount less the cost of the goods sold, excl. VAT. Credit memos reduce the sales and their cost, but a credit memo with no cost entry in Business Central reverses the sale only. Blank for the sell-out. Euro.",
+      "folder": "Calculation Roots\\Profit",
+      "format": "#,0"
+    },
+    {
+      "name": "Gross Margin",
+      "description": "Gross profit over net sales after discount, both excl. VAT. Blank for the sell-out.",
+      "folder": "Calculation Roots\\Profit",
+      "format": "0.00%;-0.00%;0.00%"
+    },
+    {
+      "name": "Numeric Distribution",
+      "description": "Customers reached: Contoso's own customers that bought, or the distinct retailers (tax numbers) in the distributors' sell-out. The sell-out count leaves out the rows whose file carries no tax number (Proseware, Tailspin).",
+      "folder": "Calculation Roots\\KPI",
+      "format": "#,0"
+    },
+    {
+      "name": "Products Count",
+      "description": "Distinct products sold in the selected data set.",
+      "folder": "Calculation Roots\\KPI",
+      "format": "#,0"
+    },
+    {
+      "name": "Invoices Count",
+      "description": "Distinct documents: Contoso's posted invoices and credit memos, or the distributors' invoice numbers in the sell-out (Litware and Proseware carry none).",
+      "folder": "Calculation Roots\\KPI",
+      "format": "#,0"
+    },
+    {
+      "name": "Products per Invoice",
+      "description": "Average product lines per document: the lines over the distinct documents. Quantity-weighted measures never average this per line.",
+      "folder": "Calculation Roots\\KPI",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Net Price ex VAT",
+      "description": "Average net unit price excl. VAT: net sales over the quantity sold, quantity-weighted (PerUnit). For the sell-out the average price Contoso charged the distributors for what they sold. Euro per unit.",
+      "folder": "Calculation Roots\\Prices",
+      "format": "#,0.00\\ \"€\";-#,0.00\\ \"€\";#,0.00\\ \"€\""
+    },
+    {
+      "name": "Invoice Discount",
+      "description": "Discount given on Contoso's own invoices: list value less the amount posted, excl. VAT (line and invoice discount; free goods count). Blank for the sell-out. Euro.",
+      "folder": "Calculation Roots\\Discounts",
+      "format": "#,0"
+    },
+    {
+      "name": "Credit Notes",
+      "description": "Commercial credit notes Contoso issued to its customers (commercial activities, bonus, rebates), excl. VAT. Credits for expired products are a compensation, not a discount, and are left out. They carry no product, so they show per customer and month. Blank for the sell-out. Euro.",
+      "folder": "Calculation Roots\\Discounts",
+      "format": "#,0"
+    },
+    {
+      "name": "Total Discount",
+      "description": "All the discount Contoso gave its own customers: the invoice discount and the commercial credit notes, excl. VAT. Euro.",
+      "folder": "Calculation Roots\\Discounts",
+      "format": "#,0"
+    },
+    {
+      "name": "Discount Share",
+      "description": "The total discount as a share of the list value excl. VAT.",
+      "folder": "Calculation Roots\\Discounts",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Received Payments",
+      "description": "Money received from Contoso's own customers: the receipts balanced against a bank account, excl. money paid back. Blank for the sell-out. Euro.",
+      "folder": "Calculation Roots\\Payments",
+      "format": "#,0"
+    },
+    {
+      "name": "Balance",
+      "description": "What customers owe Contoso at the end of the selected period: the balance of the last month end before it plus the movements since (BalanceOn). Minus where a customer is in credit. Respects the date slicer: at the end of the selected period, never after today; today when the period is open. Euro.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "#,0"
+    },
+    {
+      "name": "Last Payment Date",
+      "description": "The date of the latest payment received in the current filters.",
+      "folder": "Receivables\\Payments",
+      "format": "dd/mm/yyyy"
+    },
+    {
+      "name": "Last Payment Value",
+      "description": "The amount received on the date of the latest payment in the current filters. Euro.",
+      "folder": "Receivables\\Payments",
+      "format": "#,0"
+    },
+    {
+      "name": "BCG Product Relative Share",
+      "description": "A product's sales this year over the average product of the same product family (market_family), for products at or above the 1,000 euro floor. 1 is the average; the share axis is logarithmic.",
+      "folder": "Analytical Models\\BCG",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Sales Plan Product Share",
+      "description": "A product's share of the plan: its planned sales over those of all products.",
+      "folder": "Sales\\Share",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Value Actual Year Customer Share",
+      "description": "A customer's (or a retailer's) share of the sales of the current year to date: its sales over those of all customers, whatever the customer, distributor and retailer filters.",
+      "folder": "Sales\\Share",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Value Prior Year Customer Share",
+      "description": "A customer's (or a retailer's) share of the sales of the prior year: its sales over those of all customers, whatever the customer, distributor and retailer filters.",
+      "folder": "Sales\\Share",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Plan Customer Share",
+      "description": "A customer's (or a retailer's) share of the sales of the plan: its sales over those of all customers, whatever the customer, distributor and retailer filters.",
+      "folder": "Sales\\Share",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Discount Share Actual Year",
+      "description": "The total discount over the list value, current year to date.",
+      "folder": "Discounts\\Total",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Discount Share Prior Year",
+      "description": "The total discount over the list value, the prior year.",
+      "folder": "Discounts\\Total",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Value Last Sale",
+      "description": "Sales Value ([Sales Value]) on the day of the last sale in the current filters: what a customer or product sold the last time it sold. Same basis as Sales Value. Euro.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value Monthly Max",
+      "description": "Sales ([Sales Value]) in its best calendar month of the rolling twelve whole months before the month in view. Same basis as Sales Value. Euro.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Sales Value Actual/Monthly Max",
+      "description": "Percentage difference of sales ([Sales Value]): this year to date against the best calendar month of the last twelve complete months, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Sales\\Value",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sell-in Value Prior Year YTD",
+      "description": "Sell-in value ([Sell-in Value]) in the prior year up to the same day. Euro.",
+      "folder": "Channel",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Value Prior Year YTD",
+      "description": "Sell-out value ([Sell-out Value]) in the prior year up to the same day. Euro.",
+      "folder": "Channel",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-through Actual Year",
+      "description": "Sell-out over sell-in in value, this year to date: the share of what Contoso sold the distributors that they have sold on. Above 100% the channel stock fell. Blank where there is no sell-in.",
+      "folder": "Channel",
+      "format": "0.0%"
+    },
+    {
+      "name": "Sell-in Value",
+      "description": "What Contoso sold the distributors: the list value excl. VAT before discount, net of credit memos, of the own sales to a distributor. Euro.",
+      "folder": "Channel",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Value",
+      "description": "What the distributors sold on to retailers in the period and for the products of the filters, for the distributors Contoso's sell-in of any day and product went to (the one that buys from another counts with it): quantity x Contoso's price to the distributor, excl. VAT, before discount. Euro.",
+      "folder": "Channel",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-in Value Actual Year",
+      "description": "Sell-in value ([Sell-in Value]), this year to date. Euro.",
+      "folder": "Channel",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Value Actual Year",
+      "description": "Sell-out value ([Sell-out Value]), this year to date. Euro.",
+      "folder": "Channel",
+      "format": "#,0"
+    },
+    {
+      "name": "Channel Difference Value Actual Year",
+      "description": "Sell-in less sell-out in value, this year to date: positive is stock built up in the channel, negative stock drawn down. Blank where there is no sell-in (a customer that is not a distributor). Euro.",
+      "folder": "Channel",
+      "format": "#,0"
+    },
+    {
+      "name": "Numeric Distribution New Actual Year",
+      "description": "Customers (or retailers) with a sale this year to date and none in the prior year (the date slicers' window one year back). 0 when every one bought before; blank when there is no sale this year. Whole number.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Numeric Distribution Lost Actual Year",
+      "description": "Customers (or retailers) with a sale in the prior year (the date slicers' window one year back) and none this year to date. 0 when every one bought again; blank when there was no sale in the prior year. Whole number.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value per Customer Actual Year",
+      "description": "Sales this year to date per customer (or retailer) reached: the sales that name one ([Sales Value With Customer]) over the customers with a sale ([Numeric Distribution Actual Year]). Euro.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value With Customer Share Actual Year",
+      "description": "Share of this year's sales to date whose rows name the customer or retailer ([Sales Value With Customer] over [Sales Value Actual Year]): for the sell-out, how much of a distributor's file carries the retailer's tax number. Percentage.",
+      "folder": "KPI\\Data Quality",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Value Actual Year Distributor Share",
+      "description": "A distributor's share of the sales of the current year to date: its sales over those of all distributors, whatever the distributor filter. Percentage.",
+      "folder": "Sales\\Share",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Retailers in Band",
+      "description": "The retailers in the retailer_band band in context (CustomersInBand). Blank without one band group in context.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value in Band",
+      "description": "The sell-out this year to date of the retailers in the band in context (CustomersInBand).",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value in Band Share",
+      "description": "The sell-out of the retailers in the band in context over that of every band of its group. Percentage.",
+      "folder": "Sales\\Share",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Sales Value Change in Band",
+      "description": "The change on the prior year to the same day of the retailers in the band in context: their value this year to date less the prior year's. Signed.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Months with Sales Actual Year",
+      "description": "The months of this year to date in which the retailer (or the selection) had sell-out above zero.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Customer Main Place",
+      "description": "The place where one retailer had most of its sell-out this year to date. Blank for more than one retailer. Text.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": ""
+    },
+    {
+      "name": "Sales Value per Customer Prior Year YTD",
+      "description": "The prior year's sell-out to the same day per retailer with a purchase in it.",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Variance Sales Value per Customer Actual/Prior YTD",
+      "description": "Difference of the sell-out per retailer: this year to date less the prior year up to the same day. Signed.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Sales Value per Customer Actual/Prior YTD",
+      "description": "Percentage difference of the sell-out per retailer between this year to date and the prior year to the same day.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Products per Customer Actual Year",
+      "description": "The products a retailer bought this year to date, on average over the retailers with a purchase.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0.0"
+    },
+    {
+      "name": "Products per Customer Prior Year YTD",
+      "description": "The products a retailer bought in the prior year to the same day, on average over the retailers with a purchase in it.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0.0"
+    },
+    {
+      "name": "Variance Products per Customer Actual/Prior YTD",
+      "description": "Difference of the products per retailer: this year to date less the prior year up to the same day. Signed, one decimal.",
+      "folder": "KPI\\Products Count",
+      "format": "+#,0.0;-#,0.0;0.0"
+    },
+    {
+      "name": "Index Products per Customer Actual/Prior YTD",
+      "description": "Percentage difference of the products per retailer between this year to date and the prior year to the same day.",
+      "folder": "KPI\\Products Count",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Top 10 Percent Customers Share Actual Year",
+      "description": "The share of this year's sell-out to date made by the largest 10% of the retailers with a purchase. Percentage.",
+      "folder": "Sales\\Share",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Top 20 Percent Customers Share Actual Year",
+      "description": "The share of this year's sell-out to date made by the largest 20% of the retailers with a purchase. Percentage.",
+      "folder": "Sales\\Share",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Retailers Eighty Percent Count Actual Year",
+      "description": "The retailers with a purchase this year to date that make 80% of the sell-out of the rows that name the retailer, counted from the largest down until 80% is reached.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Retailers Eighty Percent Share Actual Year",
+      "description": "The share of the retailers with a purchase this year to date that make 80% of the sell-out of the rows that name the retailer: [Retailers Eighty Percent Count Actual Year] over every such retailer. Percentage.",
+      "folder": "Sales\\Share",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Top 3 Products Share Actual Year",
+      "description": "The share of this year's sales to date made by the three best-selling products, of all the rows of the data set. Percentage.",
+      "folder": "Sales\\Share",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Top 10 Products Share Actual Year",
+      "description": "The share of this year's sales to date made by the ten best-selling products, of all the rows of the data set. Percentage.",
+      "folder": "Sales\\Share",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Products New Actual Year",
+      "description": "The products with sales in the period this year and none in the prior year ([Sales Value Prior Year], over the date slicer's period). On a product row 1 for a new product, blank otherwise.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Products Could Reach More Actual Year",
+      "description": "The products that could reach more retailers: bought this year by fewer than half the retailers with a purchase, with sell-out per retailer that bought them above the middle product's of the selection (ALLSELECTED). On a product row 1 for such a product, blank otherwise.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Retailers Known",
+      "description": "Coverage base: every retailer that ever bought in the data set on screen, whatever the date and the product. Read by [Coverage Actual Year] and [Coverage Prior Year YTD].",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Coverage Actual Year",
+      "description": "Coverage: the retailers that bought this year to date over every known retailer ([Retailers Known]). Percentage.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Coverage Prior Year YTD",
+      "description": "Coverage to the same day last year: the retailers that bought then over every known retailer ([Retailers Known]). Percentage.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Products Known",
+      "description": "Coverage base of a retailer: every product ever sold in the data set on screen, whatever the date and the retailer; the filters on the products stay. Read by [Products Coverage Actual Year] and [Products Coverage Prior Year YTD].",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Products Coverage Actual Year",
+      "description": "Coverage of a retailer: the products it bought this year to date over every known product ([Products Known]). Percentage.",
+      "folder": "KPI\\Products Count",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Products Coverage Prior Year YTD",
+      "description": "Coverage of a retailer to the same day last year: the products it bought then over every known product ([Products Known]). Percentage.",
+      "folder": "KPI\\Products Count",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Numeric Distribution Share Actual Year",
+      "description": "Reach: the retailers that bought this year to date over all the retailers with a purchase this year, whatever product is picked. Percentage.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Customers per Product Actual Year",
+      "description": "The retailers a product reached this year to date, on average over the products with a purchase.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Customers per Product Share Actual Year",
+      "description": "The average reach of a product: Customers per Product Actual Year over all the retailers with a purchase this year. Percentage.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Products in Band",
+      "description": "The products in the product_band reach band in context (ProductsInReachBand).",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value in Product Band",
+      "description": "The sell-out this year to date of the products in the reach band in context (ProductsInReachBand).",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value in Product Band Share",
+      "description": "The sell-out of the products in the reach band in context over that of every band. Percentage.",
+      "folder": "Sales\\Share",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Products Wide Reach Actual Year",
+      "description": "The products bought by at least 75% of the retailers this year: the first band of product_band.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Products Wide Reach Sales Share Actual Year",
+      "description": "The share of this year's sell-out made by the products bought by at least 75% of the retailers. Percentage.",
+      "folder": "Sales\\Share",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Products with Plan Actual Year",
+      "description": "The products with a plan to date this year.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Products Under Plan Actual Year",
+      "description": "The products whose sell-out this year to date is below their plan to date.",
+      "folder": "KPI\\Products Count",
+      "format": "#,0"
+    },
+    {
+      "name": "Stock Packs Central Store",
+      "description": "Packs on hand in the central store (STORE-2) today, from Business Central. Does not follow the distributor slicer.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Stock Packs Production Store",
+      "description": "Packs on hand in the finished-goods stores other than the central store today: produced, not yet moved to Central.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Stock Value Central Store",
+      "description": "The central store's stock today at the item card's selling price (Unit Price), excl. VAT and before discount. Euro.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Stock Value Production Store",
+      "description": "The production stores' stock today at the item card's selling price (Unit Price), excl. VAT and before discount. Euro.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Stock Lot Packs",
+      "description": "Packs on hand today by lot in Contoso's finished-goods stores, expired lots included. expiry_band splits them by expiry group; over every group they equal the packs of store_stock.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Stock Lot Value",
+      "description": "The value today of the lots in Contoso's finished-goods stores, expired lots included, at the item card's selling price (Unit Price), excl. VAT and before discount. Euro. expiry_band splits it by expiry group.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Distributor Stock Count Packs",
+      "description": "Packs in the distributors' stock counts (stock), at the count dates in context.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Distributor Stock Packs",
+      "description": "The distributors' stock today, per supply group (distributor[supply_group]: Tailspin counts with Litware): the group's latest count, plus what Contoso sold the group since that day, less what the group sold to retailers since. A group with no count (Proseware) is blank.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Packs per Day",
+      "description": "The distributors' sell-out in packs per day over the last 90 days to the latest sell-out day, whatever the date slicer: the pace stock is set against.",
+      "folder": "Stock",
+      "format": "#,0.0"
+    },
+    {
+      "name": "Stock Packs Total",
+      "description": "Total stock today in packs: the central store plus the distributors that send stock counts.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Stock Cover Days Total",
+      "description": "How many days the total stock lasts at the last 90 days' sell-out of all distributors.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Stock Cover Days Central Store",
+      "description": "How many days the central store's stock lasts at the last 90 days' sell-out of all distributors.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Distributor Stock Cover Days",
+      "description": "How many days the distributors' stock lasts at the last 90 days' sell-out: of all distributors on the headline, so its days and the central store's add up to the total's; of a supply group's own when a group is in context (the stock places chart).",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Stock Place Packs",
+      "description": "The packs in the 'Stock Place' row in context: the central store, or the distributors' stock of its supply group.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Stock Place Cover Days",
+      "description": "How many days the stock of the 'Stock Place' row lasts: the central store at all distributors' sell-out, a supply group at its own.",
+      "folder": "Stock",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Packs Actual Year",
+      "description": "The distributors' sell-out in packs this year to date (YearToDay). On a month, that month of this year.",
+      "folder": "Orders",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Packs Prior Year",
+      "description": "The distributors' sell-out in packs last year (PrevYear). On a month, that month of last year.",
+      "folder": "Orders",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Packs Prior Year YTD",
+      "description": "The distributors' sell-out in packs last year, from 1 January to today's date one year back.",
+      "folder": "Orders",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Sell-out Packs Actual/Prior YTD",
+      "description": "Growth of the sell-out in packs this year over the same days last year, (this year - last year) / last year. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Orders",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sell-out Packs YTG",
+      "description": "The sell-out in packs expected from today to 31 December (GrowthYearToGo): for each product and distributor, last year's sell-out in those days times this year's growth so far, at most three times last year; with no history, this year's value per working day so far times the working days left. On a month, the part of that month still to come. Follows the product and distributor slicers.",
+      "folder": "Orders",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Packs Prior Year YTG",
+      "description": "The distributors' sell-out in packs last year in the days the forecast covers: today to 31 December, one year back (YearToGo).",
+      "folder": "Orders",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Packs Projected Year-End",
+      "description": "The sell-out in packs expected for the whole year: this year's so far plus the forecast to 31 December.",
+      "folder": "Orders",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Plan Packs",
+      "description": "The sales agents' sell-out plan in packs for this year: Sales Plan Quantity on the sell-out. On a month, that month's plan.",
+      "folder": "Orders",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Sell-out Packs Projected/Plan",
+      "description": "How far the sell-out expected for the whole year is above or below the year's plan, in packs, (expected - plan) / plan. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Orders",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Central Store Balance Year-End",
+      "description": "The packs left in the central store if it supplies what all distributors are expected to sell to 31 December: the store's stock today less the forecast. Negative is short. Does not follow the distributor slicer: the store supplies them all.",
+      "folder": "Orders",
+      "format": "#,0"
+    },
+    {
+      "name": "Stock Balance Year-End With Production",
+      "description": "As Central Store Balance Year-End, with the production store's stock added: the packs left if the production store releases all it holds. Negative is short even then.",
+      "folder": "Orders",
+      "format": "#,0"
+    },
+    {
+      "name": "Products Short Central Store Count",
+      "description": "Products the central store does not cover to 31 December: at least one pack short in Central Store Balance Year-End.",
+      "folder": "Orders",
+      "format": "#,0"
+    },
+    {
+      "name": "Products Short With Production Count",
+      "description": "Products the central store and the production store together do not cover to 31 December: at least one pack short in Stock Balance Year-End With Production.",
+      "folder": "Orders",
+      "format": "#,0"
+    },
+    {
+      "name": "Import Value Latest Year",
+      "description": "Import value in the latest customs year. Euro.",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Import Value Prior Year",
+      "description": "Import value in the year before the latest customs year. Euro.",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Import Value Latest/Prior",
+      "description": "Growth of the import value in the latest customs year over the year before, (latest - prior) / prior. Shown with an arrow, ▲ above and ▼ below. A row with nothing the year before reads +100%, one with nothing in the latest year -100%.",
+      "folder": "Market",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Import Packs Latest Year",
+      "description": "Packs imported in the latest customs year.",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Import Packs Prior Year",
+      "description": "Packs imported in the year before the latest customs year.",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Import Packs Latest/Prior",
+      "description": "Growth of the packs imported in the latest customs year over the year before, (latest - prior) / prior. Shown with an arrow, ▲ above and ▼ below. A row with nothing the year before reads +100%, one with nothing in the latest year -100%.",
+      "folder": "Market",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Import Value Latest Year Share",
+      "description": "The row's share of the import value in the latest customs year, against the market in the page's filters (an importer's or a manufacturer's share). Percentage.",
+      "folder": "Market",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Importers Count Latest Year",
+      "description": "Companies that imported in the latest customs year.",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Manufacturers Count Latest Year",
+      "description": "Manufacturers whose products were imported in the latest customs year.",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Top 10 Importers Share Latest Year",
+      "description": "Share of the ten largest importers in the import value of the latest customs year: how concentrated the importing is. Ties at the tenth place all count. Percentage.",
+      "folder": "Market",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Top 10 Manufacturers Share Latest Year",
+      "description": "Share of the ten largest manufacturers in the import value of the latest customs year. Ties at the tenth place all count. Percentage.",
+      "folder": "Market",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Import Packs Contoso Market Latest Year",
+      "description": "Packs imported in the latest customs year in the markets of Contoso's families in the filters (the items' Market Family). The market Contoso's sell-out is set against.",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Packs Market Year",
+      "description": "The distributors' sell-out in packs in the latest customs year, the year the market is known for, in the markets the section's segment and class group slicers leave (ContosoSales).",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Contoso Market Share Market Year",
+      "description": "Contoso's share of its families' market in the latest customs year, in packs: its sell-out over its sell-out and the imports. Blank where nothing is imported. Percentage.",
+      "folder": "Market",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Contoso Market Share Expected Year",
+      "description": "Contoso's share of its families' market this year, in packs: the sell-out expected for the whole year (Sell-out Packs Expected Year) over itself and the imports of the latest customs year. Blank where nothing is imported. Percentage.",
+      "folder": "Market",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Import Price Latest Year",
+      "description": "Average import value per unit in the latest customs year: the import value over the packs. Euro per unit.",
+      "folder": "Market",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Import Price Prior Year",
+      "description": "Average import value per unit in the year before the latest customs year. Euro per unit.",
+      "folder": "Market",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Index Import Price Latest/Prior",
+      "description": "Change of the average import value per unit in the latest customs year over the year before, (latest - prior) / prior. Shown with an arrow, ▲ above and ▼ below. A row with nothing the year before reads +100%, one with nothing in the latest year -100%.",
+      "folder": "Market",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Variance Import Value Latest/Prior",
+      "description": "Change of the import value in the latest customs year against the year before, latest - prior: what a segment, country, importer or manufacturer added to the market or took from it. A row imported only in the year before reads its whole loss. Euro, signed.",
+      "folder": "Market",
+      "format": "+#,0;-#,0;#,0"
+    },
+    {
+      "name": "Top 10 Importers Share Prior Year",
+      "description": "Share of the ten largest importers in the import value of the year before the latest customs year. Ties at the tenth place all count. Percentage.",
+      "folder": "Market",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Top 10 Manufacturers Share Prior Year",
+      "description": "Share of the ten largest manufacturers in the import value of the year before the latest customs year. Ties at the tenth place all count. Percentage.",
+      "folder": "Market",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Leading Importer Latest Year",
+      "description": "The importer with the largest import value in the latest customs year, in the filters (for a segment, its largest importer). Text.",
+      "folder": "Market",
+      "format": ""
+    },
+    {
+      "name": "Leading Importer Share Latest Year",
+      "description": "The leading importer's share of the import value in the latest customs year, in the filters. Percentage.",
+      "folder": "Market",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Import Packs Contoso Market Prior Year",
+      "description": "Packs imported in the year before the latest customs year in the markets of Contoso's families in the filters.",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Import Packs Contoso Market Latest/Prior",
+      "description": "Growth of the packs imported in the markets of Contoso's families, the latest customs year over the year before, (latest - prior) / prior: whether the market grows. Shown with an arrow, ▲ above and ▼ below; a growing market reads good.",
+      "folder": "Market",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Import Price Contoso Market Latest Year",
+      "description": "Average import value per unit in the markets of Contoso's families in the latest customs year. Euro per unit.",
+      "folder": "Market",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Importers Count Contoso Market Latest Year",
+      "description": "Companies that imported in the markets of Contoso's families in the latest customs year: the competitors' channels.",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out Packs Expected Year",
+      "description": "The distributors' sell-out in packs expected for this whole year (Sell-out Packs Projected Year-End: so far and the forecast to December), in the markets the section's segment and class group slicers leave (ContosoSales).",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Importers Count Prior Year",
+      "description": "Companies that imported in the year before the latest customs year.",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Manufacturers Count Prior Year",
+      "description": "Manufacturers whose products were imported in the year before the latest customs year.",
+      "folder": "Market",
+      "format": "#,0"
+    },
+    {
+      "name": "Supplier Status Latest Year",
+      "description": "What happened to an importer or manufacturer, in the viewer's language, after a symbol that reads without colour: ● new, ▲ growing, ▼ declining, ■ stopped (Supplier Status Class). Blank on a total row. Text.",
+      "folder": "Market",
+      "format": ""
+    },
+    {
+      "name": "Variance Top 10 Importers Share Latest/Prior",
+      "description": "Change of the share of the ten largest importers, the latest customs year against the year before, in percentage points: a rise is a more concentrated market and reads bad.",
+      "folder": "Market",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "List Price ex VAT",
+      "description": "The price on the invoice line before discount, without VAT, per unit: the invoiced value at list price ([Sales Value ex VAT]) over the quantity sold. Euro per unit.",
+      "folder": "Calculation Roots\\Prices",
+      "format": "#,0.00\\ \"€\";-#,0.00\\ \"€\";#,0.00\\ \"€\""
+    },
+    {
+      "name": "Sales Unit Cost",
+      "description": "The cost of the packs sold per unit: the cost Business Central posted for the sales ([Sales Cost]) over the quantity sold. Blank for the sell-out, whose rows carry no cost. Euro per unit.",
+      "folder": "Calculation Roots\\Prices",
+      "format": "#,0.00\\ \"€\";-#,0.00\\ \"€\";#,0.00\\ \"€\""
+    },
+    {
+      "name": "Sales Unit Gross Profit",
+      "description": "Gross profit per unit: net sales less the cost of the packs sold ([Gross Profit]) over the quantity sold. Euro per unit.",
+      "folder": "Calculation Roots\\Prices",
+      "format": "#,0.00\\ \"€\";-#,0.00\\ \"€\";#,0.00\\ \"€\""
+    },
+    {
+      "name": "List Price ex VAT Actual Year",
+      "description": "Invoiced price per unit before discount ([List Price ex VAT]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro per unit.",
+      "folder": "Prices\\Product Prices",
+      "format": "#,0.00"
+    },
+    {
+      "name": "List Price ex VAT Prior Year",
+      "description": "Invoiced price per unit before discount ([List Price ex VAT]), in the prior year: the date slicers' window one year back, inside last calendar year. Euro per unit.",
+      "folder": "Prices\\Product Prices",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Sales Unit Cost Actual Year",
+      "description": "Cost of the packs sold per unit ([Sales Unit Cost]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro per unit.",
+      "folder": "Prices\\Product Prices",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Sales Unit Cost Prior Year",
+      "description": "Cost of the packs sold per unit ([Sales Unit Cost]), in the prior year: the date slicers' window one year back, inside last calendar year. Euro per unit.",
+      "folder": "Prices\\Product Prices",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Sales Unit Gross Profit Actual Year",
+      "description": "Gross profit per unit ([Sales Unit Gross Profit]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro per unit.",
+      "folder": "Prices\\Product Prices",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Card Unit Price",
+      "description": "The unit price on the item's Business Central card, without VAT. Blank unless one item is in context. Euro per unit.",
+      "folder": "Prices\\Item Card",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Card Unit Cost",
+      "description": "The unit cost on the item's Business Central card: the average cost of the stock now on hand, its value divided by the quantity on hand. Blank unless one item is in context. Euro per unit.",
+      "folder": "Prices\\Item Card",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Card Profit Rate",
+      "description": "The profit on the item's Business Central card, (unit price - unit cost) / unit price. Blank unless one item is in context. Percentage.",
+      "folder": "Prices\\Item Card",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Invoice Discount Share",
+      "description": "The invoice discount as a share of the invoiced value before discount, excl. VAT: [Invoice Discount] over [Sales Value ex VAT]. Blank for the sell-out. Percentage.",
+      "folder": "Calculation Roots\\Discounts",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Effective VAT Rate",
+      "description": "The VAT the invoices charged, as a share of the value excl. VAT: ([Sales Value] - [Sales Value ex VAT]) / [Sales Value ex VAT]. The rate a customer pays depends on its VAT group, so it is read from the invoices, not from the item. Percentage.",
+      "folder": "Calculation Roots\\Prices",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "List Price with VAT",
+      "description": "The price on the invoice line before discount, with VAT, per unit: [Sales Value] over the quantity sold. Euro per unit.",
+      "folder": "Calculation Roots\\Prices",
+      "format": "#,0.00\\ \"€\";-#,0.00\\ \"€\";#,0.00\\ \"€\""
+    },
+    {
+      "name": "Invoice Discount Share Actual Year",
+      "description": "Invoice discount share ([Invoice Discount Share]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Percentage.",
+      "folder": "Discounts\\Total",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Effective VAT Rate Actual Year",
+      "description": "Effective VAT rate ([Effective VAT Rate]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Percentage.",
+      "folder": "Prices\\Product Prices",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "List Price with VAT Actual Year",
+      "description": "Invoiced price per unit with VAT ([List Price with VAT]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro per unit.",
+      "folder": "Prices\\Product Prices",
+      "format": "#,0.00"
+    },
+    {
+      "name": "Invoice Discount Actual Year",
+      "description": "The invoice discount ([Invoice Discount]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro.",
+      "folder": "Discounts\\Invoice Discount",
+      "format": "#,0"
+    },
+    {
+      "name": "Variance Invoice Discount Actual/Prior YTD",
+      "description": "Difference of the invoice discount ([Invoice Discount]): this year to date less the prior year up to the same day. Euro, signed.",
+      "folder": "Discounts\\Invoice Discount",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Invoice Discount Actual/Prior YTD",
+      "description": "Percentage difference of the invoice discount ([Invoice Discount]): this year to date against the prior year up to the same day, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below; a rise is a cost, so it shows as bad.",
+      "folder": "Discounts\\Invoice Discount",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Credit Notes Actual Year",
+      "description": "The commercial credit notes ([Credit Notes]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro.",
+      "folder": "Discounts\\Credit Notes",
+      "format": "#,0"
+    },
+    {
+      "name": "Variance Credit Notes Actual/Prior YTD",
+      "description": "Difference of the commercial credit notes ([Credit Notes]): this year to date less the prior year up to the same day. Euro, signed.",
+      "folder": "Discounts\\Credit Notes",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Credit Notes Actual/Prior YTD",
+      "description": "Percentage difference of the commercial credit notes ([Credit Notes]): this year to date against the prior year up to the same day, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below; a rise is a cost, so it shows as bad.",
+      "folder": "Discounts\\Credit Notes",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Total Discount Actual Year",
+      "description": "The total discount (invoice discount and commercial credit notes) ([Total Discount]), this year to date: the date slicers' window within this year, cut at today (1 January to today when no slicer is set). Euro.",
+      "folder": "Discounts\\Total",
+      "format": "#,0"
+    },
+    {
+      "name": "Variance Total Discount Actual/Prior YTD",
+      "description": "Difference of the total discount (invoice discount and commercial credit notes) ([Total Discount]): this year to date less the prior year up to the same day. Euro, signed.",
+      "folder": "Discounts\\Total",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Total Discount Actual/Prior YTD",
+      "description": "Percentage difference of the total discount (invoice discount and commercial credit notes) ([Total Discount]): this year to date against the prior year up to the same day, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below; a rise is a cost, so it shows as bad.",
+      "folder": "Discounts\\Total",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Discount Share Prior Year YTD",
+      "description": "The total discount over the list value, in the prior year up to the same day: the date slicers' window cut at today, one year back (1 January to today's date one year back when no slicer is set). Percentage.",
+      "folder": "Discounts\\Total",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Discount Share Actual/Prior YTD",
+      "description": "Percentage difference of the total discount's share of the list value ([Discount Share]): this year to date against the prior year up to the same day, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below; a rise is a cost, so it shows as bad.",
+      "folder": "Discounts\\Total",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Promotion Discount Calculated",
+      "description": "The discount the promotions earn, calculated from the distributors' sell-out: for each retailer, item and day, the sell-out value at Contoso's price to the distributor, excl. VAT, times the discount of the highest quantity step that the retailer's packs of the item that day reach, in the promotion that covers the day; where promotions overlap, the highest discount. Rows whose file names no retailer (Proseware, Tailspin) are left out. The price Contoso calculates the discount on is asked of Contoso. Euro.",
+      "folder": "Discounts\\Promotions",
+      "format": "#,0"
+    },
+    {
+      "name": "Promotion Discount Paid",
+      "description": "The promotion discount Contoso paid with the credit notes for commercial activities (kind Commercial activities), counted in the month they pay for, read from their text, not the month they are posted; only the months a promotion covers. Set against [Promotion Discount Calculated]. Credit notes carry no product, so a product filter leaves them out; they carry no agent, representative or retailer either, so under an agent, representative or retailer filter it is blank. Blank for the sell-out. Euro.",
+      "folder": "Discounts\\Promotions",
+      "format": "#,0"
+    },
+    {
+      "name": "Variance Promotion Discount Paid/Calculated",
+      "description": "Difference of the promotion discount ([Promotion Discount Paid] less [Promotion Discount Calculated]): what Contoso paid above the calculation. Euro, signed.",
+      "folder": "Discounts\\Promotions",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Promotion Discount Paid/Calculated",
+      "description": "Percentage difference of the promotion discount: [Promotion Discount Paid] against [Promotion Discount Calculated], (paid - calculated) / calculated. Shown with an arrow, ▲ above and ▼ below; paying above the calculation is a cost, so it shows as bad.",
+      "folder": "Discounts\\Promotions",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Promotion Sales",
+      "description": "Sales on promotion: the sell-out value, excl. VAT at Contoso's price to the distributor, of the promoted items on the days a promotion covers them, whatever the quantity bought. The base the promotion discount is earned on. Rows whose file names no retailer (Proseware, Tailspin) are left out, as in [Promotion Discount Calculated]. Euro.",
+      "folder": "Discounts\\Promotions",
+      "format": "#,0"
+    },
+    {
+      "name": "Promotion Sales Share",
+      "description": "The sales on promotion ([Promotion Sales]) as a share of all the sell-out with a retailer in the promotions' dates: how much of the sell-out falls on a promoted item on a promotion day. Percentage.",
+      "folder": "Discounts\\Promotions",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Promotion Discount Calculated Rate",
+      "description": "Average discount calculated: [Promotion Discount Calculated] over the sales on promotion ([Promotion Sales]). Percentage.",
+      "folder": "Discounts\\Promotions",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Promotion Discount Paid Rate",
+      "description": "Average discount paid: [Promotion Discount Paid] over the sales on promotion ([Promotion Sales]), on the same base as the calculated one. Blank under a product filter, as credit notes carry no product. Percentage.",
+      "folder": "Discounts\\Promotions",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Promotion Discount Calculated Share",
+      "description": "A retailer's share of the calculated promotion discount: [Promotion Discount Calculated] over the same for every retailer, under the other filters. Shows how concentrated the discount is. Percentage.",
+      "folder": "Discounts\\Promotions",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Numeric Distribution Twelve Months",
+      "description": "Customers reached ([Numeric Distribution]: Contoso's customers, or the retailers in the sell-out) over the rolling twelve whole months before the month in view: the last selected month, or the current month when no date is selected. Whole number.",
+      "folder": "Analytical Models\\Groups",
+      "format": "#,0"
+    },
+    {
+      "name": "Products Count Twelve Months",
+      "description": "Distinct products sold ([Products Count]) over the rolling twelve whole months before the month in view: the last selected month, or the current month when no date is selected. Whole number.",
+      "folder": "Analytical Models\\Groups",
+      "format": "#,0"
+    },
+    {
+      "name": "Customer Main Place Prior Year",
+      "description": "The place where one retailer had most of its sell-out in the prior year: where a retailer that has stopped buying bought. Blank for more than one retailer. Text.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": ""
+    },
+    {
+      "name": "First Sale Date",
+      "description": "The first date with a sale in the selected data set within the current filters: when a retailer first bought a product in the date slicers' window.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "dd/mm/yyyy"
+    },
+    {
+      "name": "Days Since Last Sale",
+      "description": "Days from the last sale ([Last Sale Date]) to today: how long a retailer has not bought. Blank with no sale. Whole number.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Quantity Actual Year",
+      "description": "Packs sold ([Sales Quantity]), this year to date: the date slicers' window within this year, cut at today. Packs.",
+      "folder": "Sales\\Quantity",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Quantity Prior Year YTD",
+      "description": "Packs sold ([Sales Quantity]), in the prior year up to the same day: the date slicers' window cut at today, one year back (1 January to today's date one year back when no slicer is set). Packs.",
+      "folder": "Sales\\Quantity",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Sales Quantity Actual/Prior YTD",
+      "description": "Percentage difference of the packs sold ([Sales Quantity]): this year to date against the prior year up to the same day, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below.",
+      "folder": "Sales\\Quantity",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Sales Unit Actual Year",
+      "description": "Sales this year to date in the unit the Value / Quantity slicer picks: Sales Value Actual Year, or the packs (Sales Quantity) for the same window.",
+      "folder": "Sales\\Unit",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Unit Prior Year",
+      "description": "Sales of the prior year in the unit the Value / Quantity slicer picks: Sales Value Prior Year, or the packs.",
+      "folder": "Sales\\Unit",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Plan Unit",
+      "description": "The plan in the unit the Value / Quantity slicer picks: Sales Plan, or the plan in packs (Sales Plan Quantity).",
+      "folder": "Sales\\Unit",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Sales Unit Actual/Prior",
+      "description": "This year to date against the prior year, in the unit the Value / Quantity slicer picks: Index Sales Value Actual/Prior, or the same on packs.",
+      "folder": "Sales\\Unit",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Sales Unit Actual/Prior YTD",
+      "description": "This year to date against the prior year to the same day, in the unit the Value / Quantity slicer picks: Index Sales Value Actual/Prior YTD, or the same on packs.",
+      "folder": "Sales\\Unit",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Variance Sales Unit Actual/Prior",
+      "description": "This year to date less the prior year, in the unit the Value / Quantity slicer picks: Variance Sales Value Actual/Prior, or the same on packs.",
+      "folder": "Sales\\Unit",
+      "format": "#,0"
+    },
+    {
+      "name": "Index Sales Unit Actual/Plan",
+      "description": "This year to date against the plan, in the unit the Value / Quantity slicer picks: Index Sales Value Actual/Plan, or the same on packs.",
+      "folder": "Sales\\Unit",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Sales Unit Actual/Plan YTD",
+      "description": "This year to date against the plan to date, in the unit the Value / Quantity slicer picks: Index Sales Value Actual/Plan YTD, or the same on packs.",
+      "folder": "Sales\\Unit",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Ratio Sales Unit Actual/Plan",
+      "description": "This year to date over the plan, in the unit the Value / Quantity slicer picks: Index Ratio Sales Value Actual/Plan, or the same on packs.",
+      "folder": "Sales\\Unit",
+      "format": "0.0%"
+    },
+    {
+      "name": "Variance Sales Unit Actual/Plan",
+      "description": "This year to date less the plan of the window, in the unit the Value / Quantity slicer picks: Variance Sales Value Actual/Plan, or the same on packs. Signed. Blank where there is no plan.",
+      "folder": "Sales\\Unit",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Value Actual Year Retailer Share",
+      "description": "A retailer's share of the sell-out of the current year to date: its sales over those of all retailers, whatever the distributor and retailer filters. The customer share without the customer table, so the Agent and FieldRep roles, which cannot see that table, can read it; on the sell-out the two are equal.",
+      "folder": "Sales\\Share",
+      "format": "0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Balance 0-30 Days",
+      "description": "The part of the balance whose open invoices were posted 0 to 30 days before the last month end on or before the end of the selected period (or today). Contoso's invoices carry no payment terms, so the age counts from the invoice date; the customer's unapplied payments and credits pay its oldest invoices first. Euro.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "#,0"
+    },
+    {
+      "name": "Balance 31-60 Days",
+      "description": "The part of the balance whose open invoices were posted 31 to 60 days before the last month end on or before the end of the selected period (or today). Contoso's invoices carry no payment terms, so the age counts from the invoice date; the customer's unapplied payments and credits pay its oldest invoices first. Euro.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "#,0"
+    },
+    {
+      "name": "Balance 61-90 Days",
+      "description": "The part of the balance whose open invoices were posted 61 to 90 days before the last month end on or before the end of the selected period (or today). Contoso's invoices carry no payment terms, so the age counts from the invoice date; the customer's unapplied payments and credits pay its oldest invoices first. Euro.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "#,0"
+    },
+    {
+      "name": "Balance Over 90 Days",
+      "description": "The part of the balance whose open invoices were posted more than 90 days before the last month end on or before the end of the selected period (or today). Contoso's invoices carry no payment terms, so the age counts from the invoice date; the customer's unapplied payments and credits pay its oldest invoices first. Euro.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "#,0"
+    },
+    {
+      "name": "Balance In Credit",
+      "description": "What Contoso owes the customers whose payments and credits exceed their open invoices, at the last month end on or before the end of the selected period (or today): minus. With the four age bands it sums to the balance of that day. Euro.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "#,0"
+    },
+    {
+      "name": "Balance Previous Month End",
+      "description": "The balance at the end of the month before the end of the selected period. Euro.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "#,0"
+    },
+    {
+      "name": "Balance At Period Start",
+      "description": "The balance at the end of the day before the selected period starts. Euro.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "#,0"
+    },
+    {
+      "name": "Balance Change",
+      "description": "How much the balance moved in the selected period: its end less its start. Euro.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "+#,0;-#,0;#,0"
+    },
+    {
+      "name": "Balance Open",
+      "description": "The open invoices at the same day as the age bands: the four age bands, without the balance in credit. Euro.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "#,0"
+    },
+    {
+      "name": "Over 90 Share",
+      "description": "The share of the open invoices that is more than 90 days old, at the same day as the age bands.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "0%"
+    },
+    {
+      "name": "Over 90 Share Previous Month End",
+      "description": "The share of the open invoices over 90 days, at the end of the month before the end of the selected period.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "0%"
+    },
+    {
+      "name": "Invoiced",
+      "description": "Invoices posted to the customers in the selected period, VAT included. Euro.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0"
+    },
+    {
+      "name": "Credit Memos",
+      "description": "Credit memos posted to the customers in the selected period, VAT included, as a positive amount. Euro.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0"
+    },
+    {
+      "name": "Net Credit Sales",
+      "description": "Invoices less credit memos in the selected period, VAT included: sales as Business Central counts them. Euro.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0"
+    },
+    {
+      "name": "Collected",
+      "description": "Payments received from the customers in the selected period, as gold counts a payment (the customer ledger's receipts balanced against a bank account). Euro.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0"
+    },
+    {
+      "name": "Collection Rate",
+      "description": "The share of what customers could pay in the selected period that they paid: payments ÷ (the balance at the start + the invoices of the period).",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "0%"
+    },
+    {
+      "name": "DSO",
+      "description": "Days sales outstanding of the customers in the filter: the balance at the end of the selected period ÷ the net credit sales of the period × its calendar days, up to today (DaysSalesOutstanding). Days.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0 \"d\""
+    },
+    {
+      "name": "DSO Actual Year",
+      "description": "DSO of the customers in the filter, this year to date: [DSO] over the date slicers' window within the current year, cut at today (1 January to today when no slicer is set). Days.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0 \"d\""
+    },
+    {
+      "name": "DSO Distributors",
+      "description": "DSO of the distributors' customers only: the related company and the other customers stay out of it. Days.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0 \"d\""
+    },
+    {
+      "name": "Days Since Last Payment",
+      "description": "Days from the customer's last payment to the end of the selected period. Blank when the customer paid nothing in the reporting window. Days.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0 \"d\""
+    },
+    {
+      "name": "Not Moving",
+      "description": "1 for a customer with debt more than 90 days old and no payment for 90 days or more (or none in the reporting window); blank otherwise.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "0"
+    },
+    {
+      "name": "Index Payment Metric",
+      "description": "The chosen metric against its comparison, as a share of the comparison, with its arrow. Blank where there is no comparison.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Index Payment Metric Prior Year",
+      "description": "The chosen metric against the same days a year back, as a share of the prior year, with its arrow. Blank where there is no prior year.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Balance Change Month End",
+      "description": "The balance at the end of the selected period less the balance at the previous month end. Euro.",
+      "folder": "Calculation Roots\\Balance",
+      "format": ""
+    },
+    {
+      "name": "0-30 Share",
+      "description": "The share of the open invoices (Balance Open) that is 0 to 30 days old.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "0%"
+    },
+    {
+      "name": "31-60 Share",
+      "description": "The share of the open invoices (Balance Open) that is 31 to 60 days old.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "0%"
+    },
+    {
+      "name": "61-90 Share",
+      "description": "The share of the open invoices (Balance Open) that is 61 to 90 days old.",
+      "folder": "Calculation Roots\\Balance",
+      "format": "0%"
+    },
+    {
+      "name": "Not Moving Customers",
+      "description": "The customers that are not moving (see [Not Moving]) in the current filters. Customers.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0"
+    },
+    {
+      "name": "Not Moving Balance",
+      "description": "The balance of the customers that are not moving. Euro.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0"
+    },
+    {
+      "name": "Not Moving Over 90 Days",
+      "description": "The part over 90 days of the balance of the customers that are not moving. Euro.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0"
+    },
+    {
+      "name": "Not Moving Last Payment Date",
+      "description": "The latest payment of the customers that are not moving, in the reporting window up to the end of the selected period; blank when none of them paid. Read the way [Days Since Last Payment] reads it.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "dd/mm/yyyy"
+    },
+    {
+      "name": "Not Moving Days Since Last Payment",
+      "description": "The days since that latest payment, to the end of the selected period. Days.",
+      "folder": "Calculation Roots\\Receivables",
+      "format": "#,0 \"d\""
+    },
+    {
+      "name": "Sales Volume Effect",
+      "description": "The part of the change against the prior year that comes from more or fewer packs, at the prior year's price per pack, product by product. A product sold in only one of the two years counts wholly here. With [Sales Price Effect] it adds up to [Variance Sales Value Actual/Prior].",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Sales Price Effect",
+      "description": "The part of the change against the prior year that comes from a different price per pack, on this year's packs, product by product. With [Sales Volume Effect] it adds up to [Variance Sales Value Actual/Prior].",
+      "folder": "Sales\\Value",
+      "format": "#,0"
+    },
+    {
+      "name": "Customers per Product Prior Year YTD",
+      "description": "The retailers a product reached in the prior year up to the same day, on average over the products with a purchase then.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Customers per Product Share Prior Year YTD",
+      "description": "The average reach of a product in the prior year up to the same day: Customers per Product Prior Year YTD over all the retailers with a purchase then. Percentage.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "0%;-0%;0%"
+    },
+    {
+      "name": "Index Customers per Product Share Actual/Prior YTD",
+      "description": "Percentage difference of the average reach of a product ([Customers per Product Share Actual Year]): this year to date against the prior year up to the same day, (actual - other) / other. Shown with an arrow, ▲ above and ▼ below; a rise is a product range that reaches more of the retailers and reads good.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "+0.0%;-0.0%;0.0%"
+    },
+    {
+      "name": "Distributors Count Actual Year",
+      "description": "The distributors with sell-out above zero this year to date, in the filters: for one retailer, how many distributors it buys from. Blank in Contoso's own sales.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Retailers One Distributor Count",
+      "description": "The retailers named in the sell-out that bought from one distributor this year to date. See RetailersFromDistributors.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Retailers Two Distributors Count",
+      "description": "The retailers named in the sell-out that bought from two distributors this year to date. See RetailersFromDistributors.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Retailers Three Distributors Count",
+      "description": "The retailers named in the sell-out that bought from three distributors or more this year to date. See RetailersFromDistributors.",
+      "folder": "KPI\\Numeric Distribution",
+      "format": "#,0"
+    },
+    {
+      "name": "Sell-out File Monthly",
+      "description": "1 when a distributor's sell-out file reports by month, 0 when it reports by day: a monthly file has one date a month. Read for one distributor; blank without sell-out this year to date, and in Contoso's own sales.",
+      "folder": "KPI\\Data Quality",
+      "format": "0"
+    },
+    {
+      "name": "Sell-out File Complete",
+      "description": "1 when a distributor's sell-out file is complete, 0 when it is not: at least 95% of this year's value names the retailer and the latest row is at most 14 days old. Read for one distributor; blank without sell-out this year to date, and in Contoso's own sales.",
+      "folder": "KPI\\Data Quality",
+      "format": "0"
+    },
+    {
+      "name": "Distributor Stock Products Count",
+      "description": "The products the distributors hold today: those with stock above zero in [Distributor Stock Packs]. A group with no count (Proseware) is blank.",
+      "folder": "Stock",
+      "format": "#,0"
+    }
+  ],
+  "columns": [
+    {
+      "table": "bcg_quadrant",
+      "column": "quadrant",
+      "type": "string",
+      "description": "Quadrant name: Cash Cow, Star, Question Mark or Dog, with its symbol."
+    },
+    {
+      "table": "credit_kind",
+      "column": "credit_kind",
+      "type": "string",
+      "description": "The kind's name: data, so it reads the same in every language."
+    },
+    {
+      "table": "credit_note",
+      "column": "document_no",
+      "type": "string",
+      "description": "Posted credit memo number."
+    },
+    {
+      "table": "credit_note",
+      "column": "description",
+      "type": "string",
+      "description": "The line's text in Business Central: what the credit is for. The credit-note kind is read from it."
+    },
+    {
+      "table": "customer",
+      "column": "name",
+      "type": "string",
+      "description": "Customer name."
+    },
+    {
+      "table": "customer",
+      "column": "city",
+      "type": "string",
+      "description": "Customer city."
+    },
+    {
+      "table": "customer",
+      "column": "customer_type",
+      "type": "string",
+      "description": "The customer's posting group in Business Central; AFFILIATE for a company related to Contoso (RELATED_CUSTOMERS of the gold notebook)."
+    },
+    {
+      "table": "customs_import",
+      "column": "importer_name",
+      "type": "string",
+      "description": "The company that applied for the import."
+    },
+    {
+      "table": "customs_import",
+      "column": "product_name",
+      "type": "string",
+      "description": "The product's name on the import record."
+    },
+    {
+      "table": "customs_import",
+      "column": "product_form",
+      "type": "string",
+      "description": "The product form (box, bottle and so on)."
+    },
+    {
+      "table": "customs_import",
+      "column": "manufacturer_name",
+      "type": "string",
+      "description": "The manufacturer, with the many spellings of the files written as one (MANUFACTURER_NAME of the SharePoint silver notebook)."
+    },
+    {
+      "table": "customs_import",
+      "column": "origin_country",
+      "type": "string",
+      "description": "The country of origin."
+    },
+    {
+      "table": "customs_import",
+      "column": "primary_segment",
+      "type": "string",
+      "description": "The primary segment of the product."
+    },
+    {
+      "table": "customs_import",
+      "column": "class_group",
+      "type": "string",
+      "description": "The main group of the record: the first letter of its class code with the group's name, the first level of the product classification. Blank where the code starts with no listed letter."
+    },
+    {
+      "table": "data_set",
+      "column": "data_set",
+      "type": "string",
+      "description": "The data set the pages show: Contoso (Contoso's own sales, from Business Central) or Sell-out (the distributors' sales to retailers). Read by the root measures; it filters no table."
+    },
+    {
+      "table": "date",
+      "column": "year",
+      "type": "int64",
+      "description": "Calendar year."
+    },
+    {
+      "table": "date",
+      "column": "month",
+      "type": "int64",
+      "description": "Month number, 1-12. Sorts the month name."
+    },
+    {
+      "table": "date",
+      "column": "date",
+      "type": "dateTime",
+      "description": "The date. This is the marked date column and the key every fact joins to."
+    },
+    {
+      "table": "date",
+      "column": "quarter",
+      "type": "int64",
+      "description": "Quarter number, 1-4. Sorts the quarter name."
+    },
+    {
+      "table": "date",
+      "column": "week",
+      "type": "int64",
+      "description": "ISO-style week of year, Monday start. Sorts the week name."
+    },
+    {
+      "table": "date",
+      "column": "day_month",
+      "type": "int64",
+      "description": "Day of month, 1-31."
+    },
+    {
+      "table": "date",
+      "column": "month_name",
+      "type": "string",
+      "description": "Month label, \"Jan\"-\"Dec\" (en-US)."
+    },
+    {
+      "table": "date",
+      "column": "month_working_day",
+      "type": "int64",
+      "description": "Running count of working days (Monday to Friday) within the month, up to this date."
+    },
+    {
+      "table": "date",
+      "column": "working_days",
+      "type": "int64",
+      "description": "Total working days (Monday to Friday) in the calendar year."
+    },
+    {
+      "table": "date",
+      "column": "day_year",
+      "type": "int64",
+      "description": "Day of year, 1-366."
+    },
+    {
+      "table": "date",
+      "column": "week_month",
+      "type": "int64",
+      "description": "Week of month, Monday start."
+    },
+    {
+      "table": "date",
+      "column": "day_initial",
+      "type": "string",
+      "description": "Two-letter day initial, \"Mo\"-\"Su\"."
+    },
+    {
+      "table": "date",
+      "column": "day_week",
+      "type": "int64",
+      "description": "Day of week, 1 (Mon) to 7 (Sun). Sorts the day columns."
+    },
+    {
+      "table": "date",
+      "column": "day",
+      "type": "string",
+      "description": "Day label, \"Mon\"-\"Sun\" (en-US)."
+    },
+    {
+      "table": "date",
+      "column": "month_year",
+      "type": "string",
+      "description": "Month and year display label, \"01/2025\"."
+    },
+    {
+      "table": "date",
+      "column": "week_name",
+      "type": "string",
+      "description": "Week label, \"Week 1\"."
+    },
+    {
+      "table": "date",
+      "column": "quarter_name",
+      "type": "string",
+      "description": "Quarter label, \"Q1\"-\"Q4\"."
+    },
+    {
+      "table": "date",
+      "column": "working_day",
+      "type": "int64",
+      "description": "1 on a working day (Monday to Friday), 0 on Saturday and Sunday. The working-day rule lives in the gold notebook (build_date); count working days as the SUM of this column."
+    },
+    {
+      "table": "date",
+      "column": "working_day_index",
+      "type": "int64",
+      "description": "Running count of working days from the first date of the calendar in gold to this date. Working days between two dates = index(end) - index(start) + working_day(start). Lets AvgDay count days per product without scanning the calendar."
+    },
+    {
+      "table": "date",
+      "column": "month_pick",
+      "type": "string",
+      "description": "The month on the Month page's slicer: the month number, except the month of the last refresh, which reads \"Current\", so a slicer saved on it opens on the latest month after every refresh and any other month can still be picked. Sorted by Month."
+    },
+    {
+      "table": "distributor",
+      "column": "distributor",
+      "type": "string",
+      "description": "Name of the distributor."
+    },
+    {
+      "table": "expiry_band",
+      "column": "expiry_band",
+      "type": "string",
+      "description": "The group's name. It is data, so it reads the same in every language, as the bands of product_band do."
+    },
+    {
+      "table": "fieldrep_place",
+      "column": "fieldrep",
+      "type": "string",
+      "description": "The field representative covering the place: FR1, FR2 and so on (TERRITORY of the gold notebook)."
+    },
+    {
+      "table": "fieldrep_place",
+      "column": "place",
+      "type": "string",
+      "description": "The place (place[place])."
+    },
+    {
+      "table": "item",
+      "column": "description",
+      "type": "string",
+      "description": "Item description."
+    },
+    {
+      "table": "item",
+      "column": "product_family",
+      "type": "string",
+      "description": "The product family of the item (BC product family)."
+    },
+    {
+      "table": "item",
+      "column": "inventory_posting_group",
+      "type": "string",
+      "description": "The item's inventory posting group (finished goods, raw material, and so on)."
+    },
+    {
+      "table": "item",
+      "column": "agent_group",
+      "type": "string",
+      "description": "The product group of the sales agents: Focus, Standard or Other (PRODUCT_GROUP of the gold notebook)."
+    },
+    {
+      "table": "item",
+      "column": "market_family",
+      "type": "string",
+      "description": "The item's product family under one name, whatever the spelling or the salt on the item card (MARKET_FAMILY of the gold notebook); the customs imports of the same family carry the same name. Blank for an item with no product family."
+    },
+    {
+      "table": "item",
+      "column": "cluster",
+      "type": "string",
+      "description": "The product's k-means cluster on the last twelve whole months of the sell-out, by value sold and retailers reached: D the strongest (a product that nearly every retailer buys), C, B, A the weakest. Blank for a product not sold in the sell-out in that time. From the Product Cluster table, worked out at the refresh."
+    },
+    {
+      "table": "item",
+      "column": "fieldrep_group",
+      "type": "string",
+      "description": "The product group of the field representatives: Focus, Standard or Other (PRODUCT_GROUP of the gold notebook)."
+    },
+    {
+      "table": "period_compare",
+      "column": "period_compare",
+      "type": "string",
+      "description": "The comparison a query selects: the period, the period before, the index, the difference."
+    },
+    {
+      "table": "place",
+      "column": "place",
+      "type": "string",
+      "description": "Name of the place (city or town)."
+    },
+    {
+      "table": "place",
+      "column": "agent",
+      "type": "string",
+      "description": "The sales agent covering the place: AG1, AG2 and so on (TERRITORY of the gold notebook); blank when none."
+    },
+    {
+      "table": "product_band",
+      "column": "retailer_reach",
+      "type": "string",
+      "description": "The band's name: the share of the retailers that buy the product, in words. It is data, so it reads the same in every language, as the Value-Quantity items do."
+    },
+    {
+      "table": "promotion",
+      "column": "start_date",
+      "type": "dateTime",
+      "description": "First day of the promotion. Joins to date."
+    },
+    {
+      "table": "promotion",
+      "column": "end_date",
+      "type": "dateTime",
+      "description": "Last day of the promotion (inactive relationship to date)."
+    },
+    {
+      "table": "promotion",
+      "column": "quantity_step",
+      "type": "double",
+      "description": "The quantity step: the packs of the item a retailer buys in a day from which the step's discount applies."
+    },
+    {
+      "table": "promotion",
+      "column": "discount",
+      "type": "double",
+      "description": "The discount the step earns, as a share of the value."
+    },
+    {
+      "table": "retailer",
+      "column": "name",
+      "type": "string",
+      "description": "Name of the retailer or partner in the wholesale ERP."
+    },
+    {
+      "table": "retailer",
+      "column": "cluster",
+      "type": "string",
+      "description": "The retailer's k-means cluster on the last twelve whole months of the sell-out, by value bought and products bought: A the strongest (a retailer that carries nearly every product), B, C, D the weakest. Blank for a retailer with no sell-out in that time. From the Retailer Cluster table, worked out at the refresh."
+    },
+    {
+      "table": "retailer_band",
+      "column": "band",
+      "type": "string",
+      "description": "The band's name: what the band holds, in words with its numbers. It is data, so it reads the same in every language, as the Value-Quantity items do."
+    },
+    {
+      "table": "retailer_band",
+      "column": "purchase_frequency",
+      "type": "string",
+      "description": "The band's name under the heading of the buying-frequency table (group 1): the same text as Band."
+    },
+    {
+      "table": "retailer_band",
+      "column": "products_bought",
+      "type": "string",
+      "description": "The band's name under the heading of the products-per-retailer table (group 3): the same text as Band."
+    },
+    {
+      "table": "stock",
+      "column": "month_end",
+      "type": "dateTime",
+      "description": "The month end the count stands for: a count in a month's first week is the previous month's end (Fabrikam counts on the 1st to 4th)."
+    },
+    {
+      "table": "stock_place",
+      "column": "place",
+      "type": "string",
+      "description": "The place's name: the central store (the label CentralStore), a supply group by its distributors' names. Data, so it reads the same in every language, as the Value-Quantity items do."
+    },
+    {
+      "table": "store_stock_lot",
+      "column": "store",
+      "type": "string",
+      "description": "The name of the finished-goods store: Central Store or Production Store, for the role Central or production of the gold column. Data, so it reads the same in every language, as stock_place[place] does. store_stock[store] keeps the role."
+    },
+    {
+      "table": "store_stock_lot",
+      "column": "lot",
+      "type": "string",
+      "description": "The lot number in Business Central; blank when the entry holds none."
+    },
+    {
+      "table": "store_stock_lot",
+      "column": "expiry_date",
+      "type": "dateTime",
+      "description": "The expiry date of the lot; blank when Business Central holds none."
+    },
+    {
+      "table": "time_window",
+      "column": "time_window",
+      "type": "string",
+      "description": "The time window a query selects."
+    }
+  ],
+  "calculationGroups": [
+    {
+      "table": "period_compare",
+      "column": "period_compare",
+      "description": "The selected period against the period before it, for whichever measure a query selects: the period itself this year to today, the same period moved back by its own length in months (PrevPeriod), and the index and the difference between the two. 1 to 10 September compares with 1 to 10 August; August to October compares with May to July; with no date selected, the year so far compares with the same days of the year before. Select one item. Precedence 8 (time_window is 7).",
+      "items": [
+        {
+          "name": "Current Period",
+          "description": "The selected measure over the selected period, this year to today (YearToDay).",
+          "format": "",
+          "percentFormat": ""
+        },
+        {
+          "name": "Prior Period",
+          "description": "The selected measure over the previous period: the selected period moved back by its own length in months, keeping the same days (PrevPeriod). January compares with December of the year before.",
+          "format": "",
+          "percentFormat": ""
+        },
+        {
+          "name": "Index Current/Prior",
+          "description": "Percentage difference of the selected period against the previous period (IndexDif). A text measure passes through untouched.",
+          "format": "+0.0%;-0.0%;0.0%",
+          "percentFormat": ""
+        },
+        {
+          "name": "Variance Current/Prior",
+          "description": "Value difference of the selected period against the previous period, in the unit of the selected measure (ValueVariance). A text measure passes through untouched.",
+          "format": "+#,0;-#,0;#,0",
+          "percentFormat": "+0.00%;-0.00%;0.00%"
+        }
+      ]
+    },
+    {
+      "table": "time_window",
+      "column": "time_window",
+      "description": "The time window of whichever measure a query selects, for the chat and the pages of Contoso App. Each item calls the function library on SELECTEDMEASURE(), so an item on a base measure equals the named measure with the same words: Prior Year on Sales Value equals Sales Value Prior Year. Select one item, on a base measure, never on a measure that already carries a window in its name. Precedence 7 (year_compare is 6, week_compare is 5).",
+      "items": [
+        {
+          "name": "Actual Year",
+          "description": "The selected measure for the current year through today, inside the window the date filter selects (YearToDay).",
+          "format": "",
+          "percentFormat": ""
+        },
+        {
+          "name": "Prior Year",
+          "description": "The selected measure over the prior year: the window the date filter selects, one year back (PrevYear).",
+          "format": "",
+          "percentFormat": ""
+        },
+        {
+          "name": "Prior Year YTD",
+          "description": "The selected measure over the same days of the prior year: the prior year cut at today's date one year back.",
+          "format": "",
+          "percentFormat": ""
+        },
+        {
+          "name": "Monthly Max",
+          "description": "The best month of the selected measure in the rolling twelve whole months before the month in view: the highest monthly value (TwelMonthFull over MaxMonth). A text measure passes through untouched. Not for returns, which are booked negative and keep their own measure.",
+          "format": "",
+          "percentFormat": ""
+        },
+        {
+          "name": "Index Actual/Prior",
+          "description": "Percentage difference of the current year to date against the whole prior year window (IndexDif). A text measure passes through untouched.",
+          "format": "+0.0%;-0.0%;0.0%",
+          "percentFormat": ""
+        },
+        {
+          "name": "Index Actual/Prior YTD",
+          "description": "Percentage difference of the current year to date against the same days of the prior year (IndexDif). A text measure passes through untouched.",
+          "format": "+0.0%;-0.0%;0.0%",
+          "percentFormat": ""
+        },
+        {
+          "name": "Index Actual/Monthly Max",
+          "description": "Percentage difference of the current year to date against the best month of the rolling twelve whole months before the month in view (IndexDif). A text measure passes through untouched. Not for returns.",
+          "format": "+0.0%;-0.0%;0.0%",
+          "percentFormat": ""
+        },
+        {
+          "name": "Variance Actual/Prior YTD",
+          "description": "Value difference of the current year to date against the same days of the prior year, in the unit of the selected measure (ValueVariance). A text measure passes through untouched.",
+          "format": "+#,0;-#,0;#,0",
+          "percentFormat": "+0.00%;-0.00%;0.00%"
+        }
+      ]
+    }
+  ]
+}

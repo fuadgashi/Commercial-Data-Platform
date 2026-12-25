@@ -1,0 +1,151 @@
+/// Contoso's stock today by lot: one row per Business Central item number, finished-goods store, lot and expiry date, expired lots included. The lots of an item and store add up to its row in store_stock.
+table store_stock_lot
+	lineageTag: fb27cabc-5686-5278-b09f-b67624c21021
+
+	/// Item held. Joins to item.
+	column item_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 7d328801-6cfc-5ffc-a302-ed04de8160dd
+		summarizeBy: none
+		sourceColumn: item_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Finished-goods store holding the lot (FINISHED_GOODS_STORE of the gold notebook). The role Admin limits the rows of SalesMarketing by it.
+	column location_code
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 1c63f251-9898-5b20-b916-4b080434bff4
+		summarizeBy: none
+		sourceColumn: location_code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The name of the finished-goods store: Central Store or Production Store, for the role Central or production of the gold column. Data, so it reads the same in every language, as stock_place[place] does. store_stock[store] keeps the role.
+	column store
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: c0002dd1-818b-5ed8-a542-051f41024fe4
+		summarizeBy: none
+		sourceColumn: store
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The lot number in Business Central; blank when the entry holds none.
+	column lot
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: e5fe6921-f15e-563c-aef8-f4a896f10951
+		summarizeBy: none
+		sourceColumn: lot
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The expiry date of the lot; blank when Business Central holds none.
+	column expiry_date
+		dataType: dateTime
+		formatString: Short Date
+		isAvailableInMdx: false
+		lineageTag: 2babc209-2fad-52d4-a14b-bca14e047790
+		summarizeBy: none
+		sourceColumn: expiry_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Packs of the lot on hand: the remaining quantity of its open item ledger entries.
+	column quantity
+		dataType: double
+		isHidden
+		formatString: #,0
+		isAvailableInMdx: false
+		lineageTag: 24721805-ca19-5800-9c28-cc90ee781892
+		summarizeBy: none
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// The value of the lot at the item card's selling price, excl. VAT and before discount, worked out in gold. Euro.
+	column stock_value
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: f7163a22-b81b-5fef-8bec-1394885e3dfe
+		summarizeBy: none
+		sourceColumn: stock_value
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The expiry group of the lot on the day of the load, set in gold. Joins to expiry_band.
+	column expiry_band_no
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: b946a539-1b5b-5b07-bca4-cb8e81ec1c3a
+		summarizeBy: none
+		sourceColumn: expiry_band_no
+
+		annotation SummarizationSetBy = Automatic
+
+	partition store_stock_lot = m
+		mode: import
+		queryGroup: Fact
+		source =
+				let
+				    // Query group: Fact (docs/model.md, Query groups).
+				    // The stock of today by lot, built in the gold Lakehouse (dbo.store_stock_lot) from the open entries of the Business Central item ledger,
+				    // owned by Contoso logistics / Business Central. The value and the expiry group of a lot are set in gold.
+				    // Grain: one row per Business Central item number, finished-goods store, lot and expiry date.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    -- Business rule: the store shows the names of the labels CentralStore and ProductionStore (labels, owners 521 and 524), as data
+				                    SELECT
+				                        l.[item_no]        AS [item_no],
+				                        l.[location_code]  AS [location_code],
+				                        CASE l.[store]
+				                            WHEN 'Central'       THEN 'Central Store'
+				                            WHEN 'production' THEN 'Production Store'
+				                            ELSE l.[store]
+				                        END                AS [store],
+				                        l.[lot]            AS [lot],
+				                        l.[expiry_date]    AS [expiry_date],
+				                        l.[quantity]       AS [quantity],
+				                        l.[stock_value]    AS [stock_value],
+				                        l.[expiry_band_no] AS [expiry_band_no]
+				                    FROM dbo.[store_stock_lot] AS l
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"item_no", type text},
+				            {"location_code", type text},
+				            {"store", type text},
+				            {"lot", type text},
+				            {"expiry_date", type date},
+				            {"quantity", type number},
+				            {"stock_value", type number},
+				            {"expiry_band_no", Int64.Type}
+				        },
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

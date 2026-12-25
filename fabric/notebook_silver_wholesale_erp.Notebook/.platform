@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "notebook_silver_wholesale_erp",
+    "description": "Silver layer of the wholesale ERP: the bronze tables in TABLES, columns kept, renamed and cast."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d747a48e-e695-57a2-a134-241a8e8a2076"
+  }
+}

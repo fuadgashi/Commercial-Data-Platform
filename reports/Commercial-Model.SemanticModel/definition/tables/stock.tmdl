@@ -1,0 +1,121 @@
+/// The distributors' stock counts: one row per product (and lot, where the file lists lots) of each stock file a distributor sends, with the day it was counted, the Business Central item and the item card's selling price. Counts only: the stock between two counts is worked out in measures.
+table stock
+	lineageTag: 8e691912-94e0-5b4f-a89f-0ad7f72879da
+
+	/// The distributor whose stock was counted. Joins to distributor.
+	column distributor
+		dataType: string
+		isHidden
+		lineageTag: 7edf594a-92e8-532f-b734-3b75de47d179
+		summarizeBy: none
+		sourceColumn: distributor
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The day the stock was counted, as the file writes it (not always the month's end).
+	column count_date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: af176d15-da19-52b1-af43-1f98d275c534
+		summarizeBy: none
+		sourceColumn: count_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// The Business Central item the product matched (the item match of the gold notebook); blank for a product no rule matches. Joins to item.
+	column item_no
+		dataType: string
+		isHidden
+		lineageTag: dd90714c-000c-5451-8662-a12cc1460460
+		summarizeBy: none
+		sourceColumn: item_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Packs counted.
+	column packs
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 329ca146-1121-5575-b08a-381eb6289486
+		summarizeBy: none
+		sourceColumn: packs
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The lot's expiry date, where the file gives it.
+	column expiry_date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 9daae313-b233-5338-afb7-235f0ec10845
+		summarizeBy: none
+		sourceColumn: expiry_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// The item card's selling price (unit_price) excl. VAT and before discount, the same basis as the warehouse stock (store_stock).
+	column unit_price
+		dataType: double
+		isHidden
+		lineageTag: 536dfaa0-9f7e-5aed-93d5-57cc098aeeb5
+		summarizeBy: none
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The month end the count stands for: a count in a month's first week is the previous month's end (Fabrikam counts on the 1st to 4th).
+	column month_end
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 0d113f0f-5425-539d-a681-b806a1ae69e1
+		summarizeBy: none
+		sourceColumn: month_end
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition stock = m
+		mode: import
+		queryGroup: Fact
+		source =
+				let
+				    // Query group: Fact (docs/model.md, Query groups).
+				    // The distributors' stock counts, built in the gold Lakehouse (dbo.stock) from the stock files the distributors send to Contoso on
+				    // SharePoint (folder Depot Stock); the files are owned by the distributors. The item of each product, the month end a count stands for
+				    // and the item card's selling price are set in gold.
+				    // Grain: one row per product row of a stock file; no key (a product can have several lots).
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        d.[distributor] AS [distributor],
+				                        d.[count_date]  AS [count_date],
+				                        d.[month_end]   AS [month_end],
+				                        d.[item_no]     AS [item_no],
+				                        d.[packs]       AS [packs],
+				                        d.[expiry_date] AS [expiry_date],
+				                        d.[unit_price]  AS [unit_price]
+				                    FROM dbo.[stock] AS d
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {{"distributor", type text}, {"count_date", type date}, {"month_end", type date}, {"item_no", type text}, {"packs", type number}, {"expiry_date", type date}, {"unit_price", type number}},
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_ResultType = Table
+

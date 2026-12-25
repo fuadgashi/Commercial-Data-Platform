@@ -1,0 +1,198 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "63cf42aab61d55428864",
+  "displayName": "Product Groups",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "a48fe0da6dad57e7aefa",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "item"
+              }
+            },
+            "Property": "cluster"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "item",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "In": {
+                      "Expressions": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Source": "t"
+                              }
+                            },
+                            "Property": "cluster"
+                          }
+                        }
+                      ],
+                      "Values": [
+                        [
+                          {
+                            "Literal": {
+                              "Value": "null"
+                            }
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "objects": {
+          "general": [
+            {
+              "properties": {
+                "isInvertedSelectionMode": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "true"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "7de3849c80fb59aca15b",
+        "displayName": "Data set",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "data_set"
+              }
+            },
+            "Property": "data_set"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "data_set",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "data_set"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Sell-out'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User",
+        "isLockedInViewMode": true
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "c6347d1d902b5406ad92",
+      "target": "b9153cfedae55bbd8437",
+      "type": "DataFilter"
+    },
+    {
+      "source": "c6347d1d902b5406ad92",
+      "target": "f9f81a277c53543bbe93",
+      "type": "DataFilter"
+    },
+    {
+      "source": "122ba5e31a125be5a19b",
+      "target": "f9f81a277c53543bbe93",
+      "type": "NoFilter"
+    },
+    {
+      "source": "122ba5e31a125be5a19b",
+      "target": "933c03010b5d5b28a2e7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "122ba5e31a125be5a19b",
+      "target": "2bedf9542a2f5e1e8f3b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f9f81a277c53543bbe93",
+      "target": "c6347d1d902b5406ad92",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f9f81a277c53543bbe93",
+      "target": "b9153cfedae55bbd8437",
+      "type": "NoFilter"
+    },
+    {
+      "source": "933c03010b5d5b28a2e7",
+      "target": "c6347d1d902b5406ad92",
+      "type": "NoFilter"
+    },
+    {
+      "source": "933c03010b5d5b28a2e7",
+      "target": "b9153cfedae55bbd8437",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2bedf9542a2f5e1e8f3b",
+      "target": "b9153cfedae55bbd8437",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2bedf9542a2f5e1e8f3b",
+      "target": "c6347d1d902b5406ad92",
+      "type": "NoFilter"
+    }
+  ]
+}

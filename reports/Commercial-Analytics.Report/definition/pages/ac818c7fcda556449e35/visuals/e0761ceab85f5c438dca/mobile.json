@@ -1,0 +1,174 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.9.0/schema.json",
+  "position": {
+    "x": 0,
+    "y": 285,
+    "z": 0,
+    "height": 640,
+    "width": 324,
+    "tabOrder": 25000
+  },
+  "objects": {
+    "value": [
+      {
+        "properties": {
+          "fontSize": {
+            "expr": {
+              "Literal": {
+                "Value": "12D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "id": "default"
+        }
+      }
+    ],
+    "referenceLabelTitle": [
+      {
+        "properties": {
+          "titleFontSize": {
+            "expr": {
+              "Literal": {
+                "Value": "8D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "id": "default"
+        }
+      }
+    ],
+    "referenceLabelValue": [
+      {
+        "properties": {
+          "valueFontSize": {
+            "expr": {
+              "Literal": {
+                "Value": "8D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "id": "default"
+        }
+      }
+    ],
+    "referenceLabelDetail": [
+      {
+        "properties": {
+          "detailFontSize": {
+            "expr": {
+              "Literal": {
+                "Value": "8D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "id": "default"
+        }
+      }
+    ],
+    "smallMultiplesLayout": [],
+    "fillCustom": [],
+    "layout": [
+      {
+        "properties": {
+          "calloutSize": {
+            "expr": {
+              "Literal": {
+                "Value": "35D"
+              }
+            }
+          },
+          "contentOrder": {
+            "expr": {
+              "Literal": {
+                "Value": "'callout_referenceLabel_image'"
+              }
+            }
+          },
+          "fixedWidth": {
+            "expr": {
+              "Literal": {
+                "Value": "170L"
+              }
+            }
+          },
+          "alignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'bottom'"
+              }
+            }
+          },
+          "fixedHeight": {
+            "expr": {
+              "Literal": {
+                "Value": "155L"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "overFlow": [],
+    "label": [
+      {
+        "properties": {
+          "show": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          },
+          "fontSize": {
+            "expr": {
+              "Literal": {
+                "Value": "8D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "id": "default"
+        }
+      }
+    ],
+    "cardCalloutArea": [],
+    "cardImage": [],
+    "divider": [],
+    "outline": [],
+    "padding": [
+      {
+        "properties": {
+          "paddingUniform": {
+            "expr": {
+              "Literal": {
+                "Value": "0L"
+              }
+            }
+          }
+        },
+        "selector": {
+          "id": "default"
+        }
+      }
+    ],
+    "spacing": [],
+    "referenceLabel": [],
+    "referenceLabelLayout": [],
+    "smallMultiplesHeader": [],
+    "smallMultiplesGrid": [],
+    "border": [],
+    "smallMultiplesBorder": [],
+    "smallMultiplesOverFlow": [],
+    "image": [],
+    "smallMultiplesAccentBar": []
+  }
+}

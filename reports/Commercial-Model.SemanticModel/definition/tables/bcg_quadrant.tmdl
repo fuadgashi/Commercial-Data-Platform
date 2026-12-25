@@ -1,0 +1,49 @@
+/// The four BCG quadrants, for the quadrant slicer of the BCG product page: a disconnected list that BCG Product Quadrant reads.
+table bcg_quadrant
+	lineageTag: 6ae242f5-ff6d-5332-a4cc-71b587768101
+
+	/// Quadrant name: Cash Cow, Star, Question Mark or Dog, with its symbol.
+	column quadrant
+		dataType: string
+		lineageTag: 5a8420c1-187b-5b6b-a5c8-a7af02373dc1
+		summarizeBy: none
+		sourceColumn: Quadrant
+		sortByColumn: sort
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The quadrant's number, the one BCG Product Quadrant returns: 1 Cash Cow, 2 Star, 3 Question Mark, 4 Dog. Sorts Quadrant.
+	column sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0b6b7a69-6373-52e9-b550-bdbc14fc5203
+		summarizeBy: none
+		sourceColumn: Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition bcg_quadrant = m
+		mode: import
+		queryGroup: Infrastructure
+		source =
+				let
+				    // Query group: Infrastructure (docs/model.md, Query groups).
+				    // The BCG quadrants for the quadrant slicer - a fixed list, no source. The numbers are the ones
+				    // BCG Product Quadrant returns.
+				    Source = #table(
+				        type table [Quadrant = text, Sort = Int64.Type],
+				        {
+				            {Character.FromNumber(128004) & " Cash Cow", 1},
+				            {Character.FromNumber(11088) & " Star", 2},
+				            {Character.FromNumber(10067) & " Question Mark", 3},
+				            {Character.FromNumber(128021) & " Dog", 4}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

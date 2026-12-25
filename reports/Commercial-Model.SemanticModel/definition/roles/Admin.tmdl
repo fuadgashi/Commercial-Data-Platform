@@ -1,0 +1,183 @@
+/// The users who see Contoso's own figures. Admin sees every row; SalesMarketing sees, of Contoso's own figures, the customer types and the stores in the rows of the user in security. A user with no privilege, more than one, or one that the role does not serve sees no row of any data table (docs/security.md, The roles).
+role Admin
+	modelPermission: read
+
+	tablePermission security = [user] = USERPRINCIPALNAME()
+
+	tablePermission sell_in =
+			// Business rule (Contoso): Admin sees every row, SalesMarketing the customers whose type is in the user's security rows, any other privilege no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Admin", TRUE(),
+			        "SalesMarketing", RELATED( customer[customer_type] ) IN SELECTCOLUMNS( _rows, "@Scope", security[role] ),
+			        FALSE()
+			    )
+
+	tablePermission payment =
+			// Business rule (Contoso): Admin sees every row, SalesMarketing the customers whose type is in the user's security rows, any other privilege no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Admin", TRUE(),
+			        "SalesMarketing", RELATED( customer[customer_type] ) IN SELECTCOLUMNS( _rows, "@Scope", security[role] ),
+			        FALSE()
+			    )
+
+	tablePermission credit_note =
+			// Business rule (Contoso): Admin sees every row, SalesMarketing the customers whose type is in the user's security rows, any other privilege no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Admin", TRUE(),
+			        "SalesMarketing", RELATED( customer[customer_type] ) IN SELECTCOLUMNS( _rows, "@Scope", security[role] ),
+			        FALSE()
+			    )
+
+	tablePermission balance =
+			// Business rule (Contoso): Admin sees every row, SalesMarketing the customers whose type is in the user's security rows, any other privilege no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Admin", TRUE(),
+			        "SalesMarketing", RELATED( customer[customer_type] ) IN SELECTCOLUMNS( _rows, "@Scope", security[role] ),
+			        FALSE()
+			    )
+
+	tablePermission receivable_movement =
+			// Business rule (Contoso): Admin sees every row, SalesMarketing the customers whose type is in the user's security rows, any other privilege no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Admin", TRUE(),
+			        "SalesMarketing", RELATED( customer[customer_type] ) IN SELECTCOLUMNS( _rows, "@Scope", security[role] ),
+			        FALSE()
+			    )
+
+	tablePermission store_stock =
+			// Business rule (Contoso): Admin sees every store, SalesMarketing the stores whose location code is in the user's security rows, any other privilege no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Admin", TRUE(),
+			        "SalesMarketing", [location_code] IN SELECTCOLUMNS( _rows, "@Scope", security[role] ),
+			        FALSE()
+			    )
+
+	tablePermission store_stock_lot =
+			// Business rule (Contoso): Admin sees every store, SalesMarketing the stores whose location code is in the user's security rows, any other privilege no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Admin", TRUE(),
+			        "SalesMarketing", [location_code] IN SELECTCOLUMNS( _rows, "@Scope", security[role] ),
+			        FALSE()
+			    )
+
+	tablePermission sell_out =
+			// Business rule (Contoso): every user of the role sees the table; a user with no privilege, more than one, or one that the role does not serve sees no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Admin", TRUE(),
+			        "SalesMarketing", TRUE(),
+			        FALSE()
+			    )
+
+	tablePermission plan =
+			// Business rule (Contoso): every user of the role sees the table; a user with no privilege, more than one, or one that the role does not serve sees no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Admin", TRUE(),
+			        "SalesMarketing", TRUE(),
+			        FALSE()
+			    )
+
+	tablePermission stock =
+			// Business rule (Contoso): every user of the role sees the table; a user with no privilege, more than one, or one that the role does not serve sees no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Admin", TRUE(),
+			        "SalesMarketing", TRUE(),
+			        FALSE()
+			    )
+
+	tablePermission customs_import =
+			// Business rule (Contoso): every user of the role sees the table; a user with no privilege, more than one, or one that the role does not serve sees no row (docs/security.md, The roles)
+			VAR _rows = FILTER( security, security[user] = USERPRINCIPALNAME() )
+			VAR _privilege =
+			    IF(
+			        COUNTROWS( DISTINCT( SELECTCOLUMNS( _rows, "@Privilege", security[privilege] ) ) ) = 1,
+			        MAXX( _rows, security[privilege] )
+			    )
+			RETURN
+			    SWITCH(
+			        _privilege,
+			        "Admin", TRUE(),
+			        "SalesMarketing", TRUE(),
+			        FALSE()
+			    )
+
+	annotation PBI_Id = ec7233ff9accc6ab96a6ce8862906022

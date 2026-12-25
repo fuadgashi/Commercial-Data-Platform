@@ -1,0 +1,166 @@
+relationship 5c9bcee8-9200-5a29-8c63-613cf08fa3eb
+	fromColumn: payment.date
+	toColumn: date.date
+
+relationship a1a4a68f-c87f-5412-a85f-7fc4331dcfd1
+	fromColumn: payment.customer_no
+	toColumn: customer.customer_no
+
+relationship 22096c12-a9d1-588b-9f01-dff4c20a567f
+	fromColumn: payment.customer_no
+	toColumn: distributor.customer_no
+
+relationship e3f7700d-87d1-583b-b44e-b52a3f335285
+	fromColumn: credit_note.date
+	toColumn: date.date
+
+relationship 6442a4ef-ccb8-5514-be85-a1929a478099
+	fromColumn: credit_note.customer_no
+	toColumn: customer.customer_no
+
+relationship d1f8154b-56b0-50cd-a83e-106ce9299c79
+	fromColumn: credit_note.item_no
+	toColumn: item.item_no
+
+relationship 7a284d4b-7e35-5eea-828c-88a9c098236b
+	fromColumn: credit_note.customer_no
+	toColumn: distributor.customer_no
+
+relationship dbe37fda-7117-55a1-88ab-f5ce827c250d
+	fromColumn: store_stock.item_no
+	toColumn: item.item_no
+
+relationship f318191e-900e-5123-8af0-e06a98f240b2
+	fromColumn: store_stock_lot.item_no
+	toColumn: item.item_no
+
+relationship 36993e8d-1a1b-5303-81ee-08a5f4d62f23
+	fromColumn: store_stock_lot.expiry_band_no
+	toColumn: expiry_band.expiry_band_no
+
+relationship cb1b3f4f-6a68-5138-ae0a-6fdc34b9f0e9
+	fromColumn: balance.customer_no
+	toColumn: customer.customer_no
+
+relationship e77e746a-7e5c-51da-b707-8363895b4d79
+	fromColumn: balance.customer_no
+	toColumn: distributor.customer_no
+
+relationship 3dac9e1f-7343-5769-a78a-33111faada10
+	fromColumn: plan.date
+	toColumn: date.date
+
+relationship b2f67bca-9bcb-53f3-84f9-956c79d4fcaa
+	fromColumn: plan.item_no
+	toColumn: item.item_no
+
+relationship cd8e5c42-4be3-557b-ac87-abf8c7479041
+	fromColumn: plan.place_id
+	toColumn: place.place_id
+
+relationship 4a9d7570-f348-5709-ab3f-035148dd6496
+	fromColumn: plan.distributor
+	toColumn: distributor.distributor
+
+relationship 8702218b-f1f6-5925-9fb3-f88c8802c9b5
+	fromColumn: promotion.start_date
+	toColumn: date.date
+
+relationship 4b568d2b-0cfb-54ed-99fb-5daaf0989b0b
+	isActive: false
+	fromColumn: promotion.end_date
+	toColumn: date.date
+
+relationship 36d20b56-15b9-520a-9bc2-0d2fc5f0ff80
+	fromColumn: promotion.item_no
+	toColumn: item.item_no
+
+relationship 1d5e6cd5-7aad-599b-a5cd-8b340181e58f
+	fromColumn: stock.item_no
+	toColumn: item.item_no
+
+relationship 5533f068-c86a-5b58-9aeb-3537c93ff749
+	fromColumn: stock.distributor
+	toColumn: distributor.distributor
+
+relationship 9ad36b37-171c-51dd-9a53-dd7d9f25bd81
+	fromColumn: credit_note.credit_kind_id
+	toColumn: credit_kind.credit_kind_id
+
+relationship 8a577798-7499-50de-bd94-05900078f693
+	isActive: false
+	fromColumn: credit_note.credit_month
+	toColumn: date.date
+
+relationship 87ef5477-84d2-5811-92cf-2a129663742f
+	fromColumn: plan.fieldrep_place_id
+	toColumn: fieldrep_place.place_id
+
+relationship 7c16183f-12c5-5619-9549-f6ef9cf6a028
+	fromColumn: sell_in.date
+	toColumn: date.date
+
+relationship c093add2-1b09-5699-b5ec-d9e807fe2915
+	fromColumn: sell_in.item_no
+	toColumn: item.item_no
+
+relationship 35786a4e-ccfd-5c83-be77-d24d0dd71380
+	fromColumn: sell_in.customer_no
+	toColumn: customer.customer_no
+
+relationship 549c6d0f-d4bd-5796-8c7b-1ab4dd988ff2
+	fromColumn: sell_in.distributor
+	toColumn: distributor.distributor
+
+relationship 42ae7196-b5d1-56f3-9687-b70834c639b9
+	fromColumn: sell_out.date
+	toColumn: date.date
+
+relationship 0915d928-328f-5279-b1c6-857d3b2af489
+	fromColumn: sell_out.item_no
+	toColumn: item.item_no
+
+relationship eb326f98-083b-5b8e-b932-e1ab7ff23745
+	fromColumn: sell_out.distributor
+	toColumn: distributor.distributor
+
+relationship bd88c93f-ec00-5388-8ca3-f2c54aed5ac9
+	fromColumn: sell_out.tax_no
+	toColumn: retailer.tax_no
+
+relationship 40a7d2b5-95d1-52bd-8481-a3b597a579bd
+	fromColumn: sell_out.place_id
+	toColumn: place.place_id
+
+relationship b6d8a104-17d3-5bfa-8f18-4979490835eb
+	fromColumn: sell_out.fieldrep_place_id
+	toColumn: fieldrep_place.place_id
+
+relationship b743e705-debb-5e9a-bbe7-ca749e58c7fe
+	fromColumn: sell_in.tax_no
+	toColumn: retailer.tax_no
+
+relationship e370f56b-2f2b-5edf-96ec-9051268eb0fb
+	fromColumn: sell_in.place_id
+	toColumn: place.place_id
+
+relationship 9ab7dc52-72b8-5991-a0d4-51ec7074eafc
+	fromColumn: sell_in.fieldrep_place_id
+	toColumn: fieldrep_place.place_id
+
+relationship b62495e5-01f1-5e82-b96d-b96029280f22
+	fromColumn: sell_out.customer_no
+	toColumn: customer.customer_no
+
+relationship 37280658-e444-5edf-b5c8-2af29c337433
+	fromColumn: receivable_movement.date
+	toColumn: date.date
+
+relationship 820b1844-0a50-58a1-883d-09ab339d629e
+	fromColumn: receivable_movement.customer_no
+	toColumn: customer.customer_no
+
+relationship db1138a0-98c4-544e-9608-c02af1311cd9
+	fromColumn: receivable_movement.customer_no
+	toColumn: distributor.customer_no
+

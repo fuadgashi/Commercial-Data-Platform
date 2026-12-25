@@ -1,0 +1,1321 @@
+/// Year-to-date up to today: evaluates the measure for the date slicers' window within the current calendar year, cut at today (1 January to today when no slicer is set). KEEPFILTERS keeps the slicers' selection instead of replacing it.
+function YearToDay =
+		(cal_funct: anyref expr) =>
+				CALCULATE(
+					cal_funct,
+					KEEPFILTERS('date'[year] = YEAR(TODAY())),
+					KEEPFILTERS('date'[date] <= TODAY())
+				)
+	lineageTag: 7099aebc-a516-5fdc-b3c3-3e27fdacd012
+
+/// Prior year: shifts the measure back one year using DATEADD and restricts to the prior calendar year. Used for year-over-year comparisons.
+function PrevYear =
+		(cal_funct: anyref expr) =>
+				CALCULATE(
+					cal_funct,
+					DATEADD(
+						'date'[date],
+						-1,
+						YEAR
+					),
+					'date'[year] = YEAR(TODAY()) - 1
+				)
+	lineageTag: 3d719d70-6e70-53ee-b91d-bcda96721012
+
+/// Maximum monthly value: the highest value of the measure among the months in the date context. Blank when the measure is blank. Set the window outside: TwelMonthFull( MaxMonth( m ) ) finds the best of the rolling twelve whole months.
+function MaxMonth =
+		(cal_funct: anyref expr) =>
+				VAR _actual = cal_funct
+				-- One value for each month in view, then the highest
+				VAR _result = MAXX( VALUES( 'date'[year_month_key] ), CALCULATE( cal_funct ) )
+				RETURN
+					IF( ISBLANK( _actual ), BLANK(), _result )
+	lineageTag: e560226c-7970-5d7b-a7d5-211409f336fe
+
+/// Constant average per working day: AvgDay over the whole calendar (REMOVEFILTERS on date), so the date selection does not change it. Additive measures only.
+function AvgDayConst =
+		(cal_funct: anyref expr) =>
+				CALCULATE( AvgDay( cal_funct ), REMOVEFILTERS( 'date' ) )
+	lineageTag: b3ac0ec5-26a2-56ef-9517-165469bc7430
+
+/// Average per working day over the last twelve whole months, counted from today whatever date is selected: the pace behind the year-end projection. The days counted are the working days of those twelve months. Additive measures only.
+function AvgDayFullMonths =
+		(cal_funct: anyref expr) =>
+				-- The window ends on the last day of last month
+				VAR _window_end = EOMONTH( TODAY(), -1 )
+				RETURN
+					CALCULATE( AvgDay( cal_funct ), DATESINPERIOD( 'date'[date], _window_end, -12, MONTH ) )
+	lineageTag: b46cf64d-3847-5dd6-aeaa-7985ae14638c
+
+/// Maximum daily value: returns the highest value of the measure across all days. Blank-safe.
+function MaxDay =
+		(cal_funct: anyref expr) =>
+				VAR _actual = cal_funct
+				VAR _result =
+					MAXX(
+						ALL('date'[date]),
+						CALCULATE(cal_funct)
+					)
+				RETURN
+					IF(ISBLANK(_actual), BLANK(), _result)
+	lineageTag: 9bdef5e2-6294-58da-b82e-f64d8e9821db
+
+/// Rest-of-year from today: evaluates the measure for the current calendar year, dates from TODAY() onward. The forward-looking counterpart of YearToDay.
+function YearToGo =
+		(cal_funct: anyref expr) =>
+				CALCULATE(
+					cal_funct,
+					KEEPFILTERS('date'[year] = YEAR(TODAY())),
+					KEEPFILTERS('date'[date] >= TODAY())
+				)
+	lineageTag: c06c12a5-d936-5347-b4d0-3c4e0317aab8
+
+/// Evaluates the expression company-wide: every filter of the model is cleared, the calculation groups included, and the data set the page shows (data_set) is put back, because the base measures read it. Named after no table, so a table added later needs nothing here, and a role that cannot see a table can still use it. A role's row-level security stays. The averages read where a measure's window starts through it.
+function CompanyWide =
+		(cal_funct: anyref expr) =>
+				VAR _data_set = VALUES( data_set[data_set_order] )
+				RETURN
+					CALCULATE(
+						cal_funct,
+						REMOVEFILTERS(),  -- every filter of every table
+						_data_set         -- the selected data set is put back
+					)
+	lineageTag: 307bba51-e70d-5d42-88f9-235364ddf6c3
+
+/// Evaluates the expression with every filter cleared except the product (the item table) and the data set the page shows: CompanyWide with the product put back. The averages read a product's first sale through it. Named after no other table, so a table added later needs nothing here.
+function OutsideProduct =
+		(cal_funct: anyref expr) =>
+				VAR _data_set = VALUES( data_set[data_set_order] )
+				VAR _products = VALUES( 'item'[item_no] )
+				RETURN
+					CALCULATE(
+						cal_funct,
+						REMOVEFILTERS(),
+						_data_set,
+						_products
+					)
+	lineageTag: fdbd94fc-7f3c-54bc-aaf3-1e2d6a41f8fc
+
+/// Average per working day of the measure passed in, over the window that measure covers (YearToDay, TwelMonthFull, a prior-year view...), ending on the latest date in context and never past today. Product row (one product in context): the days start on that product's first sale (sale) in the window, company-wide so slicers do not move it - a new product is not spread over months it was not sold. Any other row (company, client, salesperson, brand): the days are the working days of the window, from the company's first sale, so the rows add up to the company. Working days come from the calendar (date[Working Day], date[Working Day Index]); the rule lives in the date query. Additive measures only - not payments, distinct counts or ratios.
+function AvgDay =
+		(cal_funct: anyref expr) =>
+				VAR _end = MIN( TODAY(), MAX( 'date'[date] ) )
+				-- Where the measure's window starts (first day with a value, company-wide: CompanyWide): first the month,
+				-- then the day inside it - a few dozen checks instead of one per day, several times faster
+				-- than searching day by day, with the same dates.
+				VAR _first_month = CompanyWide( CALCULATE( MINX( FILTER( VALUES( 'date'[year_month_key] ), NOT ISBLANK( CALCULATE( cal_funct ) ) ), 'date'[year_month_key] ), 'date'[date] <= _end ) )
+				VAR _company_start = CompanyWide( CALCULATE( FIRSTNONBLANK( 'date'[date], CALCULATE( cal_funct ) ), 'date'[year_month_key] = _first_month, 'date'[date] <= _end ) )
+				VAR _total = CALCULATE( cal_funct, KEEPFILTERS( 'date'[date] <= _end ) )
+				RETURN
+					IF(
+						NOT ISBLANK( _total ),
+						IF(
+							HASONEVALUE( 'item'[item_no] ),
+							-- Product row: from the product's first sale (never before the window or the dates shown)
+							-- The product's first sale (sale) in the window, company-wide: every filter outside the
+							-- product and its product family is cleared (OutsideProduct). Not ALL() with VALUES( 'item'[item_no] ): in a brand x
+							-- product table that expands the whole model on every row. Read from the
+							-- sales lines of the data set on screen in one step: searching the first date of the measure passed in, month
+							-- then day, per product is far slower, with the same values.
+							VAR _product_start = OutsideProduct( CALCULATE( [First Sale Date], 'date'[date] >= _company_start, 'date'[date] <= _end ) )
+							VAR _start = MAX( MAX( _company_start, MIN( 'date'[date] ) ), _product_start )
+							VAR _days =
+								LOOKUPVALUE( 'date'[working_day_index], 'date'[date], _end )
+								- LOOKUPVALUE( 'date'[working_day_index], 'date'[date], _start )
+								+ LOOKUPVALUE( 'date'[working_day], 'date'[date], _start )
+							RETURN DIVIDE( _total, _days ),
+							-- Any other row: the working days of the window, so the rows add up to the company
+							DIVIDE(
+								_total,
+								CALCULATE( SUM( 'date'[working_day] ), KEEPFILTERS( 'date'[date] >= _company_start && 'date'[date] <= _end ) )
+							)
+						)
+					)
+	lineageTag: fad8a62d-bcaf-513c-baa1-2c5c98c03492
+
+/// Percentage difference (CurrentValue - PriorValue) / PriorValue for normal positive-base measures. Guards: blank when both blank or current-blank on a future date; returns 1 when current exists but prior was blank on a past date, or when prior is negative. For negative-base measures use IndexDifAbsolut instead.
+function IndexDif =
+		(CurrentValue: decimal val, PriorValue: decimal val) =>
+				VAR _is_actual_blank = ISBLANK(CurrentValue)
+				VAR _is_prior_blank = ISBLANK(PriorValue)
+				VAR _is_future_date = MAX('date'[date]) > TODAY()
+				VAR _is_past_date = MAX('date'[date]) < TODAY()
+				RETURN
+					SWITCH(
+						TRUE(),
+						_is_actual_blank && _is_prior_blank, BLANK(),
+						_is_actual_blank && _is_future_date && NOT (_is_prior_blank), BLANK(),
+						NOT (_is_actual_blank) && _is_prior_blank && _is_past_date, 1,
+						NOT (_is_actual_blank) && PriorValue < 0, 1,
+						DIVIDE(
+							CurrentValue - PriorValue,
+							PriorValue
+						)
+					)
+	lineageTag: e4f2f63a-91b7-5f23-b4ce-dbc24828c0d3
+
+/// Absolute value difference (CurrentValue - PriorValue). Mirrors the comparison-family guard for blanks and future/past dates. Unlike the Index functions this returns a value delta, so it does NOT special-case negative prior with a literal 1.
+function ValueVariance =
+		(CurrentValue: decimal val, PriorValue: decimal val) =>
+				VAR _is_actual_blank = ISBLANK(CurrentValue)
+				VAR _is_prior_blank = ISBLANK(PriorValue)
+				VAR _is_future_date = MAX('date'[date]) > TODAY()
+				VAR _is_past_date = MAX('date'[date]) < TODAY()
+				RETURN
+					SWITCH(
+						TRUE(),
+						_is_actual_blank && _is_prior_blank, BLANK(),
+						_is_actual_blank && _is_future_date && NOT (_is_prior_blank), BLANK(),
+						NOT (_is_actual_blank) && _is_prior_blank && _is_past_date, CurrentValue,
+						CurrentValue - PriorValue
+					)
+	lineageTag: 92e99b41-65a7-5183-a945-9b2372ea8794
+
+/// Actual ratio CurrentValue / PriorValue (e.g. actual vs plan) for positive-base measures. Shares the comparison-family blank/future/past guards; returns 1 when prior was blank on a past date or is negative.
+function IndexRatio =
+		(CurrentValue: decimal val, PriorValue: decimal val) =>
+				VAR _is_actual_blank = ISBLANK(CurrentValue)
+				VAR _is_prior_blank = ISBLANK(PriorValue)
+				VAR _is_future_date = MAX('date'[date]) > TODAY()
+				VAR _is_past_date = MAX('date'[date]) < TODAY()
+				RETURN
+					SWITCH(
+						TRUE(),
+						_is_actual_blank && _is_prior_blank, BLANK(),
+						_is_actual_blank && _is_future_date && NOT (_is_prior_blank), BLANK(),
+						NOT (_is_actual_blank) && _is_prior_blank && _is_past_date, 1,
+						NOT (_is_actual_blank) && PriorValue < 0, 1,
+						DIVIDE(
+							CurrentValue,
+							PriorValue
+						)
+					)
+	lineageTag: 7e616fa0-8d6e-5c5e-aaae-9a8df1c02d51
+
+/// Theme sentiment color name ("good"/"bad"/"neutral") for CurrentValue's position relative to Center. Center is 0 for a difference-type index (IndexDif/IndexDifAbsolut), 1 for a ratio-type index (IndexRatio/IndexRatioABS) - passing the wrong center silently marks every decline as "good" on a ratio measure. Feeds Field-value conditional formatting so RAG colors follow theme switches instead of frozen hex. Blank-safe.
+function RagColor =
+		(CurrentValue: decimal val, Center: decimal val) =>
+				SWITCH(
+					TRUE(),
+					ISBLANK(CurrentValue), BLANK(),
+					CurrentValue > Center, "good",
+					CurrentValue < Center, "bad",
+					"neutral"
+				)
+	lineageTag: f8ebd936-f226-5237-93b7-795bc2ed78c6
+
+/// Compact number format for a measure, used as its dynamic format string:
+/// NumberFormat(SELECTEDMEASURE(), FALSE), or TRUE for a variance with a plus sign.
+/// At most three digits, rounded: 850 / 1.23K / 45.4K / 125K / 1.25M / 125M / 1.25B.
+/// A value that rounds up a step shows one decimal: 999.6 → 1.0K, 999,700 → 1.0M.
+function NumberFormat =
+		(Amount: decimal val, Signed: boolean val) =>
+				VAR _abs = ABS(Amount)
+				-- outer SWITCH picks the unit, inner one the band; band edges sit where three-digit
+				-- rounding carries over (9,995 → 10.0K); the last line of each unit is the step-up (999.6 → 1.0K)
+				VAR _text =
+					SWITCH(
+						TRUE(),
+						_abs < 999.5, FORMAT(ROUND(_abs, 0), "#,0"),                     -- 0 … 999
+						_abs < 999.5E3,
+							SWITCH(
+								TRUE(),
+								_abs >= 99950, FORMAT(ROUND(_abs, -3) / 1E3, "#,0"),     -- 100K … 999K
+								_abs >= 9995,  FORMAT(ROUND(_abs, -2) / 1E3, "0.0"),     -- 10.0K … 99.9K
+								_abs >= 1E3,   FORMAT(ROUND(_abs, -1) / 1E3, "0.00"),    -- 1.00K … 9.99K
+								FORMAT(1, "0.0")                                          -- 1.0K (FORMAT keeps the culture's decimal mark)
+							) & "K",
+						_abs < 999.5E6,
+							SWITCH(
+								TRUE(),
+								_abs >= 99.95E6, FORMAT(ROUND(_abs, -6) / 1E6, "#,0"),
+								_abs >= 9.995E6, FORMAT(ROUND(_abs, -5) / 1E6, "0.0"),
+								_abs >= 1E6,     FORMAT(ROUND(_abs, -4) / 1E6, "0.00"),
+								FORMAT(1, "0.0")
+							) & "M",
+						SWITCH(
+							TRUE(),
+							_abs >= 99.95E9, FORMAT(ROUND(_abs, -9) / 1E9, "#,0"),           -- 100B and up: whole billions
+							_abs >= 9.995E9, FORMAT(ROUND(_abs, -8) / 1E9, "0.0"),
+							_abs >= 1E9,     FORMAT(ROUND(_abs, -7) / 1E9, "0.00"),
+							FORMAT(1, "0.0")
+						) & "B"
+					)
+				-- opening quote plus sign; anything between -0.5 and 0.5 rounds to 0 and gets no sign
+				VAR _literal = IF(Amount <= -0.5, """-", IF(Signed && Amount >= 0.5, """+", """")) & _text & """"
+				RETURN
+					SUBSTITUTE("#;#;#", "#", _literal)                                    -- same literal for positive;negative;zero
+	lineageTag: 5d81ee41-2565-5156-a225-79282d2ea479
+
+/// Format string for an index measure, used as its dynamic format string: IndexFormat(SELECTEDMEASURE(), Center). Shows the percentage with one decimal and a trend arrow instead of a minus sign: ▲ when Amount is at or above Center, ▼ below it. Center follows the RagColor convention - 0 for a difference-type index (IndexDif, IndexDifAbsolut: ▼ 12.4% is 12.4% down), 1 for a ratio-type index (IndexRatio, IndexRatioABS: ▼ 95.0% is 5% short of target). Values from 1,000% get a thousands separator (▲ 1,234.6%). Amount is a double so the arrow flips exactly at Center (0.99996 against 1 is ▼).
+function IndexFormat =
+		(Amount: double val, Center: double val) =>
+				VAR _arrow = IF(Amount < Center, UNICHAR(9660), UNICHAR(9650))    -- ▼ / ▲
+				VAR _format_string = _arrow & " #,0.0%"
+				RETURN
+					_format_string & ";" & _format_string
+	lineageTag: d5cd81a8-bc55-5d76-8bf7-957954fe9751
+
+/// Rolling twelve whole months before the month in view: the twelve months that end on the last day of the month before the last selected month. With no date selected, the month in view is the current month. The date selection is replaced, so the month in view is never part of the window. Wrap the whole calculation: TwelMonthFull( MaxMonth( m ) ), TwelMonthFull( AvgWeek( m ) ).
+function TwelMonthFull =
+		(cal_funct: anyref expr) =>
+				-- The month in view: the last selected date, never later than today
+				VAR _last_selected_date = MIN( MAX( 'date'[date] ), TODAY() )
+				-- The window ends on the last day of the month before it
+				VAR _window_end = EOMONTH( _last_selected_date, -1 )
+				RETURN
+					CALCULATE( cal_funct, DATESINPERIOD( 'date'[date], _window_end, -12, MONTH ) )
+	lineageTag: 83c35f54-0b0b-5a81-8397-6edcf2e50859
+
+/// Average per calendar week of the measure passed in, for measures that do not add up over days (distinct counts: customers, products). Every week (date[Week Start]) from the start to the last week with a value company-wide counts once, and a week without a value counts as 0 - so a rarely sold product is not read as if it sold every week. Product row: from the product's first sale (sale) in the window, company-wide, as in AvgDay. Any other row: from the company's first sale. A week cut by the window's start or end counts as a whole week.
+function AvgWeek =
+		(cal_funct: anyref expr) =>
+				VAR _end = MIN( TODAY(), MAX( 'date'[date] ) )
+				-- The window the measure covers, company-wide: first and last month with a value, then the day inside each
+				VAR _first_month = CompanyWide( CALCULATE( MINX( FILTER( VALUES( 'date'[year_month_key] ), NOT ISBLANK( CALCULATE( cal_funct ) ) ), 'date'[year_month_key] ), 'date'[date] <= _end ) )
+				VAR _last_month = CompanyWide( CALCULATE( MAXX( FILTER( VALUES( 'date'[year_month_key] ), NOT ISBLANK( CALCULATE( cal_funct ) ) ), 'date'[year_month_key] ), 'date'[date] <= _end ) )
+				VAR _company_start = CompanyWide( CALCULATE( FIRSTNONBLANK( 'date'[date], CALCULATE( cal_funct ) ), 'date'[year_month_key] = _first_month, 'date'[date] <= _end ) )
+				VAR _company_end = CompanyWide( CALCULATE( LASTNONBLANK( 'date'[date], CALCULATE( cal_funct ) ), 'date'[year_month_key] = _last_month, 'date'[date] <= _end ) )
+				VAR _total = CALCULATE( cal_funct, KEEPFILTERS( 'date'[date] <= _end ) )
+				VAR _row_start = MAX( _company_start, MIN( 'date'[date] ) )
+				VAR _start =
+					IF(
+						HASONEVALUE( 'item'[item_no] ),
+						MAX( _row_start, OutsideProduct( CALCULATE( [First Sale Date], 'date'[date] >= _company_start, 'date'[date] <= _end ) ) ),
+						_row_start
+					)
+				VAR _weeks = CALCULATETABLE( VALUES( 'date'[week_start] ), KEEPFILTERS( 'date'[date] >= _start && 'date'[date] <= _company_end ) )
+				RETURN
+					IF(
+						NOT ISBLANK( _total ),
+						-- Each week's value added up, divided by the number of weeks: a week without a value adds 0
+						DIVIDE(
+							SUMX( _weeks, CALCULATE( cal_funct, KEEPFILTERS( 'date'[date] >= _start && 'date'[date] <= _company_end ) ) ),
+							COUNTROWS( _weeks )
+						)
+					)
+	lineageTag: f1bedba5-f930-5cf8-9579-5ec78884a09b
+
+/// One UI text from Labels in the user's culture ([User Culture]): the row of LabelType for the owner OwnerType / OwnerNumber
+/// (OwnerType Visual, Page, Section or Slicer). Every label measure and HTML card calls it. Returns ⚠ when the row is missing.
+function LabelText =
+		(LabelType: string val, OwnerType: string val, OwnerNumber: int64 val) =>
+				VAR _culture = [User Culture]
+				RETURN
+					CALCULATE(
+						SELECTEDVALUE( labels[label], "⚠" ),
+						labels[label_type] = LabelType,
+						labels[owner_type] = OwnerType,
+						labels[owner_number] = OwnerNumber,
+						labels[culture] = _culture
+					)
+	lineageTag: 0ac39f08-31f3-54b3-9ec8-a20c172d2bcf
+
+/// HTML for a KPI card that compares this year with the prior year: the header (Labels owner HeaderOwner), CurrentValue,
+/// PriorValue, a bar of the percentage difference, the difference with its direction, and an icon. Both values use
+/// ValueFormat. The colours are RagColor's good / bad / neutral, set to the report theme's sentiment colours, and the theme's
+/// text colours; UpIsGood says whether a rise is good (sales, profit, margin) or bad (cost, discount share), and a bad rise reads bad.
+/// Every size is a multiple of one unit taken from the visual's height and width, so the card scales with the
+/// visual. No CurrentValue: no card. No PriorValue: the prior, the percentage and the difference read –.
+function HtmlCompareCard =
+		(HeaderOwner: int64 val, CurrentValue: decimal val, PriorValue: decimal val, ValueFormat: string val, UpIsGood: boolean val) =>
+				VAR _has_prior = NOT ISBLANK( PriorValue )
+				VAR _ratio = IndexDif( CurrentValue, PriorValue )
+				VAR _difference = ValueVariance( CurrentValue, PriorValue )
+				-- good / bad / neutral: the CSS class that colours the icon and the bar. No prior is neutral: on a past date
+				-- IndexDif returns 1 without a prior, which would read as good
+				VAR _sentiment = IF( _has_prior, COALESCE( RagColor( IF( UpIsGood, _ratio, -_ratio ), 0 ), "neutral" ), "neutral" )
+				-- ! when bad, a tick when good, – when neutral. The tick is drawn in CSS (.c), not the ✔ character, which a phone
+				-- may draw as a coloured emoji that ignores the white
+				VAR _icon = SWITCH( _sentiment, "bad", "!", "good", "<span class='c'></span>", "–" )
+				-- the bar's length is the percentage difference, capped at 100%; empty without a prior
+				VAR _bar_percent = IF( _has_prior, MIN( ABS( _ratio ), 1 ) * 100, 0 )
+				VAR _change_label = IF( _difference < 0, LabelText( "HTMLBelow", "Visual", 245 ), LabelText( "HTMLAbove", "Visual", 245 ) )
+				VAR _prior_text = IF( _has_prior, FORMAT( PriorValue, ValueFormat ), "–" )
+				VAR _ratio_text = IF( _has_prior, FORMAT( _ratio, IndexFormat( _ratio, 0 ) ), "–" )
+				VAR _difference_text = IF( _has_prior, "<b>" & FORMAT( ABS( _difference ), ValueFormat ) & "</b> " & _change_label, "–" )
+				-- one unit (--u) sizes everything: the smaller of 1% of the visual's height and 0.525% of its width, the two equal
+				-- on the 345 x 181 desktop card, so the card scales with the visual and a narrow one does not overflow
+				VAR _style =
+					"<style>"
+						-- .k the card: fills the visual, sets the unit, and stacks its five rows top to bottom with the space
+						-- shared between them; the theme's first-level colour for text
+						& ".k{--u:min(1vh,0.525vw);position:absolute;inset:0;box-sizing:border-box;padding:calc(var(--u)*2) calc(var(--u)*3);display:flex;flex-direction:column;justify-content:space-between;font-family:Segoe UI,sans-serif;color:#312443;overflow:hidden}"
+						-- .t row 1: the header on the left, the icon on the right
+						& ".t{display:flex;justify-content:space-between;align-items:center}"
+						-- .h the header: semibold, in the theme's second-level colour
+						& ".h{font-size:calc(var(--u)*7.7);font-weight:600;color:#554B6B}"
+						-- .i the icon: a rounded square with the symbol centred in white; its fill is the sentiment colour
+						& ".i{width:calc(var(--u)*13.8);height:calc(var(--u)*13.8);border-radius:calc(var(--u)*3.3);display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(var(--u)*8.8);font-weight:bold}"
+						-- .c the tick: the right and bottom white borders of a narrow box, turned 45 degrees
+						& ".c{width:calc(var(--u)*2.8);height:calc(var(--u)*5.8);border:solid #fff;border-width:0 calc(var(--u)*1.4) calc(var(--u)*1.4) 0;transform:translateY(calc(var(--u)*-0.7)) rotate(45deg)}"
+						-- .v row 2, this year's value: the largest text, light weight
+						& ".v{font-size:calc(var(--u)*16.6);font-weight:300;line-height:1.1}"
+						-- .p row 3, the prior year, and .f row 5, the footer: small text
+						& ".p,.f{font-size:calc(var(--u)*7.2)}"
+						-- .p in the second-level colour; .f keeps the card's first-level colour
+						& ".p{color:#554B6B}"
+						-- .f the footer: the percentage on the left, the difference on the right
+						& ".f{display:flex;justify-content:space-between}"
+						-- .b row 4, the bar: a light grey rounded track; the div inside it is the filled part
+						& ".b{height:calc(var(--u)*4.4);border-radius:99px;background:#F2F0F5;display:flex}"
+						& ".b div{height:100%;border-radius:99px}"
+						-- a bad bar fills from the right
+						& ".bad .b{flex-direction:row-reverse}"
+						-- the icon and the filled bar in the theme's good / bad / neutral colour
+						& ".good .i,.good .b div{background:#078A68}"
+						& ".bad .i,.bad .b div{background:#C6402A}"
+						& ".neutral .i,.neutral .b div{background:#9E7001}"
+					& "</style>"
+				VAR _card =
+					"<div class='k " & _sentiment & "'>"
+						-- row 1: the header from Labels and the icon
+						& "<div class='t'><span class='h'>" & LabelText( "HTMLHeader", "Visual", HeaderOwner ) & "</span><div class='i'>" & _icon & "</div></div>"
+						-- row 2: this year's value
+						& "<div class='v'>" & FORMAT( CurrentValue, ValueFormat ) & "</div>"
+						-- row 3: from <prior value> in the prior year
+						& "<div class='p'>" & LabelText( "HTMLFrom", "Visual", 245 ) & " <b>" & _prior_text & "</b>" & LabelText( "HTMLPriorYearSuffix", "Visual", 245 ) & "</div>"
+						-- row 4: the bar; its width is written in en-US so the decimal separator is a point, which CSS needs
+						& "<div class='b'><div style='width:" & FORMAT( _bar_percent, "0.0", "en-US" ) & "%'></div></div>"
+						-- row 5: the percentage difference (actual) on the left, the difference above / below on the right
+						& "<div class='f'><span><b>" & _ratio_text & "</b> " & LabelText( "HTMLActual", "Visual", 245 ) & "</span><span>" & _difference_text & "</span></div>"
+					& "</div>"
+				RETURN
+					IF( NOT ISBLANK( CurrentValue ), _style & _card )
+	lineageTag: 1912dcaa-c3fd-5485-a948-138ee0065e29
+
+/// HTML for a card of checks: one row per row of CheckRows, each an icon, a text and a value. CheckRows has five columns:
+/// the state, the text, the value (a number), the value's format and the row's order. The format is compact (NumberFormat),
+/// signed (NumberFormat with a plus sign), count (#,0), percent (0%) or percent1 (0.0%): the function writes the value
+/// from the number. The states are RagColor's good / bad / neutral plus rise and info: good a tick, bad !, neutral –,
+/// rise ▲, info i, each icon in the report theme's colour; an unknown or blank state reads neutral, and a blank value or
+/// an unknown format reads –. The values are in the text colour: the icon carries the state.
+/// The rows share the visual's height with equal space above the first, between each and below the last; every row is
+/// two lines high and a longer text ends in …. The text is 13 px, the visual title's size, and shrinks to 11 px only when
+/// the rows do not fit. No padding and no header: the visual's padding and title frame the card.
+function HtmlInfoCard =
+		(CheckRows: table val) =>
+				-- calculations: the number of rows, and each row's state, icon and value
+				VAR _row_count = COUNTROWS( CheckRows )
+				VAR _checks =
+					ADDCOLUMNS(
+						ADDCOLUMNS(
+							CheckRows,
+							-- an unknown or blank state reads neutral
+							"@state", IF( [Value1] IN { "good", "bad", "neutral", "rise", "info" }, [Value1], "neutral" )
+						),
+						-- the tick is drawn in CSS (.c), not the ✔ character, which a phone may draw as a coloured emoji
+						-- that ignores the white
+						"@icon", SWITCH( [@state], "good", "<span class='c'></span>", "bad", "!", "rise", "▲", "info", "i", "–" ),
+						-- the value written from the number by its format; a blank value or an unknown format reads –. The
+						-- percentages are written in en-US, so their decimal mark does not follow the user's culture
+						"@value",
+							IF(
+								ISBLANK( [Value3] ),
+								"–",
+								SWITCH(
+									[Value4],
+									"compact", FORMAT( [Value3], NumberFormat( [Value3], FALSE ) ),
+									"signed", FORMAT( [Value3], NumberFormat( [Value3], TRUE ) ),
+									"count", FORMAT( [Value3], "#,0" ),
+									"percent", FORMAT( [Value3], "0%", "en-US" ),
+									"percent1", FORMAT( [Value3], "0.0%", "en-US" ),
+									"–"
+								)
+							)
+					)
+				VAR _style =
+					"<style>"
+						-- .k the card: fills the visual with no padding of its own, and spreads the rows with equal space above
+						-- the first, between each and below the last (space-evenly). One font size sets every other size (em):
+						-- 13 px, or less when the rows (--n, each 2.5em plus 0.4em of space) do not fit the height, never under
+						-- 11 px; 4.3% of the width keeps it from crowding a narrow visual
+						& ".k{position:absolute;inset:0;box-sizing:border-box;padding:0;display:flex;flex-direction:column;justify-content:space-evenly;font:clamp(11px,min(calc(100vh/(var(--n)*2.9 + 0.4)),4.3vw),13px)/1.25 Segoe UI,sans-serif;color:#312443;overflow:hidden}"
+						-- .r one row: always two lines high, so the icons are evenly spaced whether a text wraps or not; the
+						-- icon, the text and the value side by side
+						& ".r{flex:none;height:2.5em;display:flex;align-items:center;gap:0.75em}"
+						-- .i the icon: a rounded square with the symbol centred in white; its fill is the state's colour
+						& ".i{flex:none;width:1.7em;height:1.7em;border-radius:0.38em;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold}"
+						-- .c the tick: the right and bottom white borders of a narrow box, turned 45 degrees
+						& ".c{width:0.32em;height:0.66em;border:solid #fff;border-width:0 0.16em 0.16em 0;transform:translateY(-0.08em) rotate(45deg)}"
+						-- .x the text: takes the space between the icon and the value, at most two lines, then …
+						& ".x{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}"
+						-- .v the value: bold, a little larger, never wrapped; digits of equal width so values line up
+						& ".v{flex:none;white-space:nowrap;font-size:1.15em;font-weight:bold;font-variant-numeric:tabular-nums}"
+						-- the icon's fill in the theme's good / bad / neutral colour; rise shares neutral's; info the text colour
+						& ".good .i{background:#078A68}"
+						& ".bad .i{background:#C6402A}"
+						& ".neutral .i,.rise .i{background:#9E7001}"
+						& ".info .i{background:#312443}"
+					& "</style>"
+				-- HTML: one div per check, in the order of the fifth column; the state is the row's CSS class
+				VAR _rows =
+					CONCATENATEX(
+						_checks,
+						"<div class='r " & [@state] & "'><span class='i'>" & [@icon] & "</span><span class='x'>" & [Value2] & "</span><b class='v'>" & [@value] & "</b></div>",
+						"",
+						[Value5], ASC
+					)
+				RETURN
+					-- --n, the number of rows, sizes the text in .k
+					_style & "<div class='k' style='--n:" & _row_count & "'>" & _rows & "</div>"
+	lineageTag: 97187e1a-2f3b-5ea4-943a-75dab176c3ee
+
+/// HTML for a card that splits a value into parts: the value (ValueText) with a caption, a bar of the parts, a legend
+/// and a note. Parts has five columns: the label, the value already formatted, the share of the bar (0 to 1), the colour
+/// and the order. A part with no share fills the rest of the bar; a part with no label stays out of the legend; the
+/// colour is one of dark, blue, orange, amber, green, grey (theme colours; anything else reads grey). ValueState good or
+/// bad colours the value in the theme's sentiment colour, blank keeps it in the text colour. NoteText may mark its value
+/// with <b>; a blank note draws no note. The parts share the visual's height with equal space around each; the text is
+/// 13 px, the visual title's size, and shrinks to 11 px only when the visual is too small. No padding and no header:
+/// the visual's padding and title frame the card.
+function HtmlBreakdownCard =
+		(ValueText: string val, ValueState: string val, CaptionText: string val, Parts: table val, NoteText: string val) =>
+				-- calculations: the value's state and text, and each part's colour, bar width and legend value
+				VAR _state = IF( ValueState IN { "good", "bad" }, ValueState, "" )
+				VAR _value = IF( LEN( ValueText ) = 0, "–", ValueText )
+				VAR _parts =
+					ADDCOLUMNS(
+						Parts,
+						-- a colour outside the list reads grey
+						"@colour", IF( [Value4] IN { "dark", "blue", "orange", "amber", "green", "grey" }, [Value4], "grey" ),
+						-- a part with no share fills the rest; a share is capped to 0-100% and written in en-US so the decimal
+						-- separator is a point, which CSS needs
+						"@width", IF( ISBLANK( [Value3] ), "flex:1", "width:" & FORMAT( MIN( MAX( [Value3], 0 ), 1 ) * 100, "0.0", "en-US" ) & "%" ),
+						-- a blank value reads –
+						"@value", IF( LEN( [Value2] ) = 0, "–", [Value2] )
+					)
+				VAR _style =
+					"<style>"
+						-- .k the card: fills the visual with no padding of its own and spreads its parts with equal space
+						-- above, between and below (space-evenly). One font size sets every other size (em): 13 px, less only
+						-- when the height (about 9.5 lines) or 4.3% of the width does not allow it, never under 11 px
+						& ".k{position:absolute;inset:0;box-sizing:border-box;padding:0;display:flex;flex-direction:column;justify-content:space-evenly;font:clamp(11px,min(calc(100vh/9.5),4.3vw),13px)/1.25 Segoe UI,sans-serif;color:#312443;overflow:hidden}"
+						-- .h the headline: the value and its caption on one baseline, the caption wrapping below when narrow
+						& ".h{display:flex;flex-wrap:nowrap;align-items:baseline;column-gap:0.6em;min-width:0}"
+						-- .v the value: large and light, digits of equal width
+						& ".v{font-size:2.3em;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}"
+						-- the value in the theme's good / bad colour when ValueState asks for it
+						& ".good .v{color:#078A68}.bad .v{color:#C6402A}"
+						-- .c the caption, in the theme's second-level colour
+						& ".c{color:#554B6B;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
+						-- .b the bar: a light rounded track; each part is a div inside it, a thin white line between parts
+						& ".b{display:flex;height:0.75em;background:#F2F0F5;border-radius:0.2em;overflow:hidden}"
+						& ".b div{flex:none;height:100%;box-sizing:border-box}.b div+div{border-left:0.15em solid #fff}"
+						-- .l the legend: one item per labelled part, wrapping; i is the part's colour key
+						& ".l{display:flex;flex-wrap:nowrap;column-gap:1.1em;font-size:0.92em;white-space:nowrap;overflow:hidden}"
+						& ".l i{display:inline-block;width:0.7em;height:0.7em;margin-right:0.4em}"
+						-- the part colours, from the report theme; grey is the neutral rest
+						& ".dark{background:#312443}.blue{background:#8A85D7}.orange{background:#DB7C07}.amber{background:#9E7001}.green{background:#078A68}.grey{background:#C4C0CC}"
+						-- .n the note: a pale rounded pill
+						& ".n span{display:inline-block;font-size:0.92em;background:#F0F1FE;border-radius:1em;padding:0.2em 0.75em}"
+					& "</style>"
+				-- HTML: the bar, one div per part in the order of the fifth column
+				VAR _bar =
+					CONCATENATEX( _parts, "<div class='" & [@colour] & "' style='" & [@width] & "'></div>", "", [Value5], ASC )
+				-- the legend, one item per part with a label: colour key, label, value
+				VAR _legend =
+					CONCATENATEX(
+						FILTER( _parts, LEN( [Value1] ) > 0 ),
+						"<span><i class='" & [@colour] & "'></i>" & [Value1] & " " & [@value] & "</span>",
+						"",
+						[Value5], ASC
+					)
+				RETURN
+					_style
+						& "<div class='k " & _state & "'>"
+						-- the headline, the bar, the legend when a part has a label, the note when there is one
+						& "<div class='h'><span class='v'>" & _value & "</span><span class='c'>" & CaptionText & "</span></div>"
+						& "<div class='b'>" & _bar & "</div>"
+						& IF( LEN( _legend ) > 0, "<div class='l'>" & _legend & "</div>" )
+						& IF( LEN( NoteText ) > 0, "<div class='n'><span>" & NoteText & "</span></div>" )
+						& "</div>"
+	lineageTag: a8acd112-a540-52f3-87c0-41f0c4aadb9a
+
+/// HTML for a card that sets a value against a comparison: the value (ValueText) with a caption, a bar, a legend and a note. The bar is
+/// as long as the larger of the two figures: FillShare is the value's share of it (0 to 1) and TargetShare the comparison's. The fill is drawn in
+/// FillColour; where the comparison is the larger, the rest of the bar up to it is drawn in TargetColour; where the value is the larger, the
+/// comparison is a line of TargetColour inside the fill. A blank TargetShare draws no comparison. Colours are dark, blue, orange, amber, green or
+/// grey (theme colours; anything else reads blue for the fill, dark for the comparison). The legend names the fill (FillText) and the comparison
+/// (TargetText). ValueState good or bad colours the value in the theme's sentiment colour, blank keeps it in the text colour. NoteText may mark its
+/// value with <b>; a blank note draws no note. The parts share the visual's height with equal space around each; the text is 13 px, the visual
+/// title's size, and shrinks to 11 px only when the visual is too small. No padding and no header: the visual's padding and title frame the card.
+function HtmlTargetCard =
+		(ValueText: string val, ValueState: string val, CaptionText: string val, FillShare: decimal val, FillText: string val, TargetShare: decimal val, TargetText: string val, NoteText: string val, FillColour: string val, TargetColour: string val) =>
+				-- calculations: the value's state and text, the fill's width and the comparison's position, capped to the bar
+				-- and written in en-US so the decimal separator is a point, which CSS needs
+				VAR _state = IF( ValueState IN { "good", "bad" }, ValueState, "" )
+				VAR _value = IF( LEN( ValueText ) = 0, "–", ValueText )
+				VAR _fill = FORMAT( MIN( MAX( FillShare, 0 ), 1 ) * 100, "0.0", "en-US" )
+				VAR _target = FORMAT( MIN( MAX( TargetShare, 0 ), 1 ) * 100, "0.0", "en-US" )
+				VAR _has_target = NOT ISBLANK( TargetShare )
+				-- the comparison is a line only where it lies inside the fill (the value is the larger figure)
+				VAR _line = _has_target && TargetShare < FillShare
+				VAR _fc = IF( FillColour IN { "dark", "blue", "orange", "amber", "green", "grey" }, FillColour, "blue" )
+				VAR _tc = IF( TargetColour IN { "dark", "blue", "orange", "amber", "green", "grey" }, TargetColour, "dark" )
+				VAR _style =
+					"<style>"
+						-- .k the card: fills the visual with no padding of its own and spreads its parts with equal space
+						-- above, between and below (space-evenly). One font size sets every other size (em): 13 px, less only
+						-- when the height (about 9.5 lines) or 4.3% of the width does not allow it, never under 11 px
+						& ".k{position:absolute;inset:0;box-sizing:border-box;padding:0;display:flex;flex-direction:column;justify-content:space-evenly;font:clamp(11px,min(calc(100vh/9.5),4.3vw),13px)/1.25 Segoe UI,sans-serif;color:#312443;overflow:hidden}"
+						-- .h the headline: the value and its caption on one baseline, the caption wrapping below when narrow
+						& ".h{display:flex;flex-wrap:nowrap;align-items:baseline;column-gap:0.6em;min-width:0}"
+						-- .v the value: large and light, digits of equal width
+						& ".v{font-size:2.3em;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}"
+						-- the value in the theme's good / bad colour when ValueState asks for it
+						& ".good .v{color:#078A68}.bad .v{color:#C6402A}"
+						-- .c the caption, in the theme's second-level colour
+						& ".c{color:#554B6B;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
+						-- the theme colours of the fill, the comparison and the legend keys
+						& ".dark{background:#312443}.blue{background:#8A85D7}.orange{background:#DB7C07}.amber{background:#9E7001}.green{background:#078A68}.grey{background:#C4C0CC}"
+						-- .b the bar: a light rounded track; .s the comparison up to its length, behind the fill; .f the fill; .m the comparison as a line
+						-- inside the fill, a little taller than the bar, with a white edge so it shows on any colour
+						& ".b{position:relative;height:0.75em;background:#F2F0F5;border-radius:0.2em}"
+						& ".s{position:absolute;left:0;top:0;bottom:0;border-radius:0.2em 0 0 0.2em}"
+						& ".f{position:absolute;left:0;top:0;bottom:0;border-radius:0.2em 0 0 0.2em}"
+						& ".m{position:absolute;top:-0.3em;bottom:-0.3em;width:0.22em;margin-left:-0.11em;box-shadow:0 0 0 0.08em #FFFFFF}"
+						-- .l the legend: the fill's colour key and text, then the comparison's key and text
+						& ".l{display:flex;flex-wrap:nowrap;column-gap:1.1em;font-size:0.92em;white-space:nowrap;overflow:hidden}"
+						& ".l i{display:inline-block;width:0.7em;height:0.7em;margin-right:0.4em}"
+						& ".l i.t{width:0.22em}"
+						-- .n the note: a pale rounded pill
+						& ".n span{display:inline-block;font-size:0.92em;background:#F0F1FE;border-radius:1em;padding:0.2em 0.75em}"
+					& "</style>"
+				RETURN
+					_style
+						& "<div class='k " & _state & "'>"
+						-- the headline, the bar, the legend, the note when there is one
+						& "<div class='h'><span class='v'>" & _value & "</span><span class='c'>" & CaptionText & "</span></div>"
+						& "<div class='b'>"
+						& IF( _has_target, "<div class='s " & _tc & "' style='width:" & _target & "%'></div>" )
+						& "<div class='f " & _fc & "' style='width:" & _fill & "%'></div>"
+						& IF( _line, "<div class='m " & _tc & "' style='left:" & _target & "%'></div>" )
+						& "</div>"
+						& "<div class='l'><span><i class='" & _fc & "'></i>" & FillText & "</span>"
+						& IF( _has_target, "<span><i class='" & _tc & IF( _line, " t", "" ) & "'></i>" & TargetText & "</span>" )
+						& "</div>"
+						& IF( LEN( NoteText ) > 0, "<div class='n'><span>" & NoteText & "</span></div>" )
+						& "</div>"
+	lineageTag: a6d3347d-a674-54be-9d34-bddd9a8ce50b
+
+/// The text with its first letter in upper case and the rest unchanged. For month and day names, which FORMAT returns in lower case in some cultures.
+function CapitalizeFirst =
+		(TextValue: string val) =>
+				UPPER( LEFT( TextValue, 1 ) ) & MID( TextValue, 2, LEN( TextValue ) )
+	lineageTag: 46bd44a7-e8d1-5be7-a645-2739ecb39f06
+
+/// HTML for a KPI card that sets this year against the prior year in one bar: the header (Labels owner HeaderOwner) and an icon, CurrentValue,
+/// the bar, a legend and the percentage difference with the difference and its direction. The bar is as long as the larger of the two figures: this year is
+/// the fill (the theme's third colour, dark); where the prior year is the larger, the rest of the bar up to it is the prior year (the theme's first colour,
+/// blue), where this year is the larger the prior year is a line inside the fill. The legend names the prior year with its figure; this year's
+/// figure is the card's value and needs no key. ValueFormat formats every figure. UpIsGood says whether a rise is good (sales, profit, margin) or bad (cost, discount share);
+/// the icon and the percentage take RagColor's good / bad / neutral in the report theme's sentiment colours. Every size is a multiple of one unit taken from
+/// the visual's height and width, so the card scales with the visual. No CurrentValue: no card. No PriorValue: the bar shows this year alone and the prior
+/// figure, the percentage and the difference read –. WordsOwner is the Labels owner of the legend and change words (HTMLPriorYear, HTMLActual,
+/// HTMLAbove, HTMLBelow): 245, the plan-and-year words, when left out.
+function HtmlCompareBarCard =
+		(HeaderOwner: int64 val, CurrentValue: decimal val, PriorValue: decimal val, ValueFormat: string val, UpIsGood: boolean val, WordsOwner: int64 val = 245) =>
+				-- calculations: the comparison, its sentiment and the bar's lengths
+				VAR _has_prior = NOT ISBLANK( PriorValue )
+				VAR _ratio = IndexDif( CurrentValue, PriorValue )
+				VAR _difference = ValueVariance( CurrentValue, PriorValue )
+				-- good / bad / neutral: the CSS class that colours the icon and the percentage. No prior is neutral: on a past date
+				-- IndexDif returns 1 without a prior, which would read as good
+				VAR _sentiment = IF( _has_prior, COALESCE( RagColor( IF( UpIsGood, _ratio, -_ratio ), 0 ), "neutral" ), "neutral" )
+				-- ! when bad, a tick when good, – when neutral. The tick is drawn in CSS (.c), not the ✔ character, which a phone
+				-- may draw as a coloured emoji that ignores the white
+				VAR _icon = SWITCH( _sentiment, "bad", "!", "good", "<span class='c'></span>", "–" )
+				-- the bar is as long as the larger figure; each value is its share of it (a value below zero draws nothing), written in en-US
+				-- so the decimal separator is a point, which CSS needs
+				VAR _scale = MAX( ABS( CurrentValue ), ABS( PriorValue ) )
+				VAR _fill_share = DIVIDE( MAX( CurrentValue, 0 ), _scale, 0 )
+				VAR _prior_share = IF( _has_prior, DIVIDE( MAX( PriorValue, 0 ), _scale, 0 ) )
+				VAR _fill = FORMAT( _fill_share * 100, "0.0", "en-US" )
+				VAR _prior = FORMAT( _prior_share * 100, "0.0", "en-US" )
+				-- the prior year is a line only where it lies inside the fill (this year is the larger figure)
+				VAR _line = _has_prior && _prior_share < _fill_share
+				VAR _change_label = IF( _difference < 0, LabelText( "HTMLBelow", "Visual", WordsOwner ), LabelText( "HTMLAbove", "Visual", WordsOwner ) )
+				VAR _prior_text = IF( _has_prior, FORMAT( PriorValue, ValueFormat ), "–" )
+				VAR _ratio_text = IF( _has_prior, FORMAT( _ratio, IndexFormat( _ratio, 0 ) ), "–" )
+				VAR _difference_text = IF( _has_prior, "<b>" & FORMAT( ABS( _difference ), ValueFormat ) & "</b> " & _change_label, "–" )
+				-- the style: one unit (--u) sizes everything, the smaller of 1% of the visual's height and 0.525% of its width
+				VAR _style =
+					"<style>"
+						-- .k the card: fills the visual, sets the unit, and stacks its rows top to bottom with the space shared between them
+						& ".k{--u:min(1vh,0.525vw);position:absolute;inset:0;box-sizing:border-box;padding:calc(var(--u)*2) calc(var(--u)*3);display:flex;flex-direction:column;justify-content:space-between;font-family:Segoe UI,sans-serif;color:#312443;overflow:hidden}"
+						-- .t row 1: the header on the left, the icon on the right
+						& ".t{display:flex;justify-content:space-between;align-items:center}"
+						& ".h{font-size:calc(var(--u)*7.7);font-weight:600;color:#554B6B}"
+						-- .i the icon: a rounded square with the symbol in white, its fill the sentiment colour; .c the tick
+						& ".i{width:calc(var(--u)*13.8);height:calc(var(--u)*13.8);border-radius:calc(var(--u)*3.3);display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(var(--u)*8.8);font-weight:bold}"
+						& ".c{width:calc(var(--u)*2.8);height:calc(var(--u)*5.8);border:solid #fff;border-width:0 calc(var(--u)*1.4) calc(var(--u)*1.4) 0;transform:translateY(calc(var(--u)*-0.7)) rotate(45deg)}"
+						-- .v row 2, this year's value: the largest text, light weight
+						& ".v{font-size:calc(var(--u)*16.6);font-weight:300;line-height:1.1}"
+						-- the colours of the fill, the prior year and the legend keys: this year dark, the prior year blue
+						& ".d{background:#312443}.u{background:#8A85D7}"
+						-- .b row 3, the bar: a light rounded track; .s the prior year up to its length, behind the fill; .f the fill; .m the prior year
+						-- as a line inside the fill, a little taller than the bar, with a white edge so it shows on any colour
+						& ".b{position:relative;height:calc(var(--u)*4.4);border-radius:99px;background:#F2F0F5}"
+						& ".s,.f{position:absolute;left:0;top:0;bottom:0;border-radius:99px}"
+						& ".m{position:absolute;top:calc(var(--u)*-1.2);bottom:calc(var(--u)*-1.2);width:calc(var(--u)*0.9);margin-left:calc(var(--u)*-0.45);box-shadow:0 0 0 calc(var(--u)*0.3) #FFFFFF}"
+						-- .l row 4, the legend: the prior year's key, name and figure
+						& ".l{display:flex;flex-wrap:nowrap;column-gap:calc(var(--u)*4);font-size:calc(var(--u)*7.2);color:#554B6B;white-space:nowrap}"
+						-- a flex row drops the spaces between its items, so the gap between the key, the name and the figure is set here
+						& ".l span{display:inline-flex;align-items:center;column-gap:calc(var(--u)*2)}"
+						& ".l i{flex:none;display:block;width:calc(var(--u)*2.8);height:calc(var(--u)*2.8)}"
+						& ".l b{color:#312443}"
+						-- .z row 5, the footer: the percentage on the left, the difference on the right; the percentage takes the sentiment colour
+						& ".z{display:flex;justify-content:space-between;font-size:calc(var(--u)*7.2)}"
+						-- the icon and the percentage in the theme's good / bad / neutral colour
+						& ".good .i{background:#078A68}.bad .i{background:#C6402A}.neutral .i{background:#9E7001}"
+						& ".good .r{color:#078A68}.bad .r{color:#C6402A}"
+					& "</style>"
+				VAR _card =
+					"<div class='k " & _sentiment & "'>"
+						-- row 1: the header from Labels and the icon
+						& "<div class='t'><span class='h'>" & LabelText( "HTMLHeader", "Visual", HeaderOwner ) & "</span><div class='i'>" & _icon & "</div></div>"
+						-- row 2: this year's value
+						& "<div class='v'>" & FORMAT( CurrentValue, ValueFormat ) & "</div>"
+						-- row 3: the bar: the prior year up to its length, the fill over it, the prior year as a line when it is the smaller
+						& "<div class='b'>"
+						& IF( _has_prior, "<div class='s u' style='width:" & _prior & "%'></div>" )
+						& "<div class='f d' style='width:" & _fill & "%'></div>"
+						& IF( _line, "<div class='m u' style='left:" & _prior & "%'></div>" )
+						& "</div>"
+						-- row 4: the legend: the prior year with its figure (this year is the value above)
+						& "<div class='l'>"
+						& "<span><i class='u'></i>" & LabelText( "HTMLPriorYear", "Visual", WordsOwner ) & " <b>" & _prior_text & "</b></span></div>"
+						-- row 5: the percentage difference (actual) on the left, the difference above / below on the right
+						& "<div class='z'><span><b class='r'>" & _ratio_text & "</b> " & LabelText( "HTMLActual", "Visual", WordsOwner ) & "</span><span>" & _difference_text & "</span></div>"
+					& "</div>"
+				RETURN
+					IF( NOT ISBLANK( CurrentValue ), _style & _card )
+	lineageTag: 17755092-ebca-58c5-8ab3-1312154d8ed4
+
+/// One effect of the gross-profit bridge, this year to date against the prior year (the date slicers' window), as a value in euro. The change in gross profit is split
+/// by product: Volume is the change in packs at the prior year's average profit per pack; Mix is what the products' own profit per pack, and the products sold
+/// in one year only, add to it; List price is the change in the list price excl. VAT per pack on the packs sold this year; Discount is the same for the
+/// discount per pack (net less list); Unit cost is the change in the cost per pack, a fall adding to the profit. The five effects and the prior year's profit add
+/// up to this year's, exactly. A product counts in List price, Discount and Unit cost only when it sold in both years. Effect is Volume, Mix, List, Discount or
+/// Cost; any other text, or no sale in the prior year, returns blank. Contoso's own sales only: the sell-out has no cost.
+function ProfitBridgeEffect =
+		(Effect: string val) =>
+				-- calculations: each product's packs, list value, net value and cost in both years; quantities are rounded to three decimals so a
+				-- floating-point residue does not read as a sale
+				VAR _products =
+					ADDCOLUMNS(
+						VALUES( 'item'[item_no] ),
+						"@q1", ROUND( YearToDay( [Sales Quantity] ), 3 ),
+						"@q0", ROUND( PrevYear( [Sales Quantity] ), 3 ),
+						"@l1", YearToDay( [Sales Value ex VAT] ),
+						"@l0", PrevYear( [Sales Value ex VAT] ),
+						"@n1", YearToDay( [Sales Net Value] ),
+						"@n0", PrevYear( [Sales Net Value] ),
+						"@c1", YearToDay( [Sales Cost] ),
+						"@c0", PrevYear( [Sales Cost] )
+					)
+				VAR _sold = FILTER( _products, [@q1] <> 0 || [@q0] <> 0 || [@n1] <> 0 || [@n0] <> 0 )
+				-- sold in both years: the products whose price and cost can be compared
+				VAR _rows = ADDCOLUMNS( _sold, "@both", [@q0] > 0 && [@q1] > 0 )
+				VAR _packs_before = SUMX( _rows, [@q0] )
+				VAR _packs_now = SUMX( _rows, [@q1] )
+				VAR _profit_before = SUMX( _rows, [@n0] - [@c0] )
+				VAR _volume = ( _packs_now - _packs_before ) * DIVIDE( _profit_before, _packs_before )
+				-- the volume and the mix together: a product in both years at its prior profit per pack, a product in one year only at its whole change
+				VAR _volume_and_mix =
+					SUMX(
+						_rows,
+						IF(
+							[@both],
+							( [@q1] - [@q0] ) * DIVIDE( [@n0] - [@c0], [@q0] ),
+							( [@n1] - [@c1] ) - ( [@n0] - [@c0] )
+						)
+					)
+				VAR _result =
+					SWITCH(
+						Effect,
+						"Volume", _volume,
+						"Mix", _volume_and_mix - _volume,
+						"List", SUMX( _rows, IF( [@both], [@q1] * ( DIVIDE( [@l1], [@q1] ) - DIVIDE( [@l0], [@q0] ) ), 0 ) ),
+						"Discount", SUMX( _rows, IF( [@both], [@q1] * ( DIVIDE( [@n1] - [@l1], [@q1] ) - DIVIDE( [@n0] - [@l0], [@q0] ) ), 0 ) ),
+						"Cost", SUMX( _rows, IF( [@both], -[@q1] * ( DIVIDE( [@c1], [@q1] ) - DIVIDE( [@c0], [@q0] ) ), 0 ) )
+					)
+				RETURN
+					IF( _packs_before > 0, _result )
+	lineageTag: 58200b71-4616-5b1e-960c-a37bbbcfc428
+
+/// HTML for a bridge card: the change from a start figure to an end figure, and what each effect added or took away. BridgeRows has four columns: the kind
+/// (head, start, delta, end, total or note), the text, the value (a number) and the order. The first row is the whole change, drawn like an effect: the head row's text, a bar
+/// in the same colours, the change (compact, signed) and its percentage of the start; the start and the end rows give the figures it is worked out
+/// from, and their text is not shown. Each delta row is
+/// one effect: its text, a bar from a zero line to the right (a gain, good colour) or to the left (a loss, bad colour), as long as its value against the largest
+/// effect, its figure (compact, signed) and its share of the start's value in percent, so the shares add up to the percentage change in the header. A blank
+/// value reads – and draws no bar. A total row replaces the head: the change is then drawn at the foot, under a line, as the total row's text, the
+/// change and its percentage of the start, with no bar, and the effects' bars are scaled to the largest effect alone. A note row is a line of small text at the foot. The parts share the visual's height with equal space around each; the text
+/// is at most MaxFontPx (13 px when left out, the visual title's size) and shrinks to 11 px only when the rows do not fit. No padding and no header of its own: the visual's padding and title
+/// frame the card.
+function HtmlBridgeCard =
+		(BridgeRows: table val, MaxFontPx: int64 val = 13) =>
+				-- calculations: the start, the end and the change, the effects with each bar's start and length on a scale of the largest effect, and each figure and share
+				VAR _start_value = SUMX( FILTER( BridgeRows, [Value1] = "start" ), [Value3] )
+				VAR _end_value = SUMX( FILTER( BridgeRows, [Value1] = "end" ), [Value3] )
+				VAR _head_text = CONCATENATEX( FILTER( BridgeRows, [Value1] = "head" ), [Value2], "" )
+				VAR _note_text = CONCATENATEX( FILTER( BridgeRows, [Value1] = "note" ), [Value2], "" )
+				-- a total row puts the change at the foot, with no bar, in place of the head
+				VAR _total_text = CONCATENATEX( FILTER( BridgeRows, [Value1] = "total" ), [Value2], "" )
+				VAR _has_total = LEN( _total_text ) > 0
+				VAR _change = _end_value - _start_value
+				VAR _change_class = IF( _change < 0, "bad", "good" )
+				VAR _change_figure = FORMAT( _change, NumberFormat( _change, TRUE ) )
+				VAR _change_share = IF( _start_value = 0, "", FORMAT( DIVIDE( _change, _start_value ), "+0.0%;-0.0%;0.0%", "en-US" ) )
+				VAR _effects = FILTER( BridgeRows, [Value1] = "delta" )
+				VAR _scale = IF( _has_total, MAXX( _effects, ABS( [Value3] ) ), MAX( MAXX( _effects, ABS( [Value3] ) ), ABS( _change ) ) )
+				-- the change's bar, placed on the same scale as the effects: a gain starts at the zero line, a loss ends on it
+				VAR _change_left = FORMAT( IF( _change < 0, 50 - DIVIDE( ABS( _change ), _scale, 0 ) * 50, 50 ), "0.0", "en-US" )
+				VAR _change_width = FORMAT( DIVIDE( ABS( _change ), _scale, 0 ) * 50, "0.0", "en-US" )
+				VAR _row_count = COUNTROWS( _effects ) + 1 + IF( LEN( _note_text ) > 0, 1, 0 )
+				VAR _rows_html =
+					ADDCOLUMNS(
+						_effects,
+						"@kind", IF( [Value3] < 0, "bad", "good" ),
+						-- the bar's half of the track is 50%: a gain starts at the zero line, a loss ends on it
+						"@left", FORMAT( IF( [Value3] < 0, 50 - DIVIDE( ABS( [Value3] ), _scale, 0 ) * 50, 50 ), "0.0", "en-US" ),
+						"@width", FORMAT( DIVIDE( ABS( [Value3] ), _scale, 0 ) * 50, "0.0", "en-US" ),
+						"@figure", IF( ISBLANK( [Value3] ), "–", FORMAT( [Value3], NumberFormat( [Value3], TRUE ) ) ),
+						"@share", IF( ISBLANK( [Value3] ) || _start_value = 0, "", FORMAT( DIVIDE( [Value3], _start_value ), "+0.0%;-0.0%;0.0%", "en-US" ) )
+					)
+				VAR _style =
+					"<style>"
+						-- .k the card: fills the visual with no padding of its own, and spreads the rows with equal space above the first, between each and
+						-- below the last (space-evenly). One font size sets every other size (em): 13 px, or less when the rows (--n, each 2.4em plus
+						-- 0.5em of space) do not fit the height, never under 11 px; 4.3% of the width keeps it from crowding a narrow visual
+						& ".k{position:absolute;inset:0;box-sizing:border-box;padding:0;display:flex;flex-direction:column;justify-content:space-evenly;font:clamp(11px,min(calc(100vh/(var(--n)*2.4 + 0.5)),4.3vw)," & MaxFontPx & "px)/1.25 Segoe UI,sans-serif;color:#312443;overflow:hidden}"
+						-- .r one effect: the text, the bar's track, the figure and the share; the text and the two figures have fixed columns so the bars line up
+						& ".r{flex:none;height:1.9em;display:grid;grid-template-columns:minmax(0,30%) 1fr 4.6em 3.9em;column-gap:0.75em;align-items:center}"
+						-- .x the text: one line, then …
+						& ".x{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#554B6B}"
+						-- .b the track: a light rounded bar with the zero line in the middle; .s the bar inside it, placed by its start and length
+						& ".b{position:relative;height:1em;border-radius:0.2em;background:#F2F0F5}"
+						& ".b:after{content:'';position:absolute;left:50%;top:-0.25em;bottom:-0.25em;width:1px;background:#A29CB0}"
+						& ".s{position:absolute;top:0;bottom:0;min-width:2px}"
+						-- .v the figure: bold, never wrapped, digits of equal width, right aligned; .p the share, in the second-level colour
+						& ".v,.p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.v{font-weight:bold}.p{color:#554B6B}"
+						-- the bar's colour: a gain good, a loss bad
+						& ".good .s{background:#078A68}.bad .s{background:#C6402A}"
+						-- .n the note at the foot
+						& ".n{flex:none;color:#554B6B;font-size:0.92em}"
+						-- .t the total at the foot: a line above it, the text in the first-level colour and bold
+						& ".t{border-top:1px solid #A29CB0;padding-top:0.35em;font-weight:bold}.t .x{color:#312443}"
+					& "</style>"
+				-- HTML: the header, one div per effect in the order of the fourth column (a row without a value draws no bar), the note when there is one
+				VAR _total =
+					"<div class='r t'><span class='x'>" & _total_text & "</span><span></span><span class='v'>" & _change_figure & "</span><span class='p'>" & _change_share & "</span></div>"
+				VAR _header =
+					"<div class='r " & _change_class & "'><span class='x'>" & _head_text & "</span><div class='b'><div class='s' style='left:" & _change_left & "%;width:" & _change_width & "%'></div></div>"
+						& "<span class='v'>" & _change_figure & "</span><span class='p'>" & _change_share & "</span></div>"
+				VAR _html =
+					CONCATENATEX(
+						_rows_html,
+						"<div class='r " & [@kind] & "'><span class='x'>" & [Value2] & "</span><div class='b'>"
+							& IF( ISBLANK( [Value3] ), "", "<div class='s' style='left:" & [@left] & "%;width:" & [@width] & "%'></div>" )
+							& "</div><span class='v'>" & [@figure] & "</span><span class='p'>" & [@share] & "</span></div>",
+						"",
+						[Value4], ASC
+					)
+				RETURN
+					-- --n, the number of rows, sizes the text in .k
+					_style & "<div class='k' style='--n:" & _row_count & "'>" & IF( _has_total, "", _header ) & _html & IF( _has_total, _total )
+						& IF( LEN( _note_text ) > 0, "<div class='n'>" & _note_text & "</div>" ) & "</div>"
+	lineageTag: 01f7f0b4-7f39-5032-b089-86ad3721bf58
+
+/// The retailers named in the sell-out this year to date (value above zero) whose measure falls in [BandLow, BandHigh), with their value
+/// this year (@value), in the prior year to the same day (@prior) and the measure (@metric). BandGroup picks the measure: 1 the share of
+/// this year's months the retailer bought in, over the months in which any retailer bought (whatever retailer is picked); 2 its change
+/// on the prior year (blank without a prior year, so it falls in no band); 3 the products it bought. Read by the band measures of the
+/// Retailers page.
+function CustomersInBand =
+		(BandGroup: int64 val, BandLow: decimal val, BandHigh: decimal val) =>
+				-- the months in which any named retailer bought this year: the base of the share of months
+				VAR _months_all =
+					CALCULATE(
+						YearToDay( COUNTROWS( FILTER( VALUES( 'date'[year_month_key] ), [Sales Value With Customer] > 0 ) ) ),
+						REMOVEFILTERS( retailer )
+					)
+						-- every customer (Contoso) or retailer (sell-out) of the data set on screen, of any date, as a key that filters its own fact
+				VAR _set = [Selected Data Set]
+				VAR _keys =
+				    UNION(
+				        SELECTCOLUMNS(
+				            FILTER( CALCULATETABLE( DISTINCT( sell_in[outlet_key] ), REMOVEFILTERS( 'date' ) ), _set = 1 && NOT ISBLANK( sell_in[outlet_key] ) ),
+				            "@key", sell_in[outlet_key] & ""
+				        ),
+				        SELECTCOLUMNS(
+				            FILTER( CALCULATETABLE( DISTINCT( sell_out[outlet_key] ), REMOVEFILTERS( 'date' ) ), _set = 2 && NOT ISBLANK( sell_out[outlet_key] ) ),
+				            "@key", sell_out[outlet_key] & ""
+				        )
+				    )
+				-- each one's value this year and last, and its metric, with the key as the filter of the fact
+				VAR _measured =
+				    ADDCOLUMNS(
+				        _keys,
+				        "@value", CALCULATE( YearToDay( [Sales Value With Customer] ), TREATAS( { [@key] }, sell_in[outlet_key] ), TREATAS( { [@key] }, sell_out[outlet_key] ) ),
+				        "@prior", CALCULATE( YearToDay( PrevYear( [Sales Value With Customer] ) ), TREATAS( { [@key] }, sell_in[outlet_key] ), TREATAS( { [@key] }, sell_out[outlet_key] ) ),
+				        "@metric",
+				            CALCULATE(
+				                SWITCH(
+				                    BandGroup,
+				                    1, DIVIDE( YearToDay( COUNTROWS( FILTER( VALUES( 'date'[year_month_key] ), [Sales Value With Customer] > 0 ) ) ), _months_all ),
+				                    2, VAR _value = YearToDay( [Sales Value With Customer] ) VAR _prior = YearToDay( PrevYear( [Sales Value With Customer] ) ) RETURN IF( _prior > 0, DIVIDE( _value, _prior ) - 1 ),
+				                    3, [Products Count Actual Year]
+				                ),
+				                TREATAS( { [@key] }, sell_in[outlet_key] ),
+				                TREATAS( { [@key] }, sell_out[outlet_key] )
+				            )
+				    )
+				RETURN
+				FILTER( _measured, [@value] > 0 && NOT ISBLANK( [@metric] ) && [@metric] >= BandLow && [@metric] < BandHigh )
+	lineageTag: 65c0be20-5d50-5556-bd19-1b0f75bde6ff
+
+/// The products with sell-out this year to date whose reach falls in [BandLow, BandHigh), with their value this year (@value) and their
+/// reach (@reach): the share of the retailers with a purchase this year, whatever product is picked, that bought the product. Read by
+/// the band measures of the Reach page.
+function ProductsInReachBand =
+		(BandLow: decimal val, BandHigh: decimal val) =>
+				-- the retailers with a purchase this year, whatever product is picked: the base of the reach
+				VAR _retailers = CALCULATE( [Numeric Distribution Actual Year], REMOVEFILTERS( 'item' ) )
+				-- each product with its value and its retailers this year (context transition on the product)
+				VAR _products =
+					ADDCOLUMNS(
+						FILTER( VALUES( 'item'[item_no] ), NOT ISBLANK( 'item'[item_no] ) ),
+						"@value", [Sales Value Actual Year],
+						"@reach", DIVIDE( [Numeric Distribution Actual Year], _retailers )
+					)
+				RETURN
+				FILTER( _products, [@value] > 0 && NOT ISBLANK( [@reach] ) && [@reach] >= BandLow && [@reach] < BandHigh )
+	lineageTag: 9a36a7e4-98cf-5894-bcd6-135a5ffbd0f3
+
+/// Rest-of-year forecast of an additive measure, seasonal naive x growth: last year's value in the rest of the year (from today to 31 December, one year back) times this year's growth so far over the same days last year, at most growth_cap times. With no history (no value last year to date, or none in last year's rest of the year) this year's value per working day so far times the working days left. On a month or any date row, the part of the rest of the year in that row; the growth and the choice of rule are read on the whole year, so the rows add up to the year. Call it at the grain the growth belongs to (for example each product and distributor) and sum.
+function GrowthYearToGo =
+		(cal_funct: anyref expr, growth_cap: numeric val) =>
+				-- the growth and the rule are read on the whole year, whatever dates the row shows (REMOVEFILTERS on date)
+				VAR _sold = CALCULATE( YearToDay( cal_funct ), REMOVEFILTERS( 'date' ) )
+				VAR _sold_prior = CALCULATE( YearToDay( PrevYear( cal_funct ) ), REMOVEFILTERS( 'date' ) )
+				VAR _rest_prior = CALCULATE( YearToGo( PrevYear( cal_funct ) ), REMOVEFILTERS( 'date' ) )
+				-- the part of last year's rest of the year that falls in the row's dates
+				VAR _window_prior = YearToGo( PrevYear( cal_funct ) )
+				VAR _growth = MIN( DIVIDE( _sold, _sold_prior ), growth_cap )
+				RETURN
+					IF(
+						_sold_prior > 0 && _rest_prior > 0,
+						_window_prior * _growth,
+						-- no history: this year's value per working day so far, read on the whole year, x the working days left in the row's dates
+						CALCULATE( DIVIDE( YearToDay( cal_funct ), YearToDay( SUM( 'date'[working_day] ) ) ), REMOVEFILTERS( 'date' ) ) * YearToGo( SUM( 'date'[working_day] ) )
+					)
+	lineageTag: 4f2c08a9-6662-5784-b55a-2e1f2f6b5f5f
+
+/// The customs-year window: an expression in one customs year, offset from the latest (0 the latest, -1 the year before), whatever the filters on
+/// the year. The customs records carry a year and no date, so the calendar cannot cut them; the window puts the same year on the calendar too, so a
+/// measure of dated data (the sell-out) gives that year. The latest year is the latest of all the customs records. A comparison of two years is
+/// called inside CustomsCompare, not inside this window, which would cut the records of the other year.
+function CustomsYear =
+		(cal_funct: anyref expr, offset: int64 val) =>
+				VAR _year = CALCULATE( MAX( customs_import[year] ), REMOVEFILTERS( customs_import ) ) + offset
+				RETURN
+					CALCULATE( cal_funct, customs_import[year] = _year, 'date'[year] = _year )
+	lineageTag: c482bf8c-b2e8-5284-9b74-08f037218d32
+
+/// An expression of the customs records in the markets of Contoso's families in the filters: the Market Family of the items in the filters is put
+/// on the records (the two tables share no relationship). An item without a market family adds no market.
+function ContosoMarket =
+		(cal_funct: anyref expr) =>
+				VAR _markets = FILTER( VALUES( 'item'[market_family] ), NOT ISBLANK( 'item'[market_family] ) )
+				RETURN
+					CALCULATE( cal_funct, TREATAS( _markets, customs_import[market_family] ) )
+	lineageTag: 3a8a8b00-e73d-5621-a4d1-40d1c677681f
+
+/// Share of the top_count largest values of group_column in the total: how concentrated a measure is (the ten largest importers, the leading
+/// manufacturer). cal_funct is a measure, evaluated for each value of the column (context transition) and for the total; a value with a blank result
+/// does not count, and ties at the last place all count. Blank where the total is blank.
+function TopShare =
+		(group_column: columnref, top_count: int64 val, cal_funct: measureref expr) =>
+				VAR _by = FILTER( ADDCOLUMNS( VALUES( group_column ), "@value", cal_funct ), NOT ISBLANK( [@value] ) )
+				VAR _top = TOPN( top_count, _by, [@value], DESC )
+				RETURN
+					DIVIDE( SUMX( _top, [@value] ), cal_funct )
+	lineageTag: cfb5d9e4-6845-5db5-b457-727609ec0e09
+
+/// The value of group_column with the largest cal_funct (a measure, evaluated for each value by context transition): the leading importer of a
+/// segment. Ties go to the first value in alphabetical order. Blank where every value is blank.
+function LeaderName =
+		(group_column: columnref, cal_funct: measureref expr) =>
+				VAR _by = FILTER( ADDCOLUMNS( VALUES( group_column ), "@value", cal_funct ), NOT ISBLANK( [@value] ) )
+				RETURN
+					MAXX( TOPN( 1, _by, [@value], DESC, group_column, ASC ), group_column )
+	lineageTag: 06b36970-7ed1-5381-9c88-047ead3fa75a
+
+/// One effect of the import bridge, the year before to the latest customs year, as a value in euro. A product is a class code with its variant, pack size
+/// and form, so the bridge does not depend on how a name is written. Packs is the change in packs of the products imported in both years at the year
+/// before's value per pack; Price is the rest of their change; New is the value of the products imported in the latest year only; Dropped is minus the
+/// value of those imported in the year before only. The four effects and the year before's value add up to the latest year's, exactly. Effect is Packs,
+/// Price, New or Dropped; any other text returns blank.
+function ImportBridgeEffect =
+		(Effect: string val) =>
+				-- each product with its value and packs in the latest customs year and the year before (context transition per product)
+				VAR _products =
+					ADDCOLUMNS(
+						SUMMARIZE( customs_import, customs_import[class_code], customs_import[variant], customs_import[package_size], customs_import[product_form] ),
+						"@v1", [Import Value Latest Year],
+						"@v0", [Import Value Prior Year],
+						"@q1", [Import Packs Latest Year],
+						"@q0", [Import Packs Prior Year]
+					)
+				VAR _both = FILTER( _products, [@v0] > 0 && [@v1] > 0 )
+				VAR _packs = SUMX( _both, IF( [@q0] > 0, ( [@q1] - [@q0] ) * [@v0] / [@q0] ) )
+				RETURN
+					SWITCH(
+						Effect,
+						"Packs", _packs,
+						"Price", SUMX( _both, [@v1] - [@v0] ) - _packs,
+						"New", SUMX( FILTER( _products, NOT ( [@v0] > 0 ) ), [@v1] ),
+						"Dropped", SUMX( FILTER( _products, NOT ( [@v1] > 0 ) ), -[@v0] )
+					)
+	lineageTag: 8249b1d4-d91e-5a12-aebb-40206a19deca
+
+/// An expression of Contoso's sales narrowed to the markets the customs slicers on segment and class group leave: the market families of the
+/// customs records in those two slicers' selection are put on the items (KEEPFILTERS, so the items in the filters stay). The other customs slicers
+/// (form, country, importer) describe the imports only and do not narrow it. With neither slicer set, the expression as it is.
+function ContosoSales =
+		(cal_funct: anyref expr) =>
+				VAR _narrowed = ISFILTERED( customs_import[primary_segment] ) || ISFILTERED( customs_import[class_group] )
+				-- the market families in the segment and class group selection, whatever the other customs slicers: FILTERS takes the two columns'
+				-- own selections, without the cross-filter the other slicers put on them
+				VAR _markets =
+					FILTER(
+						CALCULATETABLE( VALUES( customs_import[market_family] ), REMOVEFILTERS( customs_import ), FILTERS( customs_import[primary_segment] ), FILTERS( customs_import[class_group] ) ),
+						NOT ISBLANK( customs_import[market_family] )
+					)
+				RETURN
+					IF( _narrowed, CALCULATE( cal_funct, KEEPFILTERS( TREATAS( _markets, 'item'[market_family] ) ) ), cal_funct )
+	lineageTag: f6b3984c-a68e-5b55-931b-ee1150fbcb6b
+
+/// The calendar of the latest customs year, for a comparison of two customs years (IndexDif, ValueVariance, HtmlCompareBarCard): their guards read
+/// the calendar, which has no customs record, and read the latest customs year as a past year. Only the calendar is set; the customs records keep
+/// their filters, so each side of the comparison sets its own year.
+function CustomsCompare =
+		(cal_funct: anyref expr) =>
+				VAR _year = CALCULATE( MAX( customs_import[year] ), REMOVEFILTERS( customs_import ) )
+				RETURN
+					CALCULATE( cal_funct, 'date'[year] = _year )
+	lineageTag: 7dacfd45-b54c-50c2-b9a5-50acc81cc1c6
+
+/// Amount per unit sold: the amount over the quantity sold, in the item's base unit of measure in Business Central (a box, a bottle,
+/// a kilogram). Quantity-weighted, so the unit value times the quantity gives back the amount; an average over invoice lines would
+/// count a one-unit line as much as a thousand-unit one. The quantity is rounded to a thousandth first: invoices and credit memos that
+/// cancel leave a float residue, and an amount over such a residue is too large for the comparison functions.
+function PerUnit =
+		(Amount: anyref expr) =>
+				VAR _quantity = ROUND( [Sales Quantity], 3 )
+				RETURN
+					DIVIDE( Amount, _quantity )
+	lineageTag: 34bb3a82-f7ba-5c96-b7db-ed17bf2a4c63
+
+/// A field of the item card in Business Central (CardColumn, a column of the item table): its value when one item is in the filters,
+/// blank on a total or a group of items, where a card value has no meaning.
+function ItemCard =
+		(CardColumn: columnref) =>
+				IF( HASONEVALUE( 'item'[item_no] ), MAX( CardColumn ) )
+	lineageTag: a189137d-940e-5d7b-83a5-49baf1668180
+
+/// Amount, or blank where it rounds to zero at Decimals places: a sum of floating-point amounts that cancel (an invoice and its
+/// credit memo) leaves a residue of a fraction of a cent, which must not read as a sale, a cost or a margin. 2 for money, 3 for packs.
+function NoResidue =
+		(Amount: anyval, Decimals: int64 val) =>
+				IF( ROUND( Amount, Decimals ) <> 0, Amount )
+	lineageTag: 3217152e-8471-52d8-ab9f-3c825e4ff22d
+
+/// One round of k-means (Lloyd's algorithm): each point (Points: @Key, @X, @Y) goes to its nearest centre (Centroids:
+/// @Cluster, @CX, @CY; squared distance, a tie to the lower cluster number), and each centre moves to the mean of its points.
+/// Returns the moved centres in the same shape. A centre left with no point stays where it was. KMeans4 calls it.
+function KMeansStep =
+		(Points: table val, Centroids: table val) =>
+				-- each point to its nearest centre (squared distance; a tie goes to the lower cluster number)
+				VAR _assigned =
+					ADDCOLUMNS(
+						Points,
+						"@C",
+							VAR _x = [@X]
+							VAR _y = [@Y]
+							RETURN
+								MINX( TOPN( 1, Centroids, ( [@CX] - _x ) ^ 2 + ( [@CY] - _y ) ^ 2, ASC ), [@Cluster] )
+					)
+				RETURN
+					-- each centre moves to the mean of its points; a centre left with no point stays where it was
+					SELECTCOLUMNS(
+						Centroids,
+						"@Cluster", [@Cluster],
+						"@CX",
+							VAR _k = [@Cluster]
+							VAR _members = FILTER( _assigned, [@C] = _k )
+							RETURN IF( ISEMPTY( _members ), [@CX], AVERAGEX( _members, [@X] ) ),
+						"@CY",
+							VAR _k = [@Cluster]
+							VAR _members = FILTER( _assigned, [@C] = _k )
+							RETURN IF( ISEMPTY( _members ), [@CY], AVERAGEX( _members, [@Y] ) )
+					)
+	lineageTag: f441eca8-d4a3-579a-bc49-494b50dcb73a
+
+/// Four k-means clusters of the points (Points: @Key, @A, @B, two measures per key), ranked by variant: returns @Key and @Rank,
+/// 1 the strongest. The two measures are put on one scale (the standard score: minus the mean, over the standard deviation),
+/// the centres start at fixed points of the order by the two scores together, so the same data always gives the same clusters,
+/// and the rounds run a fixed number of times. A cluster's variant is the two scores of its centre together. The cluster tables
+/// call it (docs/business-rules.md, Groups and matrix).
+function KMeans4 =
+		(Points: table val) =>
+				-- the two measures on one scale: each minus its mean, over its standard deviation
+				VAR _meanA = AVERAGEX( Points, [@A] )
+				VAR _sdA = STDEVX.P( Points, [@A] )
+				VAR _meanB = AVERAGEX( Points, [@B] )
+				VAR _sdB = STDEVX.P( Points, [@B] )
+				VAR _z =
+					SELECTCOLUMNS(
+						Points,
+						"@Key", [@Key],
+						"@X", DIVIDE( [@A] - _meanA, _sdA ),
+						"@Y", DIVIDE( [@B] - _meanB, _sdB )
+					)
+				-- fixed seeds, so a refresh on the same data gives the same groups: the points at an eighth, three eighths,
+				-- five eighths and seven eighths of the order by the two scores together (ties by key)
+				VAR _n = COUNTROWS( _z )
+				VAR _ordered = ADDCOLUMNS( _z, "@S", [@X] + [@Y] )
+				VAR _numbered = ADDCOLUMNS( _ordered, "@R", ROWNUMBER( _ordered, ORDERBY( [@S], ASC, [@Key], ASC ) ) )
+				VAR _c0 =
+					SELECTCOLUMNS(
+						FILTER( _numbered, [@R] IN { INT( _n / 8 ) + 1, INT( 3 * _n / 8 ) + 1, INT( 5 * _n / 8 ) + 1, INT( 7 * _n / 8 ) + 1 } ),
+						"@Cluster", SWITCH( TRUE(), [@R] = INT( _n / 8 ) + 1, 1, [@R] = INT( 3 * _n / 8 ) + 1, 2, [@R] = INT( 5 * _n / 8 ) + 1, 3, 4 ),
+						"@CX", [@X],
+						"@CY", [@Y]
+					)
+				-- 26 rounds of Lloyd's algorithm: enough to settle on this model's data (docs/business-rules.md, Groups and matrix)
+				VAR _c1 = KMeansStep( _z, _c0 )
+				VAR _c2 = KMeansStep( _z, _c1 )
+				VAR _c3 = KMeansStep( _z, _c2 )
+				VAR _c4 = KMeansStep( _z, _c3 )
+				VAR _c5 = KMeansStep( _z, _c4 )
+				VAR _c6 = KMeansStep( _z, _c5 )
+				VAR _c7 = KMeansStep( _z, _c6 )
+				VAR _c8 = KMeansStep( _z, _c7 )
+				VAR _c9 = KMeansStep( _z, _c8 )
+				VAR _c10 = KMeansStep( _z, _c9 )
+				VAR _c11 = KMeansStep( _z, _c10 )
+				VAR _c12 = KMeansStep( _z, _c11 )
+				VAR _c13 = KMeansStep( _z, _c12 )
+				VAR _c14 = KMeansStep( _z, _c13 )
+				VAR _c15 = KMeansStep( _z, _c14 )
+				VAR _c16 = KMeansStep( _z, _c15 )
+				VAR _c17 = KMeansStep( _z, _c16 )
+				VAR _c18 = KMeansStep( _z, _c17 )
+				VAR _c19 = KMeansStep( _z, _c18 )
+				VAR _c20 = KMeansStep( _z, _c19 )
+				VAR _c21 = KMeansStep( _z, _c20 )
+				VAR _c22 = KMeansStep( _z, _c21 )
+				VAR _c23 = KMeansStep( _z, _c22 )
+				VAR _c24 = KMeansStep( _z, _c23 )
+				VAR _c25 = KMeansStep( _z, _c24 )
+				VAR _final = KMeansStep( _z, _c25 )
+				-- the groups by variant, the two scores of their centre together: 1 the strongest
+				VAR _variant = ADDCOLUMNS( _final, "@Rank", RANKX( _final, [@CX] + [@CY], , DESC, Dense ) )
+				RETURN
+					SELECTCOLUMNS(
+						_z,
+						"@Key", [@Key],
+						"@Rank",
+							VAR _x = [@X]
+							VAR _y = [@Y]
+							VAR _nearest = MINX( TOPN( 1, _final, ( [@CX] - _x ) ^ 2 + ( [@CY] - _y ) ^ 2, ASC ), [@Cluster] )
+							RETURN MAXX( FILTER( _variant, [@Cluster] = _nearest ), [@Rank] )
+					)
+	lineageTag: 0de2244b-1fe2-5dec-a96d-d46f2039338d
+
+/// The plan to date: the plan of the window cut at today (YearToDay). The plan lines are dated by working day, so the running month counts the plan of the working days up to today. Plan is the plan measure; PlanLines is not read; the callers pass it. Used by Sales Plan YTD (value), Sales Plan Quantity YTD (packs) and Sales Plan Unit YTD (packs under Quantity).
+function PlanToDate =
+		(Plan: anyref expr, PlanLines: anyref expr) =>
+				YearToDay( Plan )
+	lineageTag: b2a51f37-201e-54e9-983a-cbb0fdd2a41b
+
+/// The customers' balance at the end of AtDate: the balance of the last month end on or before AtDate (or of the last load), plus the
+/// receivable movements after it up to AtDate. Gold checks on every load that a month end plus the movements after it gives the next
+/// month end, so the balance is exact on any day of the reporting window. Respects every filter but the date.
+function BalanceOn =
+		(AtDate: datetime val) =>
+				VAR _snapshot = CALCULATE( MAX( balance[balance_date] ), REMOVEFILTERS( balance ), balance[balance_date] <= AtDate )
+				VAR _at_snapshot = CALCULATE( SUM( balance[balance] ), REMOVEFILTERS( 'date' ), balance[balance_date] = _snapshot )
+				VAR _since = CALCULATE(
+						SUM( receivable_movement[amount] ),
+						REMOVEFILTERS( 'date' ),
+						receivable_movement[date] > _snapshot,
+						receivable_movement[date] <= AtDate
+					)
+				RETURN
+					IF( NOT ISBLANK( _snapshot ), NoResidue( _at_snapshot + _since, 2 ) )
+	lineageTag: 42f870df-69e2-5a76-8521-758e78830302
+
+/// A balance column at the last month end on or before AtDate (or at the last load): for the age bands and the balance in credit,
+/// which gold holds at month ends and on the day of the load only. Respects every filter but the date.
+function BalanceSnapshotOn =
+		(cal_funct: anyref expr, AtDate: datetime val) =>
+				VAR _snapshot = CALCULATE( MAX( balance[balance_date] ), REMOVEFILTERS( balance ), balance[balance_date] <= AtDate )
+				RETURN
+					CALCULATE( cal_funct, REMOVEFILTERS( 'date' ), balance[balance_date] = _snapshot )
+	lineageTag: 20ed3e86-fb78-5f74-bff0-4fb01344cf8e
+
+/// Days sales outstanding: DSO = receivables ÷ net credit sales × number of days. Receivables: the balance at the end of EndDate.
+/// Net credit sales: the invoices of StartDate to EndDate, less their credit memos where NetOfCreditMemos (as Business Central counts
+/// sales). Both sides VAT included, from the same customer ledger. Days: the calendar days from StartDate to EndDate. Blank without sales.
+function DaysSalesOutstanding =
+		(StartDate: datetime val, EndDate: datetime val, NetOfCreditMemos: boolean val) =>
+				VAR _days = DATEDIFF( StartDate, EndDate, DAY ) + 1
+				VAR _sales = CALCULATE(
+						SUM( receivable_movement[amount] ),
+						REMOVEFILTERS( 'date' ),
+						receivable_movement[date] >= StartDate,
+						receivable_movement[date] <= EndDate,
+						receivable_movement[kind] = "Invoice" || ( NetOfCreditMemos && receivable_movement[kind] = "Credit memo" )
+					)
+				RETURN
+					IF( _days > 0 && _sales > 0, DIVIDE( BalanceOn( EndDate ), DIVIDE( _sales, _days ) ) )
+	lineageTag: ba542f91-8a0f-511f-ad70-61f593e5e21d
+
+/// Previous month end: evaluates the measure on the last day of the month before the window's end (the window's last date, cut at today). For a balance or another position on a day.
+function PrevMonthEnd =
+		(cal_funct: anyref expr) =>
+				VAR _end = MIN( MAX( 'date'[date] ), TODAY() )
+				RETURN
+					CALCULATE(
+						cal_funct,
+						REMOVEFILTERS( 'date' ),
+						'date'[date] = EOMONTH( _end, -1 )
+					)
+	lineageTag: 02be4155-5de4-5be7-8889-3c2092260e8e
+
+/// Previous period: the selected period moved back by its own length in months, keeping the same days. 1 to 10 September gives 1 to 10 August; August to October gives May to July; a whole month gives the whole month before. The period is cut at today. Blank when no date is in view or the period starts after today.
+function PrevPeriod =
+		(cal_funct: anyref expr) =>
+				VAR _start = MIN( 'date'[date] )
+				VAR _end = MIN( MAX( 'date'[date] ), TODAY() )
+				-- How many months the period covers
+				VAR _months = DATEDIFF( _start, _end, MONTH ) + IF( DAY( _end ) >= DAY( _start ) || _end = EOMONTH( _end, 0 ), 1, 0 )
+				-- The same period, that many months earlier
+				VAR _period = DATESBETWEEN( 'date'[date], _start, _end )
+				RETURN
+					IF( NOT ISBLANK( _start ) && _end >= _start, CALCULATE( cal_funct, DATEADD( _period, - _months, MONTH ) ) )
+	lineageTag: 0a5637c8-d1ab-511f-903e-8303984359af
+
+/// Average over months: the average of the measure over the calendar month of the window's last date and the Months - 1 months before it, each month evaluated on its own. Months without a value are left out.
+function AvgMonths =
+		(cal_funct: anyref expr, Months: int64 val) =>
+				VAR _end = MAX( 'date'[date] )
+				RETURN
+					AVERAGEX(
+						GENERATESERIES( 0, Months - 1, 1 ),
+						VAR _month_end = EOMONTH( _end, -[Value] )
+						RETURN
+							CALCULATE(
+								cal_funct,
+								REMOVEFILTERS( 'date' ),
+								DATESBETWEEN( 'date'[date], EOMONTH( _month_end, -1 ) + 1, _month_end )
+							)
+					)
+	lineageTag: a0373cf1-6f73-5d54-b1cc-e03421f9da6d
+
+/// The change in the sell-out, this year to date against the prior year to the same day, split into causes that do not overlap and add up to it exactly: a table of
+/// two columns, the cause (Value1) and its amount (Value2), with the sell-out of both years as Prior and Actual. Every retailer and product, whichever distributor sold
+/// it, goes to one cause, in this order: New Products, a product with no sell-out in the prior year; No Retailer, a row without a retailer, by its distributor; New
+/// Retailers, a retailer with no purchase in the prior year; Stopped, a retailer or a product a retailer stopped buying; Added Products, a product new to the retailer;
+/// otherwise Units, the change in units at the prior year's price per unit, and Price, the change in the price per unit on this year's units. The distributors'
+/// sell-out only: call it with the sell-out data set selected.
+function SellOutGrowthCauses =
+		() =>
+				-- every retailer, product and distributor of any date, so what was sold in the prior year only is counted too: each with its units and value this
+				-- year to date and in the prior year to the same day (context transition on the fact's own columns; units rounded to three decimals so a
+				-- floating-point residue does not read as a sale). A row without a retailer keeps its distributor as its key, a named retailer does not, so a
+				-- retailer that moved a product to another distributor shows no change
+				VAR _rows =
+					ADDCOLUMNS(
+						CALCULATETABLE( SUMMARIZE( sell_out, sell_out[outlet_key], sell_out[item_no], sell_out[distributor] ), REMOVEFILTERS( 'date' ) ),
+						"@key", IF( ISBLANK( sell_out[outlet_key] ), sell_out[distributor], "" ),
+						"@q1", ROUND( YearToDay( [Sales Quantity] ), 3 ),
+						"@q0", ROUND( YearToDay( PrevYear( [Sales Quantity] ) ), 3 ),
+						"@v1", YearToDay( [Sales Value] ),
+						"@v0", YearToDay( PrevYear( [Sales Value] ) )
+					)
+				VAR _cells =
+					GROUPBY(
+						FILTER( _rows, [@v1] <> 0 || [@v0] <> 0 ),
+						sell_out[outlet_key], sell_out[item_no], [@key],
+						"@Q1", SUMX( CURRENTGROUP(), [@q1] ), "@Q0", SUMX( CURRENTGROUP(), [@q0] ),
+						"@V1", SUMX( CURRENTGROUP(), [@v1] ), "@V0", SUMX( CURRENTGROUP(), [@v0] )
+					)
+				-- each product's and each retailer's prior-year value, and each retailer's value this year, joined back on the product and the retailer
+				VAR _product_prior = GROUPBY( _cells, sell_out[item_no], "@product_v0", SUMX( CURRENTGROUP(), [@V0] ) )
+				VAR _retailer_years = GROUPBY( _cells, sell_out[outlet_key], "@retailer_v0", SUMX( CURRENTGROUP(), [@V0] ), "@retailer_v1", SUMX( CURRENTGROUP(), [@V1] ) )
+				VAR _joined = NATURALLEFTOUTERJOIN( NATURALLEFTOUTERJOIN( _cells, _product_prior ), _retailer_years )
+				-- the one cause of each cell, in order: 1 new product, 2 no retailer, 3 new retailer, 4 stopped (a retailer that stopped buying, or a product a
+				-- retailer stopped), 5 a product new to the retailer, 6 the same retailer and product in both years
+				VAR _classified =
+					ADDCOLUMNS(
+						_joined,
+						"@cause",
+							SWITCH(
+								TRUE(),
+								[@product_v0] = 0, 1,
+								ISBLANK( sell_out[outlet_key] ), 2,
+								[@retailer_v0] = 0, 3,
+								[@retailer_v1] = 0 || [@Q1] <= 0, 4,
+								[@Q0] <= 0, 5,
+								6
+							)
+					)
+				VAR _same = FILTER( _classified, [@cause] = 6 )
+				RETURN
+					{
+						( "Prior", SUMX( _classified, [@V0] ) ),
+						( "Actual", SUMX( _classified, [@V1] ) ),
+						-- the same retailer and product in both years: the units at the prior year's price per unit, and the price per unit on this year's units
+						( "Units", SUMX( _same, ( [@Q1] - [@Q0] ) * DIVIDE( [@V0], [@Q0] ) ) ),
+						( "Price", SUMX( _same, ( DIVIDE( [@V1], [@Q1] ) - DIVIDE( [@V0], [@Q0] ) ) * [@Q1] ) ),
+						( "Added Products", SUMX( FILTER( _classified, [@cause] = 5 ), [@V1] - [@V0] ) ),
+						( "New Products", SUMX( FILTER( _classified, [@cause] = 1 ), [@V1] - [@V0] ) ),
+						( "New Retailers", SUMX( FILTER( _classified, [@cause] = 3 ), [@V1] - [@V0] ) ),
+						( "Stopped", SUMX( FILTER( _classified, [@cause] = 4 ), [@V1] - [@V0] ) ),
+						( "No Retailer", SUMX( FILTER( _classified, [@cause] = 2 ), [@V1] - [@V0] ) )
+					}
+	lineageTag: 302c78c5-292e-57e2-9755-ac2eb3f057ef
+
+/// One cause of the change in the sell-out, by its name in SellOutGrowthCauses. Blank for any other text, in Contoso's own sales, and when the prior year has no sale.
+function SellOutBridgeEffect =
+		(Effect: string val) =>
+				VAR _causes = SellOutGrowthCauses()
+				VAR _prior_year = MAXX( FILTER( _causes, [Value1] = "Prior" ), [Value2] )
+				RETURN
+					IF( [Selected Data Set] = 2 && _prior_year <> 0, MAXX( FILTER( _causes, [Value1] = Effect ), [Value2] ) )
+	lineageTag: 657eb04f-c84b-525c-8537-7576f1c05a60
+
+/// The retailers named in the sell-out this year to date that bought from at least Low and at most High distributors. Blank in Contoso's own sales.
+function RetailersFromDistributors =
+		(Low: int64 val, High: int64 val) =>
+				-- every retailer of any date; [Distributors Count Actual Year] counts the distributors of each (context transition on the fact's own column)
+				VAR _retailers = CALCULATETABLE( VALUES( sell_out[outlet_key] ), REMOVEFILTERS( 'date' ) )
+				RETURN
+					IF(
+						[Selected Data Set] = 2,
+						COUNTROWS(
+							FILTER(
+								_retailers,
+								VAR _distributors = [Distributors Count Actual Year]
+								RETURN NOT ISBLANK( sell_out[outlet_key] ) && _distributors >= Low && _distributors <= High
+							)
+						)
+					)
+	lineageTag: c2490fca-6ada-5788-b74e-542cbb58c951
+

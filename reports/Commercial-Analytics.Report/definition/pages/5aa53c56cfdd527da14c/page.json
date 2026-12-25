@@ -1,0 +1,107 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "5aa53c56cfdd527da14c",
+  "displayName": "DD-Credit Notes",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "04ab80b446bd5e359d70",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "distributor"
+              }
+            },
+            "Property": "distributor"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "aacfd5cacd2458869359",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "credit_kind"
+              }
+            },
+            "Property": "credit_kind"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      },
+      {
+        "name": "ebfc878d39355dd08c1a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "date"
+              }
+            },
+            "Property": "month"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "0ed354732f85511ab0b3",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "b685de3105cf5cab8008",
+        "boundFilter": "04ab80b446bd5e359d70",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "distributor"
+              }
+            },
+            "Property": "distributor"
+          }
+        }
+      },
+      {
+        "name": "441c9a33dc365d369f08",
+        "boundFilter": "aacfd5cacd2458869359",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "credit_kind"
+              }
+            },
+            "Property": "credit_kind"
+          }
+        }
+      },
+      {
+        "name": "74386c908c68507aaed8",
+        "boundFilter": "ebfc878d39355dd08c1a",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "date"
+              }
+            },
+            "Property": "month"
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
+  "type": "Drillthrough"
+}

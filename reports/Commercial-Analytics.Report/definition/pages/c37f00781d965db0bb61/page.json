@@ -1,0 +1,56 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "c37f00781d965db0bb61",
+  "displayName": "Investment",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "0adb13ba9e0d5e9fbfca",
+      "target": "628594c5bc54507bb301",
+      "type": "DataFilter"
+    },
+    {
+      "source": "0adb13ba9e0d5e9fbfca",
+      "target": "7b883cdb1847533f9856",
+      "type": "DataFilter"
+    },
+    {
+      "source": "0adb13ba9e0d5e9fbfca",
+      "target": "d5fbf532e80c5bbd8ea5",
+      "type": "DataFilter"
+    },
+    {
+      "source": "7b883cdb1847533f9856",
+      "target": "628594c5bc54507bb301",
+      "type": "DataFilter"
+    },
+    {
+      "source": "7b883cdb1847533f9856",
+      "target": "d5fbf532e80c5bbd8ea5",
+      "type": "DataFilter"
+    },
+    {
+      "source": "d5fbf532e80c5bbd8ea5",
+      "target": "7b883cdb1847533f9856",
+      "type": "DataFilter"
+    },
+    {
+      "source": "d5fbf532e80c5bbd8ea5",
+      "target": "628594c5bc54507bb301",
+      "type": "DataFilter"
+    },
+    {
+      "source": "628594c5bc54507bb301",
+      "target": "7b883cdb1847533f9856",
+      "type": "DataFilter"
+    },
+    {
+      "source": "628594c5bc54507bb301",
+      "target": "d5fbf532e80c5bbd8ea5",
+      "type": "DataFilter"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# Power BI Desktop local/machine-specific state — never shared.
+# cache.abf holds the model *with its data*: committing it would put
+# client source data into git history.
+# Globbed with **/ because .pbi/ sits under each item folder, not at the repo root.
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
+# Desktop's TMDL view scratch pad - an editor buffer, not model definition.
+# It holds a frozen createOrReplace snapshot of whatever table was scripted
+# out, goes stale the moment the model changes, and Desktop rewrites it on
+# save. Left tracked it produces spurious diffs, and applying a stale copy
+# would silently overwrite live measures.
+**/TMDLScripts/
+
+# Python compiled cache: created on every run of a script that imports another
+# (release.py imports release_steps.py). Not source; recreated automatically.
+__pycache__/
+
+# Claude Code's per-computer settings: never uploaded
+.claude/settings.local.json

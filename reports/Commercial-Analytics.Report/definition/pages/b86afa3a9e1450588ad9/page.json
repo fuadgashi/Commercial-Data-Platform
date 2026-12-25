@@ -1,0 +1,81 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "b86afa3a9e1450588ad9",
+  "displayName": "Product",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "objects": {
+    "filterCard": [
+      {
+        "properties": {
+          "border": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        },
+        "selector": {
+          "id": "Available"
+        }
+      },
+      {
+        "properties": {
+          "border": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        },
+        "selector": {
+          "id": "Applied"
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "border": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "9c8a26a728cb50148c95",
+      "target": "44267802f17e59af94b7",
+      "type": "DataFilter"
+    },
+    {
+      "source": "9c8a26a728cb50148c95",
+      "target": "34effb51ef5f5a2db761",
+      "type": "DataFilter"
+    },
+    {
+      "source": "44267802f17e59af94b7",
+      "target": "9c8a26a728cb50148c95",
+      "type": "DataFilter"
+    },
+    {
+      "source": "d0ca2801eda454c981a3",
+      "target": "efb0d22dd5925c979d2d",
+      "type": "DataFilter"
+    },
+    {
+      "source": "44267802f17e59af94b7",
+      "target": "34effb51ef5f5a2db761",
+      "type": "DataFilter"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/variables/1.0.0/schema.json",
+  "variables": [
+    {
+      "name": "workspace_id",
+      "note": "Id of the data workspace of this stage.",
+      "type": "String",
+      "value": "YOUR-WORKSPACE-ID"
+    },
+    {
+      "name": "bronze_lakehouse_id",
+      "note": "Id of the bronze Lakehouse of this stage.",
+      "type": "String",
+      "value": "YOUR-BRONZE-LAKEHOUSE-ID"
+    },
+    {
+      "name": "silver_lakehouse_id",
+      "note": "Id of the silver Lakehouse of this stage.",
+      "type": "String",
+      "value": "YOUR-SILVER-LAKEHOUSE-ID"
+    },
+    {
+      "name": "gold_lakehouse_id",
+      "note": "Id of the gold Lakehouse of this stage.",
+      "type": "String",
+      "value": "YOUR-GOLD-LAKEHOUSE-ID"
+    },
+    {
+      "name": "report_workspace_id",
+      "note": "Id of the report workspace whose semantic model the load refreshes; empty when the stage refreshes none.",
+      "type": "String",
+      "value": ""
+    },
+    {
+      "name": "semantic_model_id",
+      "note": "Id of the semantic model that the load refreshes; empty when the stage refreshes none.",
+      "type": "String",
+      "value": ""
+    }
+  ]
+}

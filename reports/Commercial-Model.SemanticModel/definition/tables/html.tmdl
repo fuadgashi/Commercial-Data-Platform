@@ -1,0 +1,845 @@
+/// Measures that render HTML for the HTML Content visuals: the period label and last refresh on the menu, and the KPI cards, drawn by the HtmlCompareCard, HtmlInfoCard, HtmlBreakdownCard and HtmlTargetCard functions.
+table html
+	lineageTag: c588c5a5-ea91-5459-a14b-3b3d9ad65be9
+
+	/// Current YTD period-range label (Jan 1 through today), localized by [User Culture], rendered as HTML for the landing header. Text-returning, so it carries no format string.
+	measure 'Period Label | HTML' =
+			VAR _culture = [User Culture]
+			VAR _label =
+			    LabelText( "HTMLHeader", "Visual", 239 )
+			VAR _first_date = DATE ( YEAR ( TODAY () ), 1, 1 )
+			VAR _today = TODAY ()
+			VAR _period =
+			    FORMAT ( _first_date, "dd", _culture ) & " " & CapitalizeFirst ( FORMAT ( _first_date, "MMM", _culture ) ) & " " & FORMAT ( _first_date, "yy", _culture )
+			        & " – "
+			        & FORMAT ( _today, "dd", _culture ) & " " & CapitalizeFirst ( FORMAT ( _today, "MMM", _culture ) ) & " " & FORMAT ( _today, "yy", _culture )
+			RETURN
+			    "<style>html,body{margin:0;padding:0;height:100%;width:100%;}</style>
+			<div style='position:absolute;inset:0;width:100vw;height:100vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-family:Segoe UI, sans-serif;overflow:hidden;padding:0 30vh;'>
+			  <div style='display:inline-flex;align-items:center;gap:8vh;max-width:100%;box-sizing:border-box;'>
+			    <span style='font-size:32vh;color:#8c94a3;white-space:nowrap;'>" & _label & "</span>
+			    <span style='font-size:32vh;color:#5c6372;'>|</span>
+			    <span style='font-size:32vh;font-weight:700;color:#201526;white-space:nowrap;'>" & _period & "</span>
+			  </div>
+			</div>"
+		displayFolder: Header labels
+		lineageTag: f729295f-5391-51a7-a11b-5f03dececde4
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Last data-refresh timestamp label, localized by [User Culture], rendered as HTML for the landing header. Reads refresh_model. Text-returning, so it carries no format string.
+	measure 'Last Refresh | HTML' =
+			VAR _culture = [User Culture]
+			VAR _label =
+			    LabelText( "HTMLHeader", "Visual", 240 )
+			VAR _refresh_date_time = MAX ( refresh_model[last_refresh_utc] )
+			VAR _refresh_time =
+			    FORMAT ( _refresh_date_time, "dd", _culture ) & " " & CapitalizeFirst ( FORMAT ( _refresh_date_time, "MMM", _culture ) )
+			        & " " & FORMAT ( _refresh_date_time, "yy HH:mm", _culture )
+			RETURN
+			    "<style>html,body{margin:0;padding:0;height:100%;width:100%;}</style>
+			<div style='position:absolute;inset:0;width:100vw;height:100vh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-family:Segoe UI, sans-serif;overflow:hidden;padding:0 30vh;'>
+			  <div style='display:inline-flex;align-items:center;gap:8vh;max-width:100%;box-sizing:border-box;'>
+			    <span style='font-size:32vh;color:#8c94a3;white-space:nowrap;'>" & _label & "</span>
+			    <span style='font-size:32vh;color:#5c6372;'>|</span>
+			    <span style='font-size:32vh;font-weight:700;color:#201526;white-space:nowrap;'>" & _refresh_time & "</span>
+			  </div>
+			</div>"
+		displayFolder: Header labels
+		lineageTag: 34fd6bb4-abdd-5e9b-8623-c7f0d716922c
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Numeric distribution KPI card (current year vs prior year, % change, delta) rendered as an HTML info-graphic for the HTML Content visual. Text-returning, so it carries no format string.
+	measure 'Distribution | HTML' =
+			
+			HtmlCompareCard( 241, [Numeric Distribution Actual Year], [Numeric Distribution Prior Year], "#,0", TRUE )
+		displayFolder: KPI Cards
+		lineageTag: b62c6052-dc99-57c8-814f-c15924f50884
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Product presence KPI card (current year vs prior year, % change, delta) rendered as an HTML info-graphic for the HTML Content visual. Text-returning, so it carries no format string.
+	measure 'Assortment | HTML' =
+			
+			HtmlCompareCard( 242, [Products Count Actual Year], [Products Count Prior Year], "#,0", TRUE )
+		displayFolder: KPI Cards
+		lineageTag: ed5b1a0b-2c2e-541a-94db-82fe4555d4af
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Issued-invoice count KPI card (current year vs prior year, % change, delta) rendered as an HTML info-graphic for the HTML Content visual. Text-returning, so it carries no format string.
+	measure 'Orders | HTML' =
+			
+			HtmlCompareCard( 243, [Invoices Count Actual Year], [Invoices Count Prior Year], "#,0", TRUE )
+		displayFolder: KPI Cards
+		lineageTag: 60814d65-5ea9-590b-b2de-21d40fe1003e
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Products-per-invoice KPI card (current year vs prior year, % change, delta) rendered as an HTML info-graphic for the HTML Content visual. Text-returning, so it carries no format string.
+	measure 'Basket | HTML' =
+			
+			HtmlCompareCard( 244, [Products per Invoice Actual Year], [Products per Invoice Prior Year], "#,0.00", TRUE )
+		displayFolder: KPI Cards
+		lineageTag: 92a90a0a-1a25-53a3-94ce-1d7fd6e8b553
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Sell-in card: this year to date against the prior year to the same day, with the change against the prior year as the note, as HTML for the HTML Content visual. Blank for a customer that is not a distributor.
+	measure 'Channel Sell-in | HTML' =
+			VAR _cur = [Sell-in Value Actual Year]
+			VAR _py = [Sell-in Value Prior Year YTD]
+			-- the bar is as long as the larger of this year and the prior year
+			VAR _scale = MAX( _cur, _py )
+			RETURN
+			    IF(
+			        NOT ISBLANK( _cur ),
+			        -- value, state, caption, the fill (this year to date over the prior year to the same day), its text, the target line at 100 % (the prior year), its text, the note
+			        HtmlTargetCard(
+			            FORMAT( _cur, NumberFormat( _cur, FALSE ) ), "", LabelText( "HTMLCaption", "Visual", 408 ),
+			            DIVIDE( _cur, _scale ), LabelText( "HTMLFill", "Visual", 408 ) & " " & FORMAT( _cur, NumberFormat( _cur, FALSE ) ),
+			            IF( NOT ISBLANK( _py ), DIVIDE( _py, _scale ) ), LabelText( "HTMLTarget", "Visual", 408 ) & IF( NOT ISBLANK( _py ), " " & FORMAT( _py, NumberFormat( _py, FALSE ) ) ),
+			            LabelText( "HTMLNote", "Visual", 408 ) & ": <b>" & FORMAT( _cur - _py, NumberFormat( _cur - _py, TRUE ) ) & "</b>",
+			            "dark", "blue"
+			        )
+			    )
+		displayFolder: KPI Cards
+		lineageTag: 4e9f8a27-5632-5bfa-a422-a636b35a4eee
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Sell-out card: this year to date against the prior year to the same day, with the change against the prior year as the note, as HTML for the HTML Content visual. Blank for a customer that is not a distributor.
+	measure 'Channel Sell-out | HTML' =
+			VAR _cur = [Sell-out Value Actual Year]
+			VAR _py = [Sell-out Value Prior Year YTD]
+			-- the bar is as long as the larger of this year and the prior year
+			VAR _scale = MAX( _cur, _py )
+			RETURN
+			    IF(
+			        NOT ISBLANK( _cur ),
+			        -- value, state, caption, the fill (this year to date over the prior year to the same day), its text, the target line at 100 % (the prior year), its text, the note
+			        HtmlTargetCard(
+			            FORMAT( _cur, NumberFormat( _cur, FALSE ) ), "", LabelText( "HTMLCaption", "Visual", 409 ),
+			            DIVIDE( _cur, _scale ), LabelText( "HTMLFill", "Visual", 409 ) & " " & FORMAT( _cur, NumberFormat( _cur, FALSE ) ),
+			            IF( NOT ISBLANK( _py ), DIVIDE( _py, _scale ) ), LabelText( "HTMLTarget", "Visual", 409 ) & IF( NOT ISBLANK( _py ), " " & FORMAT( _py, NumberFormat( _py, FALSE ) ) ),
+			            LabelText( "HTMLNote", "Visual", 409 ) & ": <b>" & FORMAT( _cur - _py, NumberFormat( _cur - _py, TRUE ) ) & "</b>",
+			            "dark", "blue"
+			        )
+			    )
+		displayFolder: KPI Cards
+		lineageTag: 6f267be2-5d4b-576f-8ee4-7f8dd9f56d8c
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Sell-through card: sell-out over sell-in with a target line at 100 %, and the difference as the note, as HTML for the HTML Content visual. Blank for a customer that is not a distributor.
+	measure 'Channel Sell-through | HTML' =
+			VAR _in = [Sell-in Value Actual Year]
+			VAR _out = [Sell-out Value Actual Year]
+			VAR _rate = DIVIDE( _out, _in )
+			-- the bar is as long as the larger of the sell-out and the sell-in
+			VAR _scale = MAX( _out, _in )
+			VAR _diff = [Channel Difference Value Actual Year]
+			RETURN
+			    IF(
+			        NOT ISBLANK( _in ),
+			        -- value, state, caption, the fill (sell-out over sell-in), its text, the target line at 100 % (the whole sell-in), its text, the note
+			        HtmlTargetCard(
+			            FORMAT( _rate, "0.0%" ), "", LabelText( "HTMLCaption", "Visual", 410 ),
+			            DIVIDE( _out, _scale ), LabelText( "HTMLFill", "Visual", 410 ) & " " & FORMAT( _out, NumberFormat( _out, FALSE ) ),
+			            DIVIDE( _in, _scale ), LabelText( "HTMLTarget", "Visual", 410 ) & " " & FORMAT( _in, NumberFormat( _in, FALSE ) ),
+			            LabelText( "HTMLNote", "Visual", 410 ) & ": <b>" & FORMAT( _diff, NumberFormat( _diff, TRUE ) ) & "</b>",
+			            "dark", "orange"
+			        )
+			    )
+		displayFolder: KPI Cards
+		lineageTag: cf27a913-7240-5ed1-994e-1ccc2bc2f5a0
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Difference card: sell-in less sell-out in value as the value, a bar of what was sold on and what is left at the distributors, and the sell-in as the note, as HTML for the HTML Content visual. Blank for a customer that is not a distributor.
+	measure 'Channel Difference | HTML' =
+			VAR _in = [Sell-in Value Actual Year]
+			VAR _out = [Sell-out Value Actual Year]
+			VAR _diff = [Channel Difference Value Actual Year]
+			-- the two parts: sold on, and what is left at the distributors; the second only when something is left (a drawn-down channel has no
+			-- remainder to show). The sold-on part fills its share when there is a remainder, the whole bar when not
+			VAR _all =
+			    {
+			        ( LabelText( "HTMLFill", "Visual", 411 ), FORMAT( _out, NumberFormat( _out, FALSE ) ), IF( _diff > 0, DIVIDE( _out, _in ), BLANK() ), "dark", 1 ),
+			        ( LabelText( "HTMLLeft", "Visual", 411 ), FORMAT( _diff, NumberFormat( _diff, FALSE ) ), BLANK(), "orange", 2 )
+			    }
+			VAR _parts = FILTER( _all, [Value5] = 1 || _diff > 0 )
+			RETURN
+			    IF(
+			        NOT ISBLANK( _in ),
+			        HtmlBreakdownCard(
+			            FORMAT( _diff, NumberFormat( _diff, TRUE ) ), "", LabelText( "HTMLCaption", "Visual", 411 ), _parts,
+			            LabelText( "HTMLNote", "Visual", 411 ) & ": <b>" & FORMAT( _in, NumberFormat( _in, FALSE ) ) & "</b>"
+			        )
+			    )
+		displayFolder: KPI Cards
+		lineageTag: 338a2e66-c102-50b4-9a02-bd6c60aa51de
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Profit page card: net sales after discount, excl. VAT, this year to date against the prior year (one bar of this year against the prior year, percentage difference and difference), as HTML for the HTML Content visual. A rise is good. Text-returning, so it carries no format string.
+	measure 'Net Sales | HTML' =
+			
+			HtmlCompareBarCard( 421, [Sales Net Value Actual Year], [Sales Net Value Prior Year], "#,0", TRUE )
+		displayFolder: KPI Cards
+		lineageTag: f5307950-4b44-5db6-988d-29a3a9da468a
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Profit page card: cost of the goods sold, excl. VAT, this year to date against the prior year (one bar of this year against the prior year, percentage difference and difference), as HTML for the HTML Content visual. A rise is bad. Text-returning, so it carries no format string.
+	measure 'Cost of Sales | HTML' =
+			
+			HtmlCompareBarCard( 422, [Sales Cost Actual Year], [Sales Cost Prior Year], "#,0", FALSE )
+		displayFolder: KPI Cards
+		lineageTag: 1297d21a-54fe-5b00-8426-3b1b6001d5c0
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Profit page card: gross profit, this year to date against the prior year (one bar of this year against the prior year, percentage difference and difference), as HTML for the HTML Content visual. A rise is good. Text-returning, so it carries no format string.
+	measure 'Gross Profit | HTML' =
+			
+			HtmlCompareBarCard( 423, [Gross Profit Actual Year], [Gross Profit Prior Year], "#,0", TRUE )
+		displayFolder: KPI Cards
+		lineageTag: 8382eaa7-b07a-53cc-94ab-39dce3ffcfe8
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Profit page card: gross margin, this year to date against the prior year (one bar of this year against the prior year, percentage difference and difference), as HTML for the HTML Content visual. A rise is good. Text-returning, so it carries no format string.
+	measure 'Gross Margin | HTML' =
+			
+			HtmlCompareBarCard( 424, [Gross Margin Actual Year], [Gross Margin Prior Year], "0.0%", TRUE )
+		displayFolder: KPI Cards
+		lineageTag: 963b81a7-d359-53c5-8f6f-77397416aec7
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Profit page card: discount share of the list value, this year to date against the prior year (one bar of this year against the prior year, percentage difference and difference), as HTML for the HTML Content visual. A rise is bad. Text-returning, so it carries no format string.
+	measure 'Discount Share | HTML' =
+			
+			HtmlCompareBarCard( 425, [Discount Share Actual Year], [Discount Share Prior Year], "0.0%", FALSE )
+		displayFolder: KPI Cards
+		lineageTag: e5f6680f-1983-5805-b7c0-3bff5865852a
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Profit bridge card: gross profit of the prior year to that of this year to date, through the volume, the product mix, the list price, the discount and the unit cost, as diverging bars of HTML for the HTML Content visual (each effect with its share of the prior year's profit). Blank for a customer with no sale in the prior year. Text-returning, so it carries no format string.
+	measure 'Profit Bridge | HTML' =
+			
+			HtmlBridgeCard(
+				{
+					( "head", LabelText( "HTMLHead", "Visual", 431 ), BLANK(), 0 ),
+					( "start", "", [Gross Profit Prior Year], 1 ),
+					( "delta", LabelText( "HTMLVolume", "Visual", 431 ), [Profit Bridge Volume], 2 ),
+					( "delta", LabelText( "HTMLMix", "Visual", 431 ), [Profit Bridge Mix], 3 ),
+					( "delta", LabelText( "HTMLList", "Visual", 431 ), [Profit Bridge List Price], 4 ),
+					( "delta", LabelText( "HTMLDiscount", "Visual", 431 ), [Profit Bridge Discount], 5 ),
+					( "delta", LabelText( "HTMLCost", "Visual", 431 ), [Profit Bridge Unit Cost], 6 ),
+					( "end", "", [Gross Profit Actual Year], 7 )
+				}
+			)
+		displayFolder: KPI Cards
+		lineageTag: b9c433f7-2f6f-59e6-8fe3-cde17519d4c0
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Overview's growth card: the change in sell-out, this year to date against the prior year to the same day, split into causes that do not overlap and add up to it exactly, as bars of HTML for the HTML Content visual (HtmlBridgeCard, with the total at the foot). Every retailer and product (whichever distributor sold it; a row without a retailer by its distributor) goes to one cause, in this order: a product with no sell-out in the prior year; a row without a retailer; a retailer with no purchase in the prior year; a retailer or product a retailer stopped buying; a product new to the retailer; otherwise the change in units at the prior year's price per unit, and the change in the price per unit on this year's units. Blank when the prior year has no sale. Text-returning, so it carries no format string.
+	measure 'Sell-out Growth | HTML' =
+			-- each data set is its own fact: the same calculation over Contoso's sell-in (1) or the distributors' sell-out (2)
+			SWITCH(
+			    [Selected Data Set],
+			    1,
+			        -- every retailer, product and distributor of any date, so what was sold in the prior year only is counted too: each with its units and value this
+			        -- year to date and in the prior year to the same day (context transition on the fact's own columns; units rounded to three decimals so a
+			        -- floating-point residue does not read as a sale). A row without a retailer keeps its distributor as its key, a named retailer does not, so a
+			        -- retailer that moved a product to another distributor shows no change
+			        VAR _rows =
+			            ADDCOLUMNS(
+			                CALCULATETABLE( SUMMARIZE( sell_in, sell_in[outlet_key], sell_in[item_no], sell_in[distributor] ), REMOVEFILTERS( 'date' ) ),
+			                "@key", IF( ISBLANK( sell_in[outlet_key] ), sell_in[distributor], "" ),
+			                "@q1", ROUND( YearToDay( [Sales Quantity] ), 3 ),
+			                "@q0", ROUND( YearToDay( PrevYear( [Sales Quantity] ) ), 3 ),
+			                "@v1", YearToDay( [Sales Value] ),
+			                "@v0", YearToDay( PrevYear( [Sales Value] ) )
+			            )
+			        VAR _cells =
+			            GROUPBY(
+			                FILTER( _rows, [@v1] <> 0 || [@v0] <> 0 ),
+			                sell_in[outlet_key], sell_in[item_no], [@key],
+			                "@Q1", SUMX( CURRENTGROUP(), [@q1] ), "@Q0", SUMX( CURRENTGROUP(), [@q0] ),
+			                "@V1", SUMX( CURRENTGROUP(), [@v1] ), "@V0", SUMX( CURRENTGROUP(), [@v0] )
+			            )
+			        -- each product's and each retailer's prior-year value, and each retailer's value this year, joined back on the product and the retailer
+			        VAR _product_prior = GROUPBY( _cells, sell_in[item_no], "@product_v0", SUMX( CURRENTGROUP(), [@V0] ) )
+			        VAR _retailer_years = GROUPBY( _cells, sell_in[outlet_key], "@retailer_v0", SUMX( CURRENTGROUP(), [@V0] ), "@retailer_v1", SUMX( CURRENTGROUP(), [@V1] ) )
+			        VAR _joined = NATURALLEFTOUTERJOIN( NATURALLEFTOUTERJOIN( _cells, _product_prior ), _retailer_years )
+			        -- the one cause of each cell, in order: 1 new product, 2 no retailer, 3 new retailer, 4 stopped (a retailer that stopped buying, or a product a
+			        -- retailer stopped), 5 a product new to the retailer, 6 the same retailer and product in both years
+			        VAR _classified =
+			            ADDCOLUMNS(
+			                _joined,
+			                "@cause",
+			                    SWITCH(
+			                        TRUE(),
+			                        [@product_v0] = 0, 1,
+			                        ISBLANK( sell_in[outlet_key] ), 2,
+			                        [@retailer_v0] = 0, 3,
+			                        [@retailer_v1] = 0 || [@Q1] <= 0, 4,
+			                        [@Q0] <= 0, 5,
+			                        6
+			                    )
+			            )
+			        VAR _prior          = SUMX( _classified, [@V0] )
+			        VAR _actual         = SUMX( _classified, [@V1] )
+			        VAR _new_products   = SUMX( FILTER( _classified, [@cause] = 1 ), [@V1] - [@V0] )
+			        VAR _no_retailer    = SUMX( FILTER( _classified, [@cause] = 2 ), [@V1] - [@V0] )
+			        VAR _new_retailers = SUMX( FILTER( _classified, [@cause] = 3 ), [@V1] - [@V0] )
+			        VAR _stopped        = SUMX( FILTER( _classified, [@cause] = 4 ), [@V1] - [@V0] )
+			        VAR _added          = SUMX( FILTER( _classified, [@cause] = 5 ), [@V1] - [@V0] )
+			        -- the same retailer and product in both years: the units at the prior year's price per unit, and the price per unit on this year's units
+			        VAR _units          = SUMX( FILTER( _classified, [@cause] = 6 ), ( [@Q1] - [@Q0] ) * DIVIDE( [@V0], [@Q0] ) )
+			        VAR _price          = SUMX( FILTER( _classified, [@cause] = 6 ), ( DIVIDE( [@V1], [@Q1] ) - DIVIDE( [@V0], [@Q0] ) ) * [@Q1] )
+			        RETURN
+			        IF(
+			            _prior <> 0,
+			            HtmlBridgeCard(
+			                {
+			                    ( "start", "", _prior, 0 ),
+			                    ( "delta", LabelText( "HTMLUnits", "Visual", 447 ), _units, 1 ),
+			                    ( "delta", LabelText( "HTMLAdded", "Visual", 447 ), _added, 2 ),
+			                    ( "delta", LabelText( "HTMLNewProducts", "Visual", 447 ), _new_products, 3 ),
+			                    ( "delta", LabelText( "HTMLNewRetailers", "Visual", 447 ), _new_retailers, 4 ),
+			                    ( "delta", LabelText( "HTMLStopped", "Visual", 447 ), _stopped, 5 ),
+			                    ( "delta", LabelText( "HTMLNoRetailer", "Visual", 447 ), _no_retailer, 6 ),
+			                    ( "delta", LabelText( "HTMLPrice", "Visual", 447 ), _price, 7 ),
+			                    ( "end", "", _actual, 8 ),
+			                    ( "total", LabelText( "HTMLTotal", "Visual", 447 ), BLANK(), 9 )
+			                }
+			            )
+			        ),
+			    2,
+			        -- the causes of the change, worked out once for the whole card (SellOutGrowthCauses)
+			        VAR _causes = SellOutGrowthCauses()
+			        VAR _prior          = MAXX( FILTER( _causes, [Value1] = "Prior" ), [Value2] )
+			        VAR _actual         = MAXX( FILTER( _causes, [Value1] = "Actual" ), [Value2] )
+			        VAR _new_products   = MAXX( FILTER( _causes, [Value1] = "New Products" ), [Value2] )
+			        VAR _no_retailer    = MAXX( FILTER( _causes, [Value1] = "No Retailer" ), [Value2] )
+			        VAR _new_retailers = MAXX( FILTER( _causes, [Value1] = "New Retailers" ), [Value2] )
+			        VAR _stopped        = MAXX( FILTER( _causes, [Value1] = "Stopped" ), [Value2] )
+			        VAR _added          = MAXX( FILTER( _causes, [Value1] = "Added Products" ), [Value2] )
+			        VAR _units          = MAXX( FILTER( _causes, [Value1] = "Units" ), [Value2] )
+			        VAR _price          = MAXX( FILTER( _causes, [Value1] = "Price" ), [Value2] )
+			        RETURN
+			        IF(
+			            _prior <> 0,
+			            HtmlBridgeCard(
+			                {
+			                    ( "start", "", _prior, 0 ),
+			                    ( "delta", LabelText( "HTMLUnits", "Visual", 447 ), _units, 1 ),
+			                    ( "delta", LabelText( "HTMLAdded", "Visual", 447 ), _added, 2 ),
+			                    ( "delta", LabelText( "HTMLNewProducts", "Visual", 447 ), _new_products, 3 ),
+			                    ( "delta", LabelText( "HTMLNewRetailers", "Visual", 447 ), _new_retailers, 4 ),
+			                    ( "delta", LabelText( "HTMLStopped", "Visual", 447 ), _stopped, 5 ),
+			                    ( "delta", LabelText( "HTMLNoRetailer", "Visual", 447 ), _no_retailer, 6 ),
+			                    ( "delta", LabelText( "HTMLPrice", "Visual", 447 ), _price, 7 ),
+			                    ( "end", "", _actual, 8 ),
+			                    ( "total", LabelText( "HTMLTotal", "Visual", 447 ), BLANK(), 9 )
+			                }
+			            )
+			        )
+			)
+		displayFolder: KPI Cards
+		lineageTag: a14c5be4-54af-5c72-b3d5-1cd548d253cc
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Distributors page, shared retailers, as HTML for the HTML Content visual (HtmlInfoCard): the retailers named in the sell-out this year to date by how many distributors they bought from, and for each distributor the share it carries of what its own retailers bought from all distributors. Rows without a retailer are not counted. Text-returning, so it carries no format string.
+	measure 'Shared Retailers | HTML' =
+			-- each data set is its own fact: the same calculation over Contoso's sell-in (1) or the distributors' sell-out (2)
+			SWITCH(
+			    [Selected Data Set],
+			    1,
+			        -- each named retailer with each distributor it bought from this year to date, and the value (context transition on the fact's own columns)
+			        VAR _bought =
+			            FILTER(
+			                ADDCOLUMNS(
+			                    CALCULATETABLE( SUMMARIZE( sell_in, sell_in[outlet_key], sell_in[distributor] ), REMOVEFILTERS( 'date' ) ),
+			                    "@value", [Sales Value Actual Year]
+			                ),
+			                NOT ISBLANK( sell_in[outlet_key] ) && [@value] > 0
+			            )
+			        -- each retailer: how many distributors, and what it bought from all of them
+			        VAR _retailers =
+			            GROUPBY( _bought, sell_in[outlet_key], "@distributors", COUNTX( CURRENTGROUP(), [@value] ), "@total", SUMX( CURRENTGROUP(), [@value] ) )
+			        VAR _count = COUNTROWS( _retailers )
+			        VAR _one   = COUNTROWS( FILTER( _retailers, [@distributors] = 1 ) )
+			        VAR _two   = COUNTROWS( FILTER( _retailers, [@distributors] = 2 ) )
+			        VAR _three = COUNTROWS( FILTER( _retailers, [@distributors] >= 3 ) )
+			        -- each distributor: its value over what its own retailers bought from all distributors
+			        VAR _carried =
+			            GROUPBY(
+			                NATURALLEFTOUTERJOIN( _bought, _retailers ),
+			                sell_in[distributor],
+			                "@mine", SUMX( CURRENTGROUP(), [@value] ),
+			                "@all", SUMX( CURRENTGROUP(), [@total] )
+			            )
+			        VAR _share_rows =
+			            SELECTCOLUMNS(
+			                _carried,
+			                "State", "info",
+			                "Text", sell_in[distributor] & ": " & LabelText( "HTMLShare", "Visual", 466 ),
+			                "Value", DIVIDE( [@mine], [@all] ),
+			                "Format", "percent",
+			                "Order", 10 + RANKX( _carried, [@mine], , DESC, DENSE )
+			            )
+			        RETURN
+			        IF(
+			            _count > 0,
+			            HtmlInfoCard(
+			                UNION(
+			                    {
+			                        ( "info", LabelText( "HTMLOne", "Visual", 466 ) & " (" & FORMAT( DIVIDE( _one, _count ), "0%", "en-US" ) & ")", _one + 0, "count", 1 ),
+			                        ( "info", LabelText( "HTMLTwo", "Visual", 466 ) & " (" & FORMAT( DIVIDE( _two, _count ), "0%", "en-US" ) & ")", _two + 0, "count", 2 ),
+			                        ( "info", LabelText( "HTMLThree", "Visual", 466 ) & " (" & FORMAT( DIVIDE( _three, _count ), "0%", "en-US" ) & ")", _three + 0, "count", 3 )
+			                    },
+			                    _share_rows
+			                )
+			            )
+			        ),
+			    2,
+			        -- each named retailer with each distributor it bought from this year to date, and the value (context transition on the fact's own columns)
+			        VAR _bought =
+			            FILTER(
+			                ADDCOLUMNS(
+			                    CALCULATETABLE( SUMMARIZE( sell_out, sell_out[outlet_key], sell_out[distributor] ), REMOVEFILTERS( 'date' ) ),
+			                    "@value", [Sales Value Actual Year]
+			                ),
+			                NOT ISBLANK( sell_out[outlet_key] ) && [@value] > 0
+			            )
+			        -- each retailer: what it bought from all distributors
+			        VAR _retailers =
+			            GROUPBY( _bought, sell_out[outlet_key], "@total", SUMX( CURRENTGROUP(), [@value] ) )
+			        VAR _one   = [Retailers One Distributor Count]
+			        VAR _two   = [Retailers Two Distributors Count]
+			        VAR _three = [Retailers Three Distributors Count]
+			        VAR _count = _one + _two + _three
+			        -- each distributor: its value over what its own retailers bought from all distributors
+			        VAR _carried =
+			            GROUPBY(
+			                NATURALLEFTOUTERJOIN( _bought, _retailers ),
+			                sell_out[distributor],
+			                "@mine", SUMX( CURRENTGROUP(), [@value] ),
+			                "@all", SUMX( CURRENTGROUP(), [@total] )
+			            )
+			        VAR _share_rows =
+			            SELECTCOLUMNS(
+			                _carried,
+			                "State", "info",
+			                "Text", sell_out[distributor] & ": " & LabelText( "HTMLShare", "Visual", 466 ),
+			                "Value", DIVIDE( [@mine], [@all] ),
+			                "Format", "percent",
+			                "Order", 10 + RANKX( _carried, [@mine], , DESC, DENSE )
+			            )
+			        RETURN
+			        IF(
+			            _count > 0,
+			            HtmlInfoCard(
+			                UNION(
+			                    {
+			                        ( "info", LabelText( "HTMLOne", "Visual", 466 ) & " (" & FORMAT( DIVIDE( _one, _count ), "0%", "en-US" ) & ")", _one + 0, "count", 1 ),
+			                        ( "info", LabelText( "HTMLTwo", "Visual", 466 ) & " (" & FORMAT( DIVIDE( _two, _count ), "0%", "en-US" ) & ")", _two + 0, "count", 2 ),
+			                        ( "info", LabelText( "HTMLThree", "Visual", 466 ) & " (" & FORMAT( DIVIDE( _three, _count ), "0%", "en-US" ) & ")", _three + 0, "count", 3 )
+			                    },
+			                    _share_rows
+			                )
+			            )
+			        )
+			)
+		displayFolder: KPI Cards
+		lineageTag: 2c84b67f-83b9-543c-b7ea-b05e16423f6e
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Distributors page, file quality, as HTML for the HTML Content visual (HtmlInfoCard): for each distributor with sell-out, whether its file reports daily or monthly, the date of its latest row and the share of this year's value whose rows name the retailer. A tick when at least 95% of the value names the retailer and the latest row is at most 14 days old, ! otherwise. Text-returning, so it carries no format string.
+	measure 'File Quality | HTML' =
+			-- each data set is its own fact: the same calculation over Contoso's sell-in (1) or the distributors' sell-out (2)
+			SWITCH(
+			    [Selected Data Set],
+			    1,
+			        VAR _set = [Selected Data Set]
+			        VAR _culture = [User Culture]
+			        -- each distributor of the data set: this year's dates with a sale and months with a sale (a monthly file has one date a month), its latest row of any
+			        -- date, and its share of value that names the retailer (context transition on the fact's own column)
+			        VAR _distributors =
+			            FILTER(
+			                ADDCOLUMNS(
+			                    CALCULATETABLE( VALUES( sell_in[distributor] ) ),
+			                    "@value", [Sales Value Actual Year],
+			                    "@dates", YearToDay( CALCULATE( DISTINCTCOUNT( sell_in[date] ) ) ),
+			                    "@months", YearToDay( CALCULATE( DISTINCTCOUNT( 'date'[year_month_key] ), sell_in ) ),
+			                    "@latest", CALCULATE( MAX( sell_in[date] ), REMOVEFILTERS( 'date' ) ),
+			                    "@named", [Sales Value With Customer Share Actual Year]
+			                ),
+			                [@value] <> 0
+			            )
+			        VAR _rows =
+			            SELECTCOLUMNS(
+			                _distributors,
+			                -- Business rule: a file is complete when at least 95% of the value names the retailer and its latest row is at most 14 days old
+			                "Value1", IF( [@named] >= 0.95 && [@latest] >= TODAY() - 14, "good", "bad" ),
+			                "Value2",
+			                    sell_in[distributor] & " · "
+			                        & IF( DIVIDE( [@dates], [@months] ) <= 1.5, LabelText( "HTMLMonthly", "Visual", 471 ), LabelText( "HTMLDaily", "Visual", 471 ) )
+			                        & " · " & LabelText( "HTMLTo", "Visual", 471 ) & " " & FORMAT( [@latest], "d", _culture ) & " " & CapitalizeFirst( FORMAT( [@latest], "MMM", _culture ) )
+			                        & " · " & LabelText( "HTMLNamed", "Visual", 471 ),
+			                "Value3", [@named] + 0,
+			                "Value4", "percent1",
+			                "Value5", RANKX( _distributors, [@value], , DESC, DENSE )
+			            )
+			        RETURN
+			        IF( NOT ISEMPTY( _rows ), HtmlInfoCard( _rows ) ),
+			    2,
+			        VAR _set = [Selected Data Set]
+			        VAR _culture = [User Culture]
+			        -- each distributor of the data set: whether its file reports by month and whether it is complete, its latest row of any
+			        -- date, and its share of value that names the retailer (context transition on the fact's own column)
+			        VAR _distributors =
+			            FILTER(
+			                ADDCOLUMNS(
+			                    CALCULATETABLE( VALUES( sell_out[distributor] ) ),
+			                    "@value", [Sales Value Actual Year],
+			                    "@monthly", [Sell-out File Monthly],
+			                    "@complete", [Sell-out File Complete],
+			                    "@latest", CALCULATE( MAX( sell_out[date] ), REMOVEFILTERS( 'date' ) ),
+			                    "@named", [Sales Value With Customer Share Actual Year]
+			                ),
+			                [@value] <> 0
+			            )
+			        VAR _rows =
+			            SELECTCOLUMNS(
+			                _distributors,
+			                "Value1", IF( [@complete] = 1, "good", "bad" ),
+			                "Value2",
+			                    sell_out[distributor] & " · "
+			                        & IF( [@monthly] = 1, LabelText( "HTMLMonthly", "Visual", 471 ), LabelText( "HTMLDaily", "Visual", 471 ) )
+			                        & " · " & LabelText( "HTMLTo", "Visual", 471 ) & " " & FORMAT( [@latest], "d", _culture ) & " " & CapitalizeFirst( FORMAT( [@latest], "MMM", _culture ) )
+			                        & " · " & LabelText( "HTMLNamed", "Visual", 471 ),
+			                "Value3", [@named] + 0,
+			                "Value4", "percent1",
+			                "Value5", RANKX( _distributors, [@value], , DESC, DENSE )
+			            )
+			        RETURN
+			        IF( NOT ISEMPTY( _rows ), HtmlInfoCard( _rows ) )
+			)
+		displayFolder: KPI Cards
+		lineageTag: bb1408bd-9228-5644-904a-1373c75f9ad1
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Retailers page, concentration, as HTML for the HTML Content visual (HtmlInfoCard): the share of this year's sell-out to date made by the largest tenth and fifth of the retailers, the share of the retailers that make 80% of it, and the share made by the three and ten best-selling products. The retailer rows count the rows that name the retailer, the product rows all the sell-out. Text-returning, so it carries no format string.
+	measure 'Concentration | HTML' =
+			-- the figures are the measures of the concentration; each reads the data set on screen
+			VAR _eighty = [Retailers Eighty Percent Count Actual Year]
+			RETURN
+			IF(
+			    _eighty > 0,
+			    HtmlInfoCard(
+			        {
+			            ( "info", LabelText( "HTMLTop10", "Visual", 486 ), [Top 10 Percent Customers Share Actual Year], "percent", 1 ),
+			            ( "info", LabelText( "HTMLTop20", "Visual", 486 ), [Top 20 Percent Customers Share Actual Year], "percent", 2 ),
+			            ( "info", LabelText( "HTMLEighty", "Visual", 486 ) & " (" & FORMAT( _eighty, "#,0" ) & ")", [Retailers Eighty Percent Share Actual Year], "percent", 3 ),
+			            ( "info", LabelText( "HTMLTop3", "Visual", 486 ), [Top 3 Products Share Actual Year], "percent", 4 ),
+			            ( "info", LabelText( "HTMLTop10Products", "Visual", 486 ), [Top 10 Products Share Actual Year], "percent", 5 )
+			        }
+			    )
+			)
+		displayFolder: KPI Cards
+		lineageTag: 41fa5349-ded1-53f5-a8f1-27fe72d7a28a
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Reach page, retailers that stopped, as HTML for the HTML Content visual (HtmlInfoCard): the six products with the most retailers that bought them in the prior year and not this year ([Numeric Distribution Lost Actual Year]), each with that count. Text-returning, so it carries no format string.
+	measure 'Retailers That Stopped | HTML' =
+			-- each product with the retailers it lost (context transition on the product)
+			VAR _products =
+			    FILTER(
+			        ADDCOLUMNS( VALUES( 'item'[description] ), "@lost", [Numeric Distribution Lost Actual Year] ),
+			        [@lost] > 0
+			    )
+			VAR _top = TOPN( 6, _products, [@lost], DESC, 'item'[description], ASC )
+			VAR _rows =
+			    SELECTCOLUMNS(
+			        _top,
+			        "Value1", "bad",
+			        "Value2", 'item'[description],
+			        "Value3", [@lost],
+			        "Value4", "count",
+			        "Value5", RANKX( _top, [@lost], , DESC, SKIP ) * 100 + RANKX( _top, 'item'[description], , ASC, DENSE )
+			    )
+			RETURN
+			IF( NOT ISEMPTY( _rows ), HtmlInfoCard( _rows ) )
+		displayFolder: KPI Cards
+		lineageTag: d0fa3d13-5289-5f9d-bf17-5e39e63f31a0
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Reach page, products that could reach more retailers, as HTML for the HTML Content visual (HtmlInfoCard): the products bought this year by fewer than half the retailers with a purchase whose sell-out per retailer is above the middle product's, with their reach; up to six, the strongest per retailer first. Text-returning, so it carries no format string.
+	measure 'Could Reach More | HTML' =
+			-- each product that could reach more retailers ([Products Could Reach More Actual Year]), with its reach and its sell-out per retailer that bought it (context transition on the product)
+			VAR _expand =
+			    FILTER(
+			        ADDCOLUMNS(
+			            VALUES( 'item'[description] ),
+			            "@more", [Products Could Reach More Actual Year],
+			            "@reach", [Numeric Distribution Share Actual Year],
+			            "@depth", [Sales Value per Customer Actual Year]
+			        ),
+			        [@more] > 0
+			    )
+			VAR _top = TOPN( 6, _expand, [@depth], DESC, 'item'[description], ASC )
+			VAR _rows =
+			    SELECTCOLUMNS(
+			        _top,
+			        "Value1", "info",
+			        "Value2", 'item'[description],
+			        "Value3", [@reach],
+			        "Value4", "percent",
+			        "Value5", RANKX( _top, [@depth], , DESC, DENSE )
+			    )
+			RETURN
+			IF( NOT ISEMPTY( _rows ), HtmlInfoCard( _rows ) )
+		displayFolder: KPI Cards
+		lineageTag: 1cb4fafd-3d30-5a6d-b16b-48edf2f6dfb3
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Reach page, new products, as HTML for the HTML Content visual (HtmlInfoCard): the products with sell-out this year and none in the prior year ([Sales Value Prior Year], over the date slicer's period), with the retailers that bought them this year and their reach; up to six, the widest first. Text-returning, so it carries no format string.
+	measure 'New Products | HTML' =
+			-- each new product ([Products New Actual Year]), with its retailers and reach (context transition on the product)
+			VAR _products =
+			    FILTER(
+			        ADDCOLUMNS(
+			            VALUES( 'item'[description] ),
+			            "@new", [Products New Actual Year],
+			            "@retailers", [Numeric Distribution Actual Year],
+			            "@reach", [Numeric Distribution Share Actual Year]
+			        ),
+			        [@new] > 0
+			    )
+			VAR _top = TOPN( 6, _products, [@retailers], DESC, 'item'[description], ASC )
+			VAR _rows =
+			    SELECTCOLUMNS(
+			        _top,
+			        "Value1", "rise",
+			        "Value2", 'item'[description] & IF( NOT ISBLANK( [@reach] ), " (" & FORMAT( [@reach], "0%", "en-US" ) & ")" ),
+			        "Value3", [@retailers] + 0,
+			        "Value4", "count",
+			        "Value5", RANKX( _top, [@retailers] + 0, , DESC, SKIP ) * 100 + RANKX( _top, 'item'[description], , ASC, DENSE )
+			    )
+			RETURN
+			IF( NOT ISEMPTY( _rows ), HtmlInfoCard( _rows ) )
+		displayFolder: KPI Cards
+		lineageTag: ac1342a0-0672-5f62-baeb-6810a7ec71fc
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Stock page, watch list, as HTML for the HTML Content visual (HtmlInfoCard): up to three products running low in the total stock (under 30 days of cover, selling at least 5 packs a day), with the packs waiting in the production store; up to two overstocked (over 365 days of cover, or no sell-out in 90 days), the largest Central store value first; every row shows its packs in the total stock; and the packs in the distributors' latest counts expiring within six months. Text-returning, so it carries no format string.
+	measure 'Stock Watch | HTML' =
+			-- each product with stock or sell-out: its cover in the total stock, its pace, its production stock and its Central value (context transition on the product)
+			VAR _products =
+			    FILTER(
+			        ADDCOLUMNS(
+			            VALUES( 'item'[description] ),
+			            "@total", [Stock Packs Total],
+			            "@pace", [Sell-out Packs per Day],
+			            "@production", [Stock Packs Production Store],
+			            "@value", [Stock Value Central Store]
+			        ),
+			        [@total] > 0 || [@pace] > 0
+			    )
+			VAR _covered = ADDCOLUMNS( _products, "@cover", DIVIDE( MAX( [@total], 0 ), [@pace] ) )
+			VAR _days = LabelText( "HTMLDays", "Visual", 535 )
+			-- running low and overstocked as Stock Status says (context transition on the product)
+			VAR _low = TOPN( 3, FILTER( _covered, [Stock Status] = "low" ), [@cover], ASC, 'item'[description], ASC )
+			VAR _over = TOPN( 2, FILTER( _covered, [Stock Status] = "over" ), [@value], DESC, 'item'[description], ASC )
+			VAR _low_rows =
+			    SELECTCOLUMNS(
+			        _low,
+			        "Value1", "bad",
+			        "Value2",
+			            'item'[description] & ": " & FORMAT( [@cover], "#,0", "en-US" ) & " " & _days
+			                & IF( [@production] > 0, " · " & FORMAT( [@production], "#,0", "en-US" ) & " " & LabelText( "HTMLInProduction", "Visual", 535 ) ),
+			        "Value3", MAX( [@total], 0 ),
+			        "Value4", "count",
+			        "Value5", RANKX( _low, [@cover], , ASC, SKIP ) * 10 + RANKX( _low, 'item'[description], , ASC, DENSE )
+			    )
+			VAR _over_rows =
+			    SELECTCOLUMNS(
+			        _over,
+			        "Value1", "neutral",
+			        "Value2",
+			            'item'[description] & ": "
+			                & IF( [@pace] <= 0, LabelText( "HTMLNoSellOut", "Visual", 535 ), FORMAT( [@cover], "#,0", "en-US" ) & " " & _days ),
+			        "Value3", MAX( [@total], 0 ),
+			        "Value4", "count",
+			        "Value5", 100 + RANKX( _over, [@value], , DESC, SKIP ) * 10 + RANKX( _over, 'item'[description], , ASC, DENSE )
+			    )
+			-- the lots in each distributor's latest count that expire within six months of today
+			VAR _expiring =
+			    SUMX(
+			        VALUES( distributor[supply_group] ),
+			        VAR _group = distributor[supply_group]
+			        VAR _count_date = CALCULATE( MAX( stock[count_date] ), REMOVEFILTERS( 'item' ), REMOVEFILTERS( distributor ), distributor[supply_group] = _group )
+			        RETURN
+			        CALCULATE(
+			            SUM( stock[packs] ),
+			            stock[count_date] = _count_date,
+			            NOT ISBLANK( stock[expiry_date] ),
+			            stock[expiry_date] <= EDATE( TODAY(), 6 ),
+			            REMOVEFILTERS( distributor ),
+			            distributor[supply_group] = _group
+			        )
+			    )
+			VAR _rows =
+			    UNION(
+			        _low_rows,
+			        _over_rows,
+			        { ( IF( _expiring > 0, "neutral", "good" ), LabelText( "HTMLExpiry", "Visual", 535 ), _expiring + 0, "count", 1000 ) }
+			    )
+			RETURN
+			IF( NOT ISEMPTY( _products ), HtmlInfoCard( _rows ) )
+		displayFolder: KPI Cards
+		lineageTag: 30b812dd-bbe1-5082-897a-ff92d2504ac0
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Order page, short list, as HTML for the HTML Content visual (HtmlInfoCard): up to five products the central store and the production store together do not cover to 31 December, the largest shortage first; then up to three the central store does not cover but the production store does. The value is the packs missing. A tick when nothing is short. Text-returning, so it carries no format string.
+	measure 'Stock Short | HTML' =
+			-- each product: its balance in the central store and with the production store (context transition on the product)
+			VAR _products =
+			    ADDCOLUMNS(
+			        VALUES( 'item'[description] ),
+			        "@central", [Central Store Balance Year-End],
+			        "@all", [Stock Balance Year-End With Production]
+			    )
+			-- Business rule: short is at least one whole pack missing
+			VAR _short = TOPN( 5, FILTER( _products, [@all] <= -1 ), [@all], ASC, 'item'[description], ASC )
+			VAR _from_production = TOPN( 3, FILTER( _products, [@central] <= -1 && [@all] > -1 ), [@central], ASC, 'item'[description], ASC )
+			VAR _short_rows =
+			    SELECTCOLUMNS(
+			        _short,
+			        "Value1", "bad",
+			        "Value2", 'item'[description],
+			        "Value3", - [@all],
+			        "Value4", "count",
+			        "Value5", RANKX( _short, [@all], , ASC, SKIP ) * 10 + RANKX( _short, 'item'[description], , ASC, DENSE )
+			    )
+			VAR _production_rows =
+			    SELECTCOLUMNS(
+			        _from_production,
+			        "Value1", "neutral",
+			        "Value2", 'item'[description] & ": " & LabelText( "HTMLFromProduction", "Visual", 545 ),
+			        "Value3", - [@central],
+			        "Value4", "count",
+			        "Value5", 100 + RANKX( _from_production, [@central], , ASC, SKIP ) * 10 + RANKX( _from_production, 'item'[description], , ASC, DENSE )
+			    )
+			VAR _rows = UNION( _short_rows, _production_rows )
+			-- nothing short: one row with a tick
+			VAR _covered_row = FILTER( { ( "good", LabelText( "HTMLAllCovered", "Visual", 545 ), BLANK(), "count", 1 ) }, ISEMPTY( _rows ) )
+			RETURN
+			IF( NOT ISEMPTY( _products ), HtmlInfoCard( UNION( _rows, _covered_row ) ) )
+		displayFolder: KPI Cards
+		lineageTag: 2b2c3b19-ee2e-5e8e-bb0f-50d9a5314a69
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Market page's bridge card: the import value of the year before to that of the latest customs year, split into the four effects of ImportBridgeEffect, which add up to it exactly, as bars of HTML for the HTML Content visual (HtmlBridgeCard, with the total at the foot). Follows the page's slicers. Blank when the year before has no import. Text-returning, so it carries no format string.
+	measure 'Market Bridge | HTML' =
+			VAR _prior = [Import Value Prior Year]
+			RETURN
+			IF(
+			    _prior <> 0,
+			    HtmlBridgeCard(
+			        {
+			            ( "start", "", _prior, 0 ),
+			            ( "delta", LabelText( "HTMLPacks", "Visual", 576 ), [Import Bridge Packs], 1 ),
+			            ( "delta", LabelText( "HTMLPrice", "Visual", 576 ), [Import Bridge Price], 2 ),
+			            ( "delta", LabelText( "HTMLNewProducts", "Visual", 576 ), [Import Bridge New Products], 3 ),
+			            ( "delta", LabelText( "HTMLDropped", "Visual", 576 ), [Import Bridge Dropped Products], 4 ),
+			            ( "end", "", [Import Value Latest Year], 5 ),
+			            ( "total", LabelText( "HTMLTotal", "Visual", 576 ), BLANK(), 6 )
+			        },
+			        11
+			    )
+			)
+		displayFolder: KPI Cards
+		lineageTag: 41d966d2-b091-5711-84cd-c0ac1e85f83f
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Suppliers page card: importers in the latest customs year against the year before, one bar with the change, as HTML for the HTML Content visual. More importers reads good. Text-returning, so it carries no format string.
+	measure 'Importers | HTML' =
+			
+			CustomsCompare( HtmlCompareBarCard( 615, [Importers Count Latest Year], [Importers Count Prior Year], "#,0", TRUE, 628 ) )
+		displayFolder: KPI Cards
+		lineageTag: 48e11e03-383f-5af0-bb60-aae832e14378
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Suppliers page card: manufacturers in the latest customs year against the year before, one bar with the change, as HTML for the HTML Content visual. More manufacturers reads good. Text-returning, so it carries no format string.
+	measure 'Manufacturers | HTML' =
+			
+			CustomsCompare( HtmlCompareBarCard( 617, [Manufacturers Count Latest Year], [Manufacturers Count Prior Year], "#,0", TRUE, 628 ) )
+		displayFolder: KPI Cards
+		lineageTag: 687f2c25-9c82-5c14-b816-f994c26b9812
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Suppliers page card: the share of the ten largest importers in the latest customs year against the year before, one bar with the change, as HTML for the HTML Content visual. A rise, a more concentrated market, reads bad. Text-returning, so it carries no format string.
+	measure 'Top 10 Importers Share | HTML' =
+			
+			CustomsCompare( HtmlCompareBarCard( 619, [Top 10 Importers Share Latest Year], [Top 10 Importers Share Prior Year], "0.0%", FALSE, 628 ) )
+		displayFolder: KPI Cards
+		lineageTag: 9dbb12ef-73f2-5f09-9d79-b32073923eb2
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Suppliers page card: the share of the ten largest manufacturers in the latest customs year against the year before, one bar with the change, as HTML for the HTML Content visual. A rise, a more concentrated market, reads bad. Text-returning, so it carries no format string.
+	measure 'Top 10 Manufacturers Share | HTML' =
+			
+			CustomsCompare( HtmlCompareBarCard( 621, [Top 10 Manufacturers Share Latest Year], [Top 10 Manufacturers Share Prior Year], "0.0%", FALSE, 628 ) )
+		displayFolder: KPI Cards
+		lineageTag: 62e7f46c-3ece-5b57-b266-b04a13c581eb
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	/// Families page card: Contoso's share of its markets expected this year against its share in the latest customs year, last year, one bar with the change, as HTML for the HTML Content visual. A rise reads good. Text-returning, so it carries no format string.
+	measure 'Contoso Share | HTML' =
+			
+			HtmlCompareBarCard( 623, [Contoso Market Share Expected Year], [Contoso Market Share Market Year], "0.0%", TRUE, 628 )
+		displayFolder: KPI Cards
+		lineageTag: 51bb82d1-1cdb-5cb9-b4ad-fa0c0a565d74
+
+		annotation PBI_FormatHint = {"isText":true}
+
+	partition html = m
+		mode: import
+		queryGroup: Infrastructure
+		source =
+				let
+				    // Query group: Infrastructure
+				    // Generic measure-table scaffold - an empty table that hosts measures
+				    // only. Zero columns by design.
+				    Source = #table({}, {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

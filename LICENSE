@@ -1,0 +1,9 @@
+Copyright (c) 2026 Fuad Gashi. All rights reserved.
+
+This repository is published to show the work and the method behind it. No licence is
+granted to use, copy, modify or distribute any part of it.
+
+To use any part of this work, ask first by opening an issue in this repository.
+
+The app in apps/contoso-app is built from a Microsoft template, which keeps its own
+licence: apps/contoso-app/LICENSE.

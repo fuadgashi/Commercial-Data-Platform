@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "notebook_gold_distributor",
+    "description": "Gold layer of the distributors: sell-out with item, packs, corrected tax number, place and value at Contoso's price."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "553cbb10-fdcd-54dd-89c0-6fc44f2f46dd"
+  }
+}

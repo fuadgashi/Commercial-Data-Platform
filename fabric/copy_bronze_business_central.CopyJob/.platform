@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "CopyJob",
+    "displayName": "copy_bronze_business_central",
+    "description": "Full copy of the Business Central ERP tables into the bronze Lakehouse, schema business_central."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7d4496a0-3b11-5ea7-b98b-a1fae5d20d00"
+  }
+}

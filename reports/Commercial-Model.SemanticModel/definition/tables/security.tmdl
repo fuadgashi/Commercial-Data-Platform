@@ -1,0 +1,108 @@
+/// One row per user and scope: the sign-in name, the language of the report's labels, the user's role of the model and, for the SalesMarketing role, one value the user may see. Drives the label language, the SalesMarketing scope and the privilege that Contoso App reads; which tables a role sees is set by object-level security on the role.
+table security
+	isHidden
+	lineageTag: 83adee47-f5cd-5139-87f2-89a7f675b19d
+
+	/// The viewer's culture for labels (en-US English; another language is added as rows of labels) from the security table; en-US when none is set. Drives every label and caption. Text.
+	measure 'User Culture' =
+			
+			SELECTEDVALUE(security[culture], "en-US")
+		displayFolder: security
+		lineageTag: b629e65c-0f29-5eaa-a483-c36bab1c51dc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// The viewer's privilege: the name of the role of the model on the signed-in user's rows of the security table (Admin, SalesMarketing, Agent or FieldRep). Blank when the user has no row, or when the user's rows hold more than one privilege. Contoso App reads it to choose its pages. Text.
+	measure 'User Privilege' =
+			
+			CALCULATE(
+			    SELECTEDVALUE( security[privilege] ),
+			    // The signed-in user's own rows, also for a viewer whom no role filters
+			    security[user] = USERPRINCIPALNAME()
+			)
+		displayFolder: security
+		lineageTag: 90e0906d-ec67-5389-bd2d-12d6361f9a64
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Sign-in name (UPN) of the user, matched exactly against USERPRINCIPALNAME().
+	column user
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 6dafef0b-6601-5956-9164-122cab8b5724
+		summarizeBy: none
+		sourceColumn: User
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Which language the report's labels render in for this user: en-US English, or a language added to labels.
+	column culture
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 7acdf599-b76f-54f1-9743-15ae746e7528
+		summarizeBy: none
+		sourceColumn: Culture
+
+		annotation SummarizationSetBy = Automatic
+
+	/// What this user may see, one row per value: a customer type (customer[customer_type]) or a stock location (store_stock[location_code]) for the SalesMarketing role. EMPTY for every other user: the Agent and FieldRep roles read no value, and a user who sees everything is a member of Admin.
+	column role
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: c6cdff7c-7979-52af-a97f-14ae5e3cccf3
+		summarizeBy: none
+		sourceColumn: Role
+
+	/// The name of the user's role of the model: Admin, SalesMarketing, Agent or FieldRep, the same on every row of the user. Read by User Privilege.
+	column privilege
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 500a78f1-0cc9-516c-a484-7ecaa9c86118
+		summarizeBy: none
+		sourceColumn: Privilege
+
+		annotation SummarizationSetBy = Automatic
+
+	partition security = m
+		mode: import
+		queryGroup: Infrastructure
+		source =
+				let
+				    // Query group: Infrastructure (docs/model.md, Query groups).
+				    // Security - one row per user and scope, built in the gold Lakehouse (dbo.security) from the file security.csv
+				    // that the builder uploads (docs/security.md, The table of users).
+				    // Role: what a SalesMarketing user may see, one row per value - a customer type (customer[customer_type])
+				    // or a stock location (store_stock[location_code]); empty for every other user.
+				    // Culture: en-US English, or a language added to labels labels.
+				    // Privilege: the name of the user's role of the model, read by the measure User Privilege.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        a.[user]    AS [User],
+				                        a.[culture] AS [Culture],
+				                        a.[role]    AS [Role],
+				                        a.[privilege] AS [Privilege]
+				                    FROM dbo.[security] AS a
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {{"User", type text}, {"Culture", type text}, {"Role", type text}, {"Privilege", type text}},
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

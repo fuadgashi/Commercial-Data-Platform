@@ -1,0 +1,185 @@
+/// The distribution plan of the plan year: one row per item, place, distributor and working day, with the planned quantity and value of the sales agents and of the field representatives, from the plan workbook on SharePoint, spread over the working days of each month by the day weights of the gold notebook. The plan is a sell-out plan: it is read against the distributors' sell-out.
+table plan
+	lineageTag: f7bfe51e-3d01-514b-96d8-8de6b9dbd73b
+
+	/// The item the plan is for. Joins to item.
+	column item_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 8002441b-a8ba-5658-9fde-9aab1e130895
+		summarizeBy: none
+		sourceColumn: item_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The place the plan is for (the list of places of the wholesale ERP, the system of Northwind Logistics). Joins to place.
+	column place_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: f54f7513-1479-59f1-bd4c-092cb738e6f5
+		summarizeBy: none
+		sourceColumn: place_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The distributor the plan is for, written as in distributor; blank when the file's name is not a known distributor. Joins to distributor.
+	column distributor
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 2353a338-aa7e-5b4f-a32a-94265f4951c1
+		summarizeBy: none
+		sourceColumn: distributor
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Planned quantity of the sales agents, in packs.
+	column plan_quantity
+		dataType: double
+		isHidden
+		formatString: #,0
+		isAvailableInMdx: false
+		lineageTag: d7f042ad-f27a-5fee-8ca7-60a1e7538581
+		summarizeBy: none
+		sourceColumn: plan_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Planned value of the sales agents, excl. VAT. Euro.
+	column plan_value
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 31bbf63c-cc70-580e-8d8f-ea2c3ae87525
+		summarizeBy: none
+		sourceColumn: plan_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Planned quantity of the field representatives, in packs.
+	column fieldrep_plan_quantity
+		dataType: double
+		isHidden
+		formatString: #,0
+		isAvailableInMdx: false
+		lineageTag: d411b86a-3d54-5b80-9e11-0beb3cc3118a
+		summarizeBy: none
+		sourceColumn: fieldrep_plan_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Planned value of the field representatives, excl. VAT. Euro.
+	column fieldrep_plan_value
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: b3218d1a-3e49-56ac-a55e-cb1201096d71
+		summarizeBy: none
+		sourceColumn: fieldrep_plan_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// The working day of the plan line, in the plan year. Joins to date.
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		isAvailableInMdx: false
+		lineageTag: ec077310-975b-5fc8-b606-1255f28e14a7
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// One plus the product's VAT rate: the rate of the item in Business Central (its VAT product posting group, for the distributors' accounts) over 100. A plan line is excl. VAT; this grosses it up to the basis of Sales Value for Contoso's own sales. An item with no rate counts as 1.
+	column vat_factor = 1 + COALESCE( RELATED( 'item'[vat_percent] ), 0 ) / 100
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 049be64c-acb5-5f7e-9563-3b4343512cf8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Planned value of the sales agents incl. VAT: the plan value excl. VAT times the VAT factor. The plan of Contoso's own sales, whose Sales Value includes VAT. Euro.
+	column plan_value_with_vat = plan[plan_value] * plan[vat_factor]
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: e1c51ecb-f705-5304-8145-b280a2f7a7be
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The place of the plan line when the line is the field representative's (one of the representatives' SKUs in a place with a representative); blank otherwise. Joins to fieldrep_place.
+	column fieldrep_place_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 092f9f8d-a5b6-5402-91fa-928197eb970a
+		summarizeBy: none
+		sourceColumn: fieldrep_place_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition plan = m
+		mode: import
+		queryGroup: Fact
+		source =
+				let
+				    // Query group: Fact (docs/model.md, Query groups).
+				    // The daily distribution plan, built in the gold Lakehouse (dbo.plan_day) from the workbook DistributionPlan.xlsx in the folder Plan of the SharePoint
+				    // library; owned by Contoso. The distributor match, the plan year (PLAN_YEAR of the gold notebook), the place of the representatives'
+				    // lines and the day weights and closing days that spread each month over its working days are set in gold.
+				    // Grain: one row per item, place, distributor and working day; no key.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        p.[item_no]              AS [item_no],
+				                        p.[place_id]             AS [place_id],
+				                        p.[distributor]          AS [distributor],
+				                        p.[plan_quantity]        AS [plan_quantity],
+				                        p.[plan_value]           AS [plan_value],
+				                        p.[fieldrep_plan_quantity] AS [fieldrep_plan_quantity],
+				                        p.[fieldrep_plan_value]    AS [fieldrep_plan_value],
+				                        p.[date]                 AS [date],
+				                        p.[fieldrep_place_id]      AS [fieldrep_place_id]
+				                    FROM dbo.[plan_day] AS p
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {{"item_no", type text}, {"place_id", Int64.Type}, {"distributor", type text}, {"plan_quantity", type number}, {"plan_value", type number},
+				         {"fieldrep_plan_quantity", type number}, {"fieldrep_plan_value", type number}, {"date", type date}, {"fieldrep_place_id", Int64.Type}},
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

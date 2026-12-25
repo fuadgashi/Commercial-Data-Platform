@@ -1,0 +1,92 @@
+/// The time window of whichever measure a query selects, for the chat and the pages of Contoso App. Each item calls the function library on SELECTEDMEASURE(), so an item on a base measure equals the named measure with the same words: Prior Year on Sales Value equals Sales Value Prior Year. Select one item, on a base measure, never on a measure that already carries a window in its name. Precedence 7 (year_compare is 6, week_compare is 5).
+table time_window
+	lineageTag: bd1c403f-ea8c-5361-a131-fcb9f2e5fc4b
+
+	calculationGroup
+		precedence: 7
+
+		/// The selected measure for the current year through today, inside the window the date filter selects (YearToDay).
+		calculationItem 'Actual Year' = YearToDay(SELECTEDMEASURE())
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// The selected measure over the prior year: the window the date filter selects, one year back (PrevYear).
+		calculationItem 'Prior Year' = PrevYear(SELECTEDMEASURE())
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// The selected measure over the same days of the prior year: the prior year cut at today's date one year back.
+		calculationItem 'Prior Year YTD' = YearToDay(PrevYear(SELECTEDMEASURE()))
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// The best month of the selected measure in the rolling twelve whole months before the month in view: the highest monthly value (TwelMonthFull over MaxMonth). A text measure passes through untouched. Not for returns, which are booked negative and keep their own measure.
+		calculationItem 'Monthly Max' = IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(), TwelMonthFull(MaxMonth(SELECTEDMEASURE())) )
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// Percentage difference of the current year to date against the whole prior year window (IndexDif). A text measure passes through untouched.
+		calculationItem 'Index Actual/Prior' =
+				IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    VAR _actual_year = YearToDay(SELECTEDMEASURE())
+				    VAR _prior_year = PrevYear(SELECTEDMEASURE())
+				    RETURN
+				    IndexDif(_actual_year, _prior_year)
+				)
+
+			formatStringDefinition = IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(), IndexFormat(SELECTEDMEASURE(), 0) )
+
+		/// Percentage difference of the current year to date against the same days of the prior year (IndexDif). A text measure passes through untouched.
+		calculationItem 'Index Actual/Prior YTD' =
+				IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    VAR _actual_year = YearToDay(SELECTEDMEASURE())
+				    VAR _prior_year_to_date = YearToDay(PrevYear(SELECTEDMEASURE()))
+				    RETURN
+				    IndexDif(_actual_year, _prior_year_to_date)
+				)
+
+			formatStringDefinition = IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(), IndexFormat(SELECTEDMEASURE(), 0) )
+
+		/// Percentage difference of the current year to date against the best month of the rolling twelve whole months before the month in view (IndexDif). A text measure passes through untouched. Not for returns.
+		calculationItem 'Index Actual/Monthly Max' =
+				IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    VAR _actual_year = YearToDay(SELECTEDMEASURE())
+				    VAR _monthly_max = TwelMonthFull(MaxMonth(SELECTEDMEASURE()))
+				    RETURN
+				    IndexDif(_actual_year, _monthly_max)
+				)
+
+			formatStringDefinition = IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(), IndexFormat(SELECTEDMEASURE(), 0) )
+
+		/// Value difference of the current year to date against the same days of the prior year, in the unit of the selected measure (ValueVariance). A text measure passes through untouched.
+		calculationItem 'Variance Actual/Prior YTD' =
+				IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASURE(),
+				    VAR _actual_year = YearToDay(SELECTEDMEASURE())
+				    VAR _prior_year_to_date = YearToDay(PrevYear(SELECTEDMEASURE()))
+				    RETURN
+				    ValueVariance(_actual_year, _prior_year_to_date)
+				)
+
+			formatStringDefinition = IF( ISTEXT( SELECTEDMEASURE() ), SELECTEDMEASUREFORMATSTRING(), IF( CONTAINSSTRING( SELECTEDMEASUREFORMATSTRING(), "%" ), "+0.00%;-0.00%;0.00%", "+#,0;-#,0;#,0" ) )
+
+	/// The time window a query selects.
+	column time_window
+		dataType: string
+		lineageTag: 6be24301-c94d-5e5c-b63e-55c488b69850
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sort order of the time windows.
+	column ordinal
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b48420b7-bae8-576d-88ed-8db556bbecc6
+		summarizeBy: none
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "notebook_silver_sharepoint",
+    "description": "Silver layer of the SharePoint files: file log, cells as read, sell-out."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4e9c0827-d700-5157-a6c7-2ea75da17418"
+  }
+}

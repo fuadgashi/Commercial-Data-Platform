@@ -1,0 +1,112 @@
+/// The retailer bands of the Retailers page: a disconnected list that the band measures read through CustomersInBand. Group 1 is the share of this year's months a retailer bought in, 2 its change on the prior year, 3 the products it bought. Each visual keeps one group with a hidden visual filter; the two tables show the band under their own column, purchase_frequency and products_bought.
+table retailer_band
+	lineageTag: 1dc5c281-2f91-51e0-9d49-531bd5d332f2
+
+	/// The band's name: what the band holds, in words with its numbers. It is data, so it reads the same in every language, as the Value-Quantity items do.
+	column band
+		dataType: string
+		lineageTag: a165fbf0-1411-558e-aa46-f918b0acbd3f
+		summarizeBy: none
+		sourceColumn: Band
+		sortByColumn: sort
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The group the band belongs to: 1 the months bought in, 2 the change on the prior year, 3 the products bought.
+	column group
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6bc8d618-df8d-5cac-a6c8-bcb97f35a25f
+		summarizeBy: none
+		sourceColumn: Group
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The band's order, top to bottom. Sorts Band.
+	column sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 829d1b7d-6268-5d52-aaa8-7aae0897560a
+		summarizeBy: none
+		sourceColumn: Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The lowest value in the band, included.
+	column low
+		dataType: double
+		isHidden
+		lineageTag: c368defc-4395-5855-8c13-faa38fe1ee4a
+		summarizeBy: none
+		sourceColumn: Low
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The highest value of the band, excluded.
+	column high
+		dataType: double
+		isHidden
+		lineageTag: fafb56cb-c389-5469-9f59-808f7bdb6c07
+		summarizeBy: none
+		sourceColumn: High
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The band's name under the heading of the buying-frequency table (group 1): the same text as Band.
+	column purchase_frequency
+		dataType: string
+		lineageTag: c46dc336-7365-5fd9-a6af-248cf1605404
+		summarizeBy: none
+		sourceColumn: Purchase Frequency
+		sortByColumn: sort
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The band's name under the heading of the products-per-retailer table (group 3): the same text as Band.
+	column products_bought
+		dataType: string
+		lineageTag: f3a0462c-4949-53d8-803a-ca8deb1b239b
+		summarizeBy: none
+		sourceColumn: Products Bought
+		sortByColumn: sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition retailer_band = m
+		mode: import
+		queryGroup: Infrastructure
+		source =
+				let
+				    // Query group: Infrastructure (docs/model.md, Query groups).
+				    // The retailer bands of the Retailers page - a fixed list, no source. Low is in the band, High is not.
+				    // The names say what each band holds, without judging it; they read the same for every reader.
+				    Source = #table(
+				        type table [Group = Int64.Type, Band = text, Sort = Int64.Type, Low = number, High = number],
+				        {
+				            {1, "Every month", 1, 1, 2},
+				            {1, "In 70–99% of the months", 2, 0.7, 1},
+				            {1, "In 40–69% of the months", 3, 0.4, 0.7},
+				            {1, "In less than 40% of the months", 4, 0, 0.4},
+				            {2, "Growth of 100% or more", 5, 1, 1000000000},
+				            {2, "Growth of 50% to under 100%", 6, 0.5, 1},
+				            {2, "Growth of 0% to under 50%", 7, 0, 0.5},
+				            {2, "Decline of up to 20%", 8, -0.2, 0},
+				            {2, "Decline of over 20%", 9, -1000000000, -0.2},
+				            {3, "21 or more products", 10, 21, 1000000000},
+				            {3, "11–20 products", 11, 11, 21},
+				            {3, "4–10 products", 12, 4, 11},
+				            {3, "1–3 products", 13, 1, 4}
+				        }
+				    ),
+				    // the band name again under each table's own heading: one column cannot carry two captions
+				    Frequency = Table.DuplicateColumn(Source, "Band", "Purchase Frequency", type text),
+				    Products = Table.DuplicateColumn(Frequency, "Band", "Products Bought", type text)
+				in
+				    Products
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

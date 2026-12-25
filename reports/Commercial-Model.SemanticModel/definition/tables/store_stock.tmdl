@@ -1,0 +1,109 @@
+/// Stock on hand today: one row per Business Central item number and finished-goods store, from the Business Central item ledger, with the item card's selling price. Current stock only: it keeps no dated history.
+table store_stock
+	lineageTag: 7838dd64-9287-5505-ba6b-92b53f33c354
+
+	/// Item held. Joins to item.
+	column item_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 4b5b1aa6-214e-5294-b980-88e9dfa45649
+		summarizeBy: none
+		sourceColumn: item_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Finished-goods store holding the stock (FINISHED_GOODS_STORE of the gold notebook).
+	column location_code
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 07b6425f-fa62-57fb-a407-01c908367a4b
+		summarizeBy: none
+		sourceColumn: location_code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Quantity on hand: the sum of the item ledger for this item and store.
+	column quantity
+		dataType: double
+		isHidden
+		formatString: #,0
+		isAvailableInMdx: false
+		lineageTag: 53b7bdd4-ec09-5224-8f44-e9ff1ec5513c
+		summarizeBy: none
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// The item card's list unit price, excl. VAT, per item. Priced by the stock value measures; never aggregate it.
+	column unit_price
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 8ded8016-c387-50a0-9bc6-c88891e1b4a6
+		summarizeBy: none
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The role of the finished-goods store: Central (the store the distributors are supplied from) or production (stock produced, not yet
+	/// moved to the central store), from FINISHED_GOODS_STORE of the gold notebook.
+	column store
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 5542bc98-473d-5fe2-a98a-769d025a792f
+		summarizeBy: none
+		sourceColumn: store
+
+		annotation SummarizationSetBy = Automatic
+
+	partition store_stock = m
+		mode: import
+		queryGroup: Fact
+		source =
+				let
+				    // Query group: Fact (docs/model.md, Query groups).
+				    // Stock on hand in the finished-goods stores, built in the gold Lakehouse (dbo.store_stock) from the Business Central item ledger,
+				    // owned by Contoso logistics / Business Central. The finished-goods stores (FINISHED_GOODS_STORE of the gold notebook) are set in gold.
+				    // Grain: one row per Business Central item number and finished-goods store; item_no holds the main number, so a product with two numbers holds two rows in a store.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        s.[item_no]       AS [item_no],
+				                        s.[location_code] AS [location_code],
+				                        s.[store]         AS [store],
+				                        s.[quantity]      AS [quantity],
+				                        s.[unit_price]    AS [unit_price]
+				                    FROM dbo.[store_stock] AS s
+				                    -- Business rule: the stock as at the last load only; the month ends are for the trend measures
+				                    WHERE s.[is_current] = 1
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"item_no", type text},
+				            {"location_code", type text},
+				            {"store", type text},
+				            {"quantity", type number},
+				            {"unit_price", type number}
+				        },
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

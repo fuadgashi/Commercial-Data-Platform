@@ -1,0 +1,267 @@
+/// The customs import records of the national market, one row per import record, from the customs workbooks on SharePoint: who imported which product, how much, at what value, from where. The market the distributors and Contoso sell in.
+table customs_import
+	lineageTag: dd215826-e4fa-5376-bcc8-0d2264d2b79a
+
+	/// Year of the import record (the customs file's year).
+	column year
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: ae6d456e-bf62-543b-a08e-4b6339bad850
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The company that applied for the import.
+	column importer_name
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: a297f5ab-35a5-5d83-b4f9-05f16d43143d
+		summarizeBy: none
+		sourceColumn: importer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Class code of the product in the product classification.
+	column class_code
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 9eb7fb87-121c-54d9-ba4d-269cf440322d
+		summarizeBy: none
+		sourceColumn: class_code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The product family of the product.
+	column material
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 2fb5232c-fe93-5f8e-92eb-824ba20c4d1f
+		summarizeBy: none
+		sourceColumn: material
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The product's name on the import record.
+	column product_name
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 91d21c64-5cd6-5ec9-9c27-13a5d7668678
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The product form (box, bottle and so on).
+	column product_form
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: d512a729-b0fa-5048-9234-143561aaa546
+		summarizeBy: none
+		sourceColumn: product_form
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The variant of the product.
+	column variant
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 59b67d2f-8254-558a-a4f2-0b4995473f41
+		summarizeBy: none
+		sourceColumn: variant
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The package size.
+	column package_size
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 2dc95d04-b99a-5c9d-bb32-62226d7790bd
+		summarizeBy: none
+		sourceColumn: package_size
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Quantity imported, in packs.
+	column quantity
+		dataType: int64
+		isHidden
+		formatString: #,0
+		isAvailableInMdx: false
+		lineageTag: 56ae64bc-90e9-519e-bc81-ed20364823b7
+		summarizeBy: none
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The import price per pack on the record. Never aggregate it.
+	column import_price
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 93e2f1f1-75e1-5384-830e-45aaefe62b07
+		summarizeBy: none
+		sourceColumn: import_price
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The total value of the import record, as the customs file states it. Euro.
+	column total_value_import
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 5dd3cc18-eddf-5916-baa5-cc6e3177cf1e
+		summarizeBy: none
+		sourceColumn: total_value_import
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The manufacturer, with the many spellings of the files written as one (MANUFACTURER_NAME of the SharePoint silver notebook).
+	column manufacturer_name
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 738374ec-ea02-5e8d-b9cf-1bfc97a4fedf
+		summarizeBy: none
+		sourceColumn: manufacturer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The country of origin.
+	column origin_country
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 6335e4ea-4677-539a-bda1-af5b577d9bdc
+		summarizeBy: none
+		sourceColumn: origin_country
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The Usage group of the product.
+	column usage_group
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: ca6e36a1-5246-5385-ae32-82208d017e5f
+		summarizeBy: none
+		sourceColumn: usage_group
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The primary segment of the product.
+	column primary_segment
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 85531849-271b-59e0-953c-1d5f1abec251
+		summarizeBy: none
+		sourceColumn: primary_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The secondary segment of the product.
+	column secondary_segment
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 929981d2-5a0c-5b00-b364-c0adf7fa3fd8
+		summarizeBy: none
+		sourceColumn: secondary_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The Contoso market the record belongs to (MARKET_FAMILY of the gold notebook), by its class code and, where the list names one, its material. Blank for a record of no Contoso market. Read by the market measures through the items' market_family.
+	column market_family
+		dataType: string
+		isHidden
+		lineageTag: eb1d3fb9-5b06-5d37-a009-c8ac45604b92
+		summarizeBy: none
+		sourceColumn: market_family
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The main group of the record: the first letter of its class code with the group's name, the first level of the product classification. Blank where the code starts with no listed letter.
+	column class_group
+		dataType: string
+		lineageTag: 5e1b705f-dba6-5e6f-acc7-4daccbd2cd9b
+		summarizeBy: none
+		sourceColumn: class_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition customs_import = m
+		mode: import
+		queryGroup: Fact
+		source =
+				let
+				    // Query group: Fact (docs/model.md, Query groups).
+				    // The customs import records of the national market, built in the gold Lakehouse (dbo.customs_import) from the workbooks of the folder
+				    // customs_import, one per year; owned by the national customs, kept by Contoso. The manufacturer's one name (MANUFACTURER_NAME) is
+				    // set in silver; the market family (MARKET_FAMILY) and the main group (CLASS_GROUP) of the gold notebook are set in gold.
+				    // Grain: one row per import record; no key.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        c.[year]                      AS [year],
+				                        c.[importer_name]            AS [importer_name],
+				                        c.[class_code]                  AS [class_code],
+				                        c.[material]          AS [material],
+				                        c.[product_name]              AS [product_name],
+				                        c.[product_form]       AS [product_form],
+				                        c.[variant]                  AS [variant],
+				                        c.[package_size]              AS [package_size],
+				                        c.[quantity]                  AS [quantity],
+				                        c.[import_price]              AS [import_price],
+				                        c.[total_value_import]        AS [total_value_import],
+				                        c.[manufacturer_name]         AS [manufacturer_name],
+				                        c.[origin_country]            AS [origin_country],
+				                        c.[usage_group] AS [usage_group],
+				                        c.[primary_segment]           AS [primary_segment],
+				                        c.[secondary_segment]         AS [secondary_segment],
+				                        c.[market_family]          AS [market_family],
+				                        c.[class_group]                 AS [class_group]
+				                    FROM dbo.[customs_import] AS c
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {
+				        {"year", Int64.Type},
+				        {"importer_name", type text},
+				        {"class_code", type text},
+				        {"material", type text},
+				        {"product_name", type text},
+				        {"product_form", type text},
+				        {"variant", type text},
+				        {"package_size", type text},
+				        {"quantity", Int64.Type},
+				        {"import_price", type number},
+				        {"total_value_import", type number},
+				        {"manufacturer_name", type text},
+				        {"origin_country", type text},
+				        {"usage_group", type text},
+				        {"primary_segment", type text},
+				        {"secondary_segment", type text},
+				        {"market_family", type text},
+				        {"class_group", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

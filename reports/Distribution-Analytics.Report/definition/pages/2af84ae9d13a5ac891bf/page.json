@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "2af84ae9d13a5ac891bf",
+  "displayName": "Retailers",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "331a39c4c8eb524d977b",
+      "target": "75df565b00b659d9aea7",
+      "type": "DataFilter"
+    },
+    {
+      "source": "331a39c4c8eb524d977b",
+      "target": "67a86663b56b5415816c",
+      "type": "DataFilter"
+    },
+    {
+      "source": "331a39c4c8eb524d977b",
+      "target": "6b743c84d73d5f76ad5c",
+      "type": "DataFilter"
+    },
+    {
+      "source": "75df565b00b659d9aea7",
+      "target": "67a86663b56b5415816c",
+      "type": "HighlightFilter"
+    }
+  ]
+}

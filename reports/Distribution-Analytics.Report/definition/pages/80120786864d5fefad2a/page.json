@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "80120786864d5fefad2a",
+  "displayName": "Reach",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "05eec99715c75ed3849e",
+      "target": "aee0c115e42f52c78e37",
+      "type": "DataFilter"
+    },
+    {
+      "source": "05eec99715c75ed3849e",
+      "target": "8c3c8799c9f1597398f3",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "05eec99715c75ed3849e",
+      "target": "1bd072c17a8e58c3bc28",
+      "type": "DataFilter"
+    },
+    {
+      "source": "05eec99715c75ed3849e",
+      "target": "d21286dffb29546cb308",
+      "type": "DataFilter"
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "properties": {
+    "description": "Daily load of Contoso: bronze from Business Central, the wholesale ERP and the SharePoint files, silver from the notebooks of Business Central, the wholesale ERP and the SharePoint files, then gold.",
+    "activities": [
+      {
+        "type": "InvokeCopyJob",
+        "typeProperties": {
+          "copyJobId": "7d4496a0-3b11-5ea7-b98b-a1fae5d20d00",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "externalReferences": {
+          "connection": "7374814d-ebd9-51c5-9005-54959b3ff9ae"
+        },
+        "policy": {
+          "timeout": "0.00:12:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "copy_bronze_business_central",
+        "dependsOn": []
+      },
+      {
+        "type": "InvokeCopyJob",
+        "typeProperties": {
+          "copyJobId": "734ec467-4b46-5174-bdda-8e0abf362e37",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "externalReferences": {
+          "connection": "7374814d-ebd9-51c5-9005-54959b3ff9ae"
+        },
+        "policy": {
+          "timeout": "0.00:05:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "copy_bronze_wholesale_erp",
+        "dependsOn": []
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "88147435-f9f4-5b1f-ab8e-a5106b855de5",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.00:04:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "notebook_silver_business_central",
+        "dependsOn": [
+          {
+            "activity": "copy_bronze_business_central",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "d747a48e-e695-57a2-a134-241a8e8a2076",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.00:04:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "notebook_silver_wholesale_erp",
+        "dependsOn": [
+          {
+            "activity": "copy_bronze_wholesale_erp",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "8addae27-6b9f-5891-a525-7d7d8e0744ce",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.00:08:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "notebook_bronze_sharepoint",
+        "dependsOn": []
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "4e9c0827-d700-5157-a6c7-2ea75da17418",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.00:08:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "notebook_silver_sharepoint",
+        "dependsOn": [
+          {
+            "activity": "notebook_bronze_sharepoint",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "553cbb10-fdcd-54dd-89c0-6fc44f2f46dd",
+          "workspaceId": "00000000-0000-0000-0000-000000000000"
+        },
+        "policy": {
+          "timeout": "0.00:20:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 60,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "notebook_gold_distributor",
+        "dependsOn": [
+          {
+            "activity": "notebook_silver_business_central",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "notebook_silver_wholesale_erp",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "notebook_silver_sharepoint",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@not(and(equals(activity('notebook_bronze_sharepoint').Status, 'Succeeded'), equals(activity('notebook_silver_sharepoint').Status, 'Succeeded')))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Fail",
+              "typeProperties": {
+                "message": "notebook_bronze_sharepoint or notebook_silver_sharepoint did not succeed; gold and the refresh ran with the last good copy or the last good read of each failed file.",
+                "errorCode": "SilverFilesFailed"
+              },
+              "name": "fail_load",
+              "dependsOn": []
+            }
+          ],
+          "ifFalseActivities": []
+        },
+        "name": "if_sharepoint_failed",
+        "dependsOn": [
+          {
+            "activity": "notebook_gold_distributor",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "notebook_silver_sharepoint",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          },
+          {
+            "activity": "notebook_bronze_sharepoint",
+            "dependencyConditions": [
+              "Completed"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

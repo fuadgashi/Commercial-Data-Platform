@@ -1,0 +1,69 @@
+/// The distributors whose sell-out Contoso tracks, one row each: Fabrikam, Litware, Proseware, Adatum and Tailspin. Their own sales (invoices from Contoso) and their sell-out (to retailers) both join here.
+table distributor
+	lineageTag: a787bb9f-45e1-541a-85a4-df312f7ce0c8
+
+	/// Name of the distributor.
+	column distributor
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: ecbddfa8-08ef-5710-b0bd-ea5e30630bb3
+		summarizeBy: none
+		sourceColumn: distributor
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The key of the distributor: its Business Central customer number, TAILSPIN for Tailspin (not a BC customer). Own sales and sell-out both join on it.
+	column customer_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 6e4710fb-588d-55c8-bb94-9f1670239bcb
+		summarizeBy: none
+		sourceColumn: customer_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The distributor whose invoices supply this one: itself, except the distributor that buys from another (its sell-out is compared with the sell-in of the one it buys from). The Channel measures compare by this group.
+	column supply_group
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: b0c34faf-a4d1-56ca-9db4-3507823ad409
+		summarizeBy: none
+		sourceColumn: supply_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition distributor = m
+		mode: import
+		queryGroup: Dimension
+		source =
+				let
+				    // Query group: Dimension (docs/model.md, Query groups).
+				    // The distributors whose sell-out Contoso tracks, built in the gold Lakehouse (dbo.distributor) from the list DISTRIBUTORS of the gold
+				    // notebook; owned by Contoso. The supply group (the distributor whose invoices supply this one) is set in gold.
+				    // Grain: one row per distributor; key: Distributor.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        d.[distributor]  AS [distributor],
+				                        -- Business rule: the key of a distributor that is no Business Central customer (Tailspin) is its name in capitals, TAILSPIN:
+				                        -- the one side of a relationship holds no blank
+				                        ISNULL(d.[customer_no], UPPER(d.[distributor])) AS [customer_no],
+				                        d.[supply_group] AS [supply_group]
+				                    FROM dbo.[distributor] AS d
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(Source, {{"distributor", type text}, {"customer_no", type text}, {"supply_group", type text}}, "en-US")
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

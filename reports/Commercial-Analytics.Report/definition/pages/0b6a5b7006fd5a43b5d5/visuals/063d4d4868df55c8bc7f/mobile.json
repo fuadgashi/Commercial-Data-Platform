@@ -1,0 +1,46 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.9.0/schema.json",
+  "position": {
+    "x": 240,
+    "y": 5,
+    "z": 8000,
+    "height": 20,
+    "width": 20,
+    "tabOrder": 7000
+  },
+  "objects": {
+    "general": [],
+    "image": [
+      {
+        "properties": {
+          "backgroundEnabled": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualContainerObjects": {
+    "visualLink": [
+      {
+        "properties": {
+          "bookmark": {
+            "expr": {
+              "Literal": {
+                "Value": "'ceef5236ece753149842'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "title": [],
+    "lockAspect": [],
+    "background": [],
+    "border": []
+  }
+}

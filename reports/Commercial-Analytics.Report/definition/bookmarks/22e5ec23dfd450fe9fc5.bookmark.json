@@ -1,0 +1,242 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Month - On",
+  "name": "22e5ec23dfd450fe9fc5",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "c0f094d467595259a46e",
+      "08baec287b3a53c78bd2",
+      "06eefd67490e532e8e5d",
+      "958021203d175d6fa3fa",
+      "194f5d48f6475780be1d",
+      "84d78fcfd88e59db886a",
+      "fd802917723f5939af62",
+      "894a58365efe52fa940d",
+      "2028b218897550cf9b81",
+      "96ba770248a956e19ca3",
+      "c74f8810eafc506e8b12",
+      "43e63bcae53659e0b45b",
+      "095e83a140305d9ba184",
+      "7d80305f3ee3539e87cb",
+      "720c2681d0b5559b8c15",
+      "1398e8a62ff854b2af0c",
+      "5ce83b90bcf25a769d11",
+      "e883b365f9405eae8a9e",
+      "06f120a0f3d55ccab38d",
+      "08aaa504eba2547b8e80",
+      "26510269858f51ab9cdb",
+      "c38d2617e2275e2dbf62",
+      "ec18afd60c6e5035987c",
+      "5720ba23fff95fa0a1dc"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "b50de3dd257a56d7a422",
+    "sections": {
+      "b50de3dd257a56d7a422": {
+        "visualContainers": {
+          "c0f094d467595259a46e": {
+            "singleVisual": {
+              "visualType": "shape",
+              "objects": {}
+            }
+          },
+          "08baec287b3a53c78bd2": {
+            "singleVisual": {
+              "visualType": "shape",
+              "objects": {}
+            }
+          },
+          "06eefd67490e532e8e5d": {
+            "singleVisual": {
+              "visualType": "image",
+              "objects": {}
+            }
+          },
+          "958021203d175d6fa3fa": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "194f5d48f6475780be1d": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "84d78fcfd88e59db886a": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "fd802917723f5939af62": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "894a58365efe52fa940d": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "2028b218897550cf9b81": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "96ba770248a956e19ca3": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "c74f8810eafc506e8b12": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "43e63bcae53659e0b45b": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "095e83a140305d9ba184": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "7d80305f3ee3539e87cb": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "720c2681d0b5559b8c15": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "1398e8a62ff854b2af0c": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "5ce83b90bcf25a769d11": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "e883b365f9405eae8a9e": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "06f120a0f3d55ccab38d": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "08aaa504eba2547b8e80": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "26510269858f51ab9cdb": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "c38d2617e2275e2dbf62": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "ec18afd60c6e5035987c": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "5720ba23fff95fa0a1dc": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          }
+        },
+        "visualContainerGroups": {
+          "fb942958ba8b5390aa1f": {
+            "isHidden": false
+          },
+          "dfcce86066035722a75f": {
+            "isHidden": false
+          },
+          "22e3068b3b475900b6ca": {
+            "isHidden": false
+          }
+        }
+      }
+    },
+    "objects": {
+      "merge": {
+        "outspacePane": [
+          {
+            "properties": {
+              "expanded": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              },
+              "visible": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "446894f5fd9951c0aa83",
+      "displayName": "Section - 0",
+      "children": [
+        "ceef5236ece753149842",
+        "78947f1c82065af093d5"
+      ]
+    },
+    {
+      "name": "a7dcb695fe085272af1c",
+      "displayName": "Section - 1",
+      "children": [
+        "3ed9ee97c7ce5a9ab970",
+        "22e5ec23dfd450fe9fc5",
+        "91e0e6362c7b59c3b2f0",
+        "9d61d9cf8e1a53a88b6f",
+        "02380317fe7b5f19adf5",
+        "4f2ca8f6bb8356bda867",
+        "daff500074ad5efcbd06",
+        "1ad5563fba0c5084a0f9",
+        "e03cea4cb3e252898510",
+        "4e2b8b8c59d950e794d7"
+      ]
+    },
+    {
+      "name": "8243e2c14d465b64b80a",
+      "displayName": "Section - 2",
+      "children": [
+        "ff0a87bb60ab5f2c9826",
+        "48a7a8bf168c5ba59890",
+        "85075724333d5db689bc",
+        "b9df4621f9315e7bb7de",
+        "54537b984d695d399f1b",
+        "9518ca36f2fb5d5fb0e8",
+        "845028054e52544a9efe",
+        "37082b558da65099888d",
+        "129f65fc8ca25159af4b",
+        "bbef3255079558ff963e"
+      ]
+    },
+    {
+      "name": "42a5d6f13bc959de9c60",
+      "displayName": "Section - 3",
+      "children": [
+        "8ebbf93811725b5eaa72",
+        "5af8287d48205ba9ae97",
+        "b0b7c802dcb750738c6d",
+        "0f8eb7f080f758e2b807",
+        "e099ce613f32553fa7d4",
+        "1ff76f37cc7554c5bd10"
+      ]
+    },
+    {
+      "name": "9b75a2f180ac584b88b2",
+      "displayName": "Section - 4",
+      "children": [
+        "cff86c90da5b5677b2cf",
+        "c01faa418e735f1cb76b",
+        "74a7140206b35c7c9f21",
+        "df5feb93ac715864b9b1",
+        "1e3ddb70a92053ae9982",
+        "a59c6ece56f956c1b53c"
+      ]
+    },
+    {
+      "name": "da7f306ef94e5846ad10",
+      "displayName": "Section - 5",
+      "children": [
+        "9e6574e6b5375747981a",
+        "cb5bd41c9e1c51f48d7d",
+        "b3ade310d8ca55eca194",
+        "bf586614ad0b5c898235"
+      ]
+    },
+    {
+      "name": "b28ceb2e626a51638294",
+      "displayName": "Section - 6",
+      "children": [
+        "a9a645e873755dcdb84f",
+        "0787a5fc979b509b8bfe",
+        "d67f5080c0b75a96a83b",
+        "22ac2ed9773d5cb5a97e",
+        "0b5de1c47e855ddaae84",
+        "652b0030bbd55b58a8e7"
+      ]
+    },
+    {
+      "name": "e1ae7f6604265d16a01e",
+      "displayName": "Section - 7",
+      "children": [
+        "2cdae31420bc5818a607",
+        "0930277b18f35e349ff2",
+        "14997f985cf152f2a0a6",
+        "f66a293a9a1a50c1b55a",
+        "16b0fd34d3315ccc86c2",
+        "d1335bb7d6d650448bae"
+      ]
+    }
+  ]
+}

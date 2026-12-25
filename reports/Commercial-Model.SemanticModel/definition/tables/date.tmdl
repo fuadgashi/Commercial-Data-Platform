@@ -1,0 +1,316 @@
+/// The calendar, one row per day, from the gold Lakehouse (dbo.date): the marked date table that every fact joins.
+table date
+	lineageTag: d305a271-32ac-55e4-a1c4-49ac3f6d63ca
+	dataCategory: Time
+
+	/// Calendar year.
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: ba433188-5376-5bf8-9aa2-939c67281412
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	/// Month number, 1-12. Sorts the month name.
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 36e143ea-cf5f-51df-9138-345fd0003993
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+	/// The date. This is the marked date column and the key every fact joins to.
+	column date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm
+		lineageTag: 37599224-395e-5753-b285-250bb9d31fb7
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Quarter number, 1-4. Sorts the quarter name.
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 2306ea5f-4963-5c72-b4ca-176cf6475d64
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = User
+
+	/// ISO-style week of year, Monday start. Sorts the week name.
+	column week
+		dataType: int64
+		formatString: 0
+		lineageTag: 40324754-f9a4-5750-8733-5ef9c9216d53
+		summarizeBy: none
+		sourceColumn: week
+
+		annotation SummarizationSetBy = User
+
+	/// Day of month, 1-31.
+	column day_month
+		dataType: int64
+		formatString: 0
+		lineageTag: fe74a52b-6c12-5e81-9371-997ba0a1aee3
+		summarizeBy: none
+		sourceColumn: day_month
+
+		annotation SummarizationSetBy = User
+
+	/// Month label, "Jan"-"Dec" (en-US).
+	column month_name
+		dataType: string
+		lineageTag: 5d9ba639-4666-5c1b-b704-19e645b17c96
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+		annotation SummarizationSetBy = User
+
+	/// Running count of working days (Monday to Friday) within the month, up to this date.
+	column month_working_day
+		dataType: int64
+		formatString: 0
+		lineageTag: 5166e0bf-3bea-51bb-b268-efdbc00c305a
+		summarizeBy: none
+		sourceColumn: month_working_day
+
+		annotation SummarizationSetBy = User
+
+	/// Total working days (Monday to Friday) in the calendar year.
+	column working_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 07d4cb2b-8b57-5fda-b050-bba907f3d0cc
+		summarizeBy: none
+		sourceColumn: working_days
+
+		annotation SummarizationSetBy = User
+
+	/// Day of year, 1-366.
+	column day_year
+		dataType: int64
+		formatString: 0
+		lineageTag: e1e1a503-b1a5-5595-b2e4-98ee18248ada
+		summarizeBy: none
+		sourceColumn: day_year
+
+		annotation SummarizationSetBy = User
+
+	/// Week of month, Monday start.
+	column week_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 39882082-3634-5985-ad26-0e99535072cc
+		summarizeBy: none
+		sourceColumn: week_month
+
+		annotation SummarizationSetBy = User
+
+	/// Two-letter day initial, "Mo"-"Su".
+	column day_initial
+		dataType: string
+		lineageTag: 2f046bc3-1213-54fd-9d0e-8cfe10a48877
+		summarizeBy: none
+		sourceColumn: day_initial
+		sortByColumn: day_week
+
+		annotation SummarizationSetBy = User
+
+	/// Day of week, 1 (Mon) to 7 (Sun). Sorts the day columns.
+	column day_week
+		dataType: int64
+		formatString: 0
+		lineageTag: 6eb1bcad-bd8d-53b3-b671-f00dd6a3e734
+		summarizeBy: none
+		sourceColumn: day_week
+
+		annotation SummarizationSetBy = User
+
+	/// Day label, "Mon"-"Sun" (en-US).
+	column day
+		dataType: string
+		lineageTag: f0e7cfed-bc0e-5540-8937-3b4a4bc9a28e
+		summarizeBy: none
+		sourceColumn: day
+		sortByColumn: day_week
+
+		annotation SummarizationSetBy = User
+
+	/// Month and year display label, "01/2025".
+	column month_year
+		dataType: string
+		lineageTag: dcfae41b-4836-50a3-a349-b7f08ec86778
+		summarizeBy: none
+		sourceColumn: month_year
+		sortByColumn: year_month_key
+
+		annotation SummarizationSetBy = User
+
+	/// Week label, "Week 1".
+	column week_name
+		dataType: string
+		lineageTag: 94adc1c6-302e-59da-8028-5028fb1ee82b
+		summarizeBy: none
+		sourceColumn: week_name
+		sortByColumn: week
+
+		annotation SummarizationSetBy = User
+
+	/// Quarter label, "Q1"-"Q4".
+	column quarter_name
+		dataType: string
+		lineageTag: aa06b1f0-e129-5f1f-bafe-71120119c2b0
+		summarizeBy: none
+		sourceColumn: quarter_name
+		sortByColumn: quarter
+
+		annotation SummarizationSetBy = User
+
+	/// Sort key for month_year, 202501. Hidden.
+	column year_month_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ef914216-5e18-5cd3-8764-6f8e4ea3ac36
+		summarizeBy: none
+		sourceColumn: year_month_key
+
+		annotation SummarizationSetBy = User
+
+	/// 1 on a working day (Monday to Friday), 0 on Saturday and Sunday. The working-day rule lives in the gold notebook (build_date); count working days as the SUM of this column.
+	column working_day
+		dataType: int64
+		formatString: 0
+		lineageTag: ec21f83a-4774-59fc-b442-72732b3ff9db
+		summarizeBy: none
+		sourceColumn: working_day
+
+		annotation SummarizationSetBy = User
+
+	/// Running count of working days from the first date of the calendar in gold to this date. Working days between two dates = index(end) - index(start) + working_day(start). Lets AvgDay count days per product without scanning the calendar.
+	column working_day_index
+		dataType: int64
+		formatString: 0
+		lineageTag: c826c831-016f-5e90-bc70-a40e97b899a3
+		summarizeBy: none
+		sourceColumn: working_day_index
+
+		annotation SummarizationSetBy = User
+
+	/// Monday of the week the date falls in: one value per calendar week, also across New Year, where Week restarts at 1. AvgWeek counts weeks with it. Hidden.
+	column week_start
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm
+		lineageTag: a6cfcdae-59ac-5f22-96b8-952e0b2ded95
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// The month on the Month page's slicer: the month number, except the month of the last refresh, which reads "Current", so a
+	/// slicer saved on it opens on the latest month after every refresh and any other month can still be picked. Sorted by Month.
+	column month_pick
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: a4a30f45-02e8-5bf9-a6f1-3d758c95250a
+		summarizeBy: none
+		sourceColumn: month_pick
+		sortByColumn: month
+
+		annotation SummarizationSetBy = User
+
+	hierarchy 'Date Hierarchy'
+		lineageTag: 1cf581c7-0a4f-5140-bf7f-c40545b6b3e2
+
+		level Quarter
+			lineageTag: de9eb9b1-7455-5a6d-aeb1-b1644f3abc5d
+			column: quarter
+
+		level Month
+			lineageTag: 2e1b6a31-4c9d-5031-b032-2d23d901d656
+			column: month
+
+		level Week
+			lineageTag: a45cfa15-01d5-5264-bc0c-25d1e00d8f85
+			column: week
+
+		level Date
+			lineageTag: 10116593-4f8c-507e-865d-dccf7e85af1b
+			column: date
+
+	partition date = m
+		mode: import
+		queryGroup: Dimension
+		source =
+				let
+				    // Query group: Dimension (docs/model.md, Query groups).
+				    // The calendar, built in the gold Lakehouse (dbo.date) by build_date of the gold notebook: the names, the weeks and the working days
+				    // (Monday to Friday) are set in gold. Fiscal columns are left out, because the reports are on the calendar year only.
+				    // Grain: one row per day; key: date.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        d.[date]              AS [date],
+				                        d.[year]              AS [year],
+				                        d.[quarter]           AS [quarter],
+				                        d.[month]             AS [month],
+				                        d.[week]              AS [week],
+				                        d.[day_month]         AS [day_month],
+				                        d.[quarter_name]      AS [quarter_name],
+				                        d.[month_name]        AS [month_name],
+				                        d.[week_name]         AS [week_name],
+				                        d.[day]               AS [day],
+				                        d.[week_month]        AS [week_month],
+				                        d.[day_week]          AS [day_week],
+				                        d.[day_year]          AS [day_year],
+				                        d.[month_year]        AS [month_year],
+				                        d.[year_month_key]    AS [year_month_key],
+				                        d.[week_start]        AS [week_start],
+				                        d.[day_initial]       AS [day_initial],
+				                        d.[working_day]       AS [working_day],
+				                        d.[month_working_day] AS [month_working_day],
+				                        d.[working_days]      AS [working_days],
+				                        d.[working_day_index] AS [working_day_index],
+				                        -- Business rule: the month of the refresh reads Current, so a slicer saved on it follows every refresh, also the refresh after a release
+				                        CASE WHEN d.[month] = MONTH(GETDATE()) THEN 'Current' ELSE CAST(d.[month] AS VARCHAR(2)) END AS [month_pick]
+				                    FROM dbo.[date] AS d
+				                    WHERE
+				                        -- Business rule: calendar window = full prior year + full current year, so the current year is whole
+				                        d.[date] >= DATEFROMPARTS(YEAR(GETDATE()) - 1, 1, 1)
+				                        AND d.[date] <= DATEFROMPARTS(YEAR(GETDATE()), 12, 31)
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {{"date", type date}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"month", Int64.Type}, {"week", Int64.Type},
+				         {"day_month", Int64.Type}, {"quarter_name", type text}, {"month_name", type text}, {"week_name", type text}, {"day", type text},
+				         {"week_month", Int64.Type}, {"day_week", Int64.Type}, {"day_year", Int64.Type}, {"month_year", type text}, {"year_month_key", Int64.Type},
+				         {"week_start", type date}, {"day_initial", type text}, {"working_day", Int64.Type}, {"month_working_day", Int64.Type}, {"working_days", Int64.Type},
+				         {"working_day_index", Int64.Type}, {"month_pick", type text}},
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

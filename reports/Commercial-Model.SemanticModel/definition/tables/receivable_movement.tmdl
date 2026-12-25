@@ -1,0 +1,112 @@
+/// Every movement of a customer's balance in the current and prior year: one row per customer ledger entry (invoice, credit memo, payment, refund, journal), VAT included, plus where it raises the balance and minus where it lowers it, from Business Central through gold. The balance of a month end plus the movements after it gives the balance on any later day.
+table receivable_movement
+	lineageTag: b20f0165-2bc5-510f-aa6d-331b4efad4a4
+
+	/// Customer whose balance moves. Joins to customer and to distributor.
+	column customer_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 7e47c92b-a115-5a08-9dbd-3f677c10fdb1
+		summarizeBy: none
+		sourceColumn: customer_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Posting date of the ledger entry. Joins to date.
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		isAvailableInMdx: false
+		lineageTag: 1394716c-28bb-532b-ad85-98ade96a8585
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Document number of the invoice, credit memo or payment.
+	column document_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: b1d3a0f6-b69c-51e4-aa26-f2bfb0959668
+		summarizeBy: none
+		sourceColumn: document_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Invoice, Credit memo, Payment, Refund, Journal or Other, as gold classifies the ledger entry.
+	column kind
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: aa8175ae-f324-5081-aebc-506112c1323e
+		summarizeBy: none
+		sourceColumn: kind
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The movement's amount, VAT included: plus raises the balance, minus lowers it. Euro.
+	column amount
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 27b3047e-2fea-5e41-b990-16b68036e8be
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition receivable_movement = m
+		mode: import
+		queryGroup: Fact
+		source =
+				let
+				    // Query group: Fact (docs/model.md, Query groups).
+				    // Receivable movements, built in the gold Lakehouse (dbo.receivable_movement) from the Business Central customer ledger. The kinds
+				    // are set in gold, which checks on every load that each balance equals the previous balance plus the movements in between.
+				    // Grain: one row per customer ledger entry; key: document_no + customer_no + kind.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        m.[customer_no] AS [customer_no],
+				                        m.[date]        AS [date],
+				                        m.[document_no] AS [document_no],
+				                        m.[kind]        AS [kind],
+				                        m.[amount]      AS [amount]
+				                    FROM dbo.[receivable_movement] AS m
+				                    WHERE
+				                        -- Business rule: reporting window = full prior year + current year to date
+				                        m.[date] >= DATEFROMPARTS(YEAR(GETDATE()) - 1, 1, 1)
+				                        AND m.[date] < DATEADD(DAY, 1, CAST(GETDATE() AS DATE))
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"customer_no", type text},
+				            {"date", type date},
+				            {"document_no", type text},
+				            {"kind", type text},
+				            {"amount", type number}
+				        },
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

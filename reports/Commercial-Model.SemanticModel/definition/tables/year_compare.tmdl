@@ -1,0 +1,57 @@
+/// The three columns of the Profit page's matrix, on whichever measure the matrix shows: the prior year, the current year to date and the index of the current year against the prior year. The date slicers' window applies to both years. The colour measures of the index pass through untouched, so the matrix can colour the index column. Precedence 6 (week_compare is 5).
+table year_compare
+	lineageTag: 31cb806d-c8a4-5736-96a9-2b1e2f8191d8
+
+	calculationGroup
+		precedence: 6
+
+		/// The selected measure in the prior year: the date slicers' window one year back, inside last calendar year. Sales without VAT shows whole numbers; the other measures keep their own format.
+		calculationItem 'Prior Year' = IF( ISSELECTEDMEASURE( [Year Compare Sales Value ex VAT Color], [Year Compare Gross Profit Color], [Year Compare Gross Margin Color] ), SELECTEDMEASURE(), PrevYear(SELECTEDMEASURE()) )
+
+			formatStringDefinition = IF( ISSELECTEDMEASURE( [Sales Value ex VAT] ), "#,0", SELECTEDMEASUREFORMATSTRING() )
+
+		/// The selected measure for the current year through today, for the window the date slicers select. Sales without VAT shows whole numbers; the other measures keep their own format.
+		calculationItem 'Actual Year' = IF( ISSELECTEDMEASURE( [Year Compare Sales Value ex VAT Color], [Year Compare Gross Profit Color], [Year Compare Gross Margin Color] ), SELECTEDMEASURE(), YearToDay(SELECTEDMEASURE()) )
+
+			formatStringDefinition = IF( ISSELECTEDMEASURE( [Sales Value ex VAT] ), "#,0", SELECTEDMEASUREFORMATSTRING() )
+
+		/// The percentage difference of the current year against the prior year, (current - prior) / prior, shown with an arrow, ▲ above and ▼ below. Coloured by the year_compare colour measures.
+		calculationItem 'Index PY' =
+				
+				IF(
+					ISSELECTEDMEASURE( [Year Compare Sales Value ex VAT Color], [Year Compare Gross Profit Color], [Year Compare Gross Margin Color] ),
+					SELECTEDMEASURE(),
+					VAR _actual_year = YearToDay(SELECTEDMEASURE())
+					VAR _prior_year = PrevYear(SELECTEDMEASURE())
+					RETURN
+					IndexDif(_actual_year,_prior_year)
+				)
+
+			formatStringDefinition =
+					IF(
+						ISSELECTEDMEASURE( [Year Compare Sales Value ex VAT Color], [Year Compare Gross Profit Color], [Year Compare Gross Margin Color] ),
+						SELECTEDMEASUREFORMATSTRING(),
+						IndexFormat(SELECTEDMEASURE(), 0)
+					)
+
+	/// The comparison the matrix shows: prior year, current year, index.
+	column year_compare
+		dataType: string
+		lineageTag: 00d05823-f25a-5a5b-ae82-d8c0c89d81af
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sort order of the comparison.
+	column ordinal
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c5101a69-75d1-505d-bf72-6ed65e59ddaa
+		summarizeBy: none
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+

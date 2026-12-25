@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "f9e8bd1ba13d5fbdbb79",
+  "displayName": "Orders",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "28f5f7854df9539daf22",
+      "target": "e3ebe6483c5d5f2da4eb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "28f5f7854df9539daf22",
+      "target": "a8351bf4e0615bc68beb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "e3ebe6483c5d5f2da4eb",
+      "target": "a8351bf4e0615bc68beb",
+      "type": "DataFilter"
+    },
+    {
+      "source": "a8351bf4e0615bc68beb",
+      "target": "e3ebe6483c5d5f2da4eb",
+      "type": "DataFilter"
+    }
+  ]
+}

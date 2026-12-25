@@ -1,0 +1,186 @@
+/// The distributors' sell-out to retailers, one row per product row of a distributor's monthly file, valued at Contoso's price to the distributor, from the gold Lakehouse. The data set Sell-out of the data_set switch.
+table sell_out
+	lineageTag: 12061996-d191-5c2d-9a7f-a08cd3636ffd
+
+	/// The day in the distributor's file (the 1st of the month for Proseware, which reports monthly). Joins to date and drives all time intelligence.
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		isAvailableInMdx: false
+		lineageTag: d21545b2-a669-5f61-a5f7-3c8263181b51
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Business Central item sold; blank when the distributor's product could not be matched. Joins to item.
+	column item_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 8a89800f-68c9-5f3b-8fba-9122e57fdd16
+		summarizeBy: none
+		sourceColumn: item_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The distributor that reported the sale. Joins to distributor.
+	column distributor
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: d1d1befa-2301-5dcd-8d23-d2e706218a11
+		summarizeBy: none
+		sourceColumn: distributor
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Tax number of the retailer, after Contoso's corrections; blank where the distributor's file has none (Proseware, Tailspin). Joins to retailer.
+	column tax_no
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: c56f7198-44b1-5dbe-9deb-9684e87fd98a
+		summarizeBy: none
+		sourceColumn: tax_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The place of the retailer, from the city in the file; blank where the city is unknown. Joins to place.
+	column place_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: f30e7620-befa-58e0-8b9d-e5fe6de7d39c
+		summarizeBy: none
+		sourceColumn: place_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Who bought: the retailer's tax number as text. Numeric Distribution counts it.
+	column outlet_key
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: a29ac4fd-0758-5064-a1bf-7ecf1752ee2f
+		summarizeBy: none
+		sourceColumn: outlet_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The distributor's invoice number where its file has one (Fabrikam, Adatum, Tailspin). The grain marker for document counts.
+	column document_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: ce4b8bdb-48ab-5111-b4d6-a71ed840f94b
+		summarizeBy: none
+		sourceColumn: document_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Packs; Proseware's units are converted to packs.
+	column quantity
+		dataType: double
+		isHidden
+		formatString: #,0
+		isAvailableInMdx: false
+		lineageTag: ea1a81f9-9d96-554a-aad9-5bd445acb505
+		summarizeBy: none
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The quantity x Contoso's price to the distributor, EXCL. VAT, before discount. Euro.
+	column value
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 3d1ec789-769d-53c2-b17d-9191102eddfe
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The place of the line when the line is the field representative's (one of the representatives' SKUs in a place with a representative); blank otherwise. Joins to fieldrep_place.
+	column fieldrep_place_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 56230023-b250-5d2a-b057-cea785c178e5
+		summarizeBy: none
+		sourceColumn: fieldrep_place_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Always blank: the sell-out names no Business Central customer. The key to customer, so a customer filter leaves no sell-out row, as one sales table did.
+	column customer_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: a22e038d-1132-57e6-8d34-e12de40e966a
+		summarizeBy: none
+		sourceColumn: customer_no
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sell_out = m
+		mode: import
+		queryGroup: Fact
+		source =
+				let
+				    // Query group: Fact (docs/model.md, Query groups).
+				    // The distributors' sell-out to retailers, built in the gold Lakehouse (dbo.sell_out) from the monthly files the distributors send to
+				    // Contoso on SharePoint; the files are owned by the distributors. The item match, the corrected tax_no, the place, the place
+				    // of the representatives' lines and the value at Contoso's price are set in gold.
+				    // Grain: one row per product row of a distributor's file; no key.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        o.[date]                     AS [date],
+				                        o.[item_no]                  AS [item_no],
+				                        o.[distributor]              AS [distributor],
+				                        CAST(o.[tax_no] AS BIGINT)      AS [tax_no],
+				                        CAST(o.[place_id] AS BIGINT) AS [place_id],
+				                        CAST(CAST(o.[tax_no] AS BIGINT) AS VARCHAR(20)) AS [outlet_key],
+				                        o.[document_no]              AS [document_no],
+				                        o.[quantity]                 AS [quantity],
+				                        o.[value]                    AS [value],
+				                        CAST(o.[fieldrep_place_id] AS BIGINT) AS [fieldrep_place_id],
+				                        -- the key of Contoso's customer, always blank: a customer filter leaves no sell-out row
+				                        CAST(NULL AS VARCHAR(20))    AS [customer_no]
+				                    FROM dbo.[sell_out] AS o
+				                    WHERE
+				                        -- Business rule: reporting window = full prior year + current year to date
+				                        o.[date] >= DATEFROMPARTS(YEAR(GETDATE()) - 1, 1, 1)
+				                        AND o.[date] < DATEADD(DAY, 1, CAST(GETDATE() AS DATE))
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {{"date", type date}, {"item_no", type text}, {"distributor", type text}, {"tax_no", Int64.Type}, {"place_id", Int64.Type},
+				         {"outlet_key", type text}, {"document_no", type text}, {"quantity", type number}, {"value", type number},
+				         {"fieldrep_place_id", Int64.Type}, {"customer_no", type text}},
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

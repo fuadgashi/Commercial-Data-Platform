@@ -1,0 +1,184 @@
+/// Credit notes issued to customers in the current and prior year: one row per posted credit memo line, general-ledger and item lines, from Business Central, with the line's text and its kind. The commercial credits (monthly activities, bonus, rebates) are the discount a distributor gets beyond the invoice discount.
+table credit_note
+	lineageTag: d42d2d32-b23f-535d-b6d7-dec7f483eb0e
+
+	/// Posted credit memo number.
+	column document_no
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 6c90f9fc-a872-507f-9e46-3241dee88a6c
+		summarizeBy: none
+		sourceColumn: document_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Posting date of the credit memo. Joins to date.
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		isAvailableInMdx: false
+		lineageTag: f89f852a-9411-59a7-a4b9-d104261c8d85
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Customer credited. Joins to customer and distributor.
+	column customer_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 6841ba5a-f4c9-5a2d-978d-94c303c4700c
+		summarizeBy: none
+		sourceColumn: customer_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Item of an item line; blank on a general-ledger line. Joins to item.
+	column item_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: ecc88782-457c-5282-b1f7-b1cc35fc8024
+		summarizeBy: none
+		sourceColumn: item_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Credit amount of the line, excl. VAT. Euro.
+	column amount
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: ed4cc80c-8118-5c6f-be13-792777848332
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	/// TRUE on a general-ledger line on a credit-note account (CREDIT_NOTE_ACCOUNTS of the gold notebook): the credit given as a discount (commercial activities, bonus, rebates).
+	column commercial_credit
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		isAvailableInMdx: false
+		lineageTag: 0a2d056b-54c1-5ebf-ae7e-6128e475624e
+		summarizeBy: none
+		sourceColumn: commercial_credit
+
+		annotation SummarizationSetBy = Automatic
+
+	/// TRUE when the line description says the credit is for expired products: a compensation, not a discount.
+	column expired_product
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		isAvailableInMdx: false
+		lineageTag: 957f7008-db04-5998-827d-384d30d3e551
+		summarizeBy: none
+		sourceColumn: expired_product
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The line's text in Business Central: what the credit is for. The credit-note kind is read from it.
+	column description
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: dba530f8-3702-57e7-b7d8-c66423aacb8c
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The kind of the line, read from its text (CREDIT_KIND of the gold notebook). Joins to credit_kind.
+	column credit_kind_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 2f49f381-b73e-5607-bbc3-48099e4d7b23
+		summarizeBy: none
+		sourceColumn: credit_kind_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The month the credit pays for, as its first day, read from the month named in the line's text: the year written there, or else the posting year, one year back when the month named comes after the posting month; the posting month when the text names no month. Credits for commercial activities are posted up to months after the month they pay for. Joins to date (inactive): the promotion measures count a credit by it.
+	column credit_month
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		isAvailableInMdx: false
+		lineageTag: 7f98febf-64d0-5e76-ada6-0cfbce605021
+		summarizeBy: none
+		sourceColumn: credit_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition credit_note = m
+		mode: import
+		queryGroup: Fact
+		source =
+				let
+				    // Query group: Fact (docs/model.md, Query groups).
+				    // Credit notes issued, built in the gold Lakehouse (dbo.credit_note), owned by Contoso finance / Business Central. The line types,
+				    // the credit memo types, the commercial-credit accounts, the expired-product flag, the credit kind and the credit month are set in gold.
+				    // Grain: one row per posted credit memo line of type general ledger or item; key: document_no + the line.
+				    // Credit notes carry no product on a general-ledger line, so they show per customer and month; under a product filter only the invoice discount remains.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        c.[document_no]       AS [document_no],
+				                        c.[date]              AS [date],
+				                        c.[customer_no]       AS [customer_no],
+				                        c.[item_no]           AS [item_no],
+				                        c.[amount]            AS [amount],
+				                        c.[commercial_credit] AS [commercial_credit],
+				                        c.[expired_product]   AS [expired_product],
+				                        c.[description]       AS [description],
+				                        c.[credit_kind_id]    AS [credit_kind_id],
+				                        c.[credit_month]      AS [credit_month]
+				                    FROM dbo.[credit_note] AS c
+				                    WHERE
+				                        -- Business rule: reporting window = full prior year + current year to date
+				                        c.[date] >= DATEFROMPARTS(YEAR(GETDATE()) - 1, 1, 1)
+				                        AND c.[date] < DATEADD(DAY, 1, CAST(GETDATE() AS DATE))
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"document_no", type text},
+				            {"date", type date},
+				            {"customer_no", type text},
+				            {"item_no", type text},
+				            {"amount", type number},
+				            {"commercial_credit", type logical},
+				            {"expired_product", type logical},
+				            {"description", type text},
+				            {"credit_kind_id", Int64.Type},
+				            {"credit_month", type date}
+				        },
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,69 @@
+/// The reach bands of the Reach page: a disconnected list that the band measures read through ProductsInReachBand. A product's reach is the share of the retailers with a purchase this year that bought it.
+table product_band
+	lineageTag: f83fb5cd-3d6e-5330-8cb2-f0cde6663605
+
+	/// The band's name: the share of the retailers that buy the product, in words. It is data, so it reads the same in every language, as the Value-Quantity items do.
+	column retailer_reach
+		dataType: string
+		lineageTag: 05d823f0-87b8-5edc-af44-01a332961efa
+		summarizeBy: none
+		sourceColumn: Retailer Reach
+		sortByColumn: sort
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The band's order, top to bottom. Sorts retailer_reach.
+	column sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ae68f893-50e2-57f0-9b40-e6a08029ca5b
+		summarizeBy: none
+		sourceColumn: Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The lowest reach in the band, included.
+	column low
+		dataType: double
+		isHidden
+		lineageTag: fe11fe08-2fd5-5b5f-81fa-c1d015f5522b
+		summarizeBy: none
+		sourceColumn: Low
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The highest reach of the band, excluded.
+	column high
+		dataType: double
+		isHidden
+		lineageTag: 44a526ba-32b8-5bac-8290-b5115ef1c2bc
+		summarizeBy: none
+		sourceColumn: High
+
+		annotation SummarizationSetBy = Automatic
+
+	partition product_band = m
+		mode: import
+		queryGroup: Infrastructure
+		source =
+				let
+				    // Query group: Infrastructure (docs/model.md, Query groups).
+				    // The reach bands of the Reach page - a fixed list, no source. Low is in the band, High is not.
+				    // The names say what each band holds, without judging it; they read the same for every reader.
+				    Source = #table(
+				        type table [#"Retailer Reach" = text, Sort = Int64.Type, Low = number, High = number],
+				        {
+				            {"In 75% or more of the retailers", 1, 0.75, 2},
+				            {"In 50–74% of the retailers", 2, 0.5, 0.75},
+				            {"In 25–49% of the retailers", 3, 0.25, 0.5},
+				            {"In less than 25% of the retailers", 4, 0, 0.25}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

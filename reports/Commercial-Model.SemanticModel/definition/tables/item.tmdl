@@ -1,0 +1,184 @@
+/// Items of Business Central: one row per item, with its product family and the product groups of the sales agents and of the field representatives. The one product dimension of both data sets.
+table item
+	lineageTag: ff8d9ad4-82b4-5de4-a44b-0104941b43b5
+
+	/// Business Central item number. The key the sales, stock and sell-out join to; also what a distributor's product code is mapped to.
+	column item_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 2359f554-822c-5590-a18f-378f4158ddd5
+		summarizeBy: none
+		sourceColumn: item_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Item description.
+	column description
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 647df352-5b89-5fe8-a3ea-c8e4bdc9ebf2
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The product family of the item (BC product family).
+	column product_family
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 91fbb145-9048-5ad9-a097-2b7fc9ddf475
+		summarizeBy: none
+		sourceColumn: product_family
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The item's inventory posting group (finished goods, raw material, and so on).
+	column inventory_posting_group
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: f5ccbc6e-8b74-59de-a2a0-f1ec2443c426
+		summarizeBy: none
+		sourceColumn: inventory_posting_group
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The product group of the sales agents: Focus, Standard or Other (PRODUCT_GROUP of the gold notebook).
+	column agent_group
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 6d20a048-d57b-54a7-a7e0-4acd579f35da
+		summarizeBy: none
+		sourceColumn: agent_group
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The VAT rate of the item in percent, from Business Central: the rate of the item's VAT product posting group for the distributors' accounts (VAT business posting group DOMESTIC). Read by the plan to bring its value to the basis of Sales Value.
+	column vat_percent
+		dataType: double
+		isHidden
+		formatString: 0.##
+		lineageTag: c1443004-00a8-5285-aba4-bbb6a898e971
+		summarizeBy: none
+		sourceColumn: vat_percent
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The item's product family under one name, whatever the spelling or the salt on the item card (MARKET_FAMILY of the gold notebook); the customs imports of the same family carry the same name. Blank for an item with no product family.
+	column market_family
+		dataType: string
+		lineageTag: 8da32e44-8516-52c9-bab2-98a724cbfc44
+		summarizeBy: none
+		sourceColumn: market_family
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The item's unit price on its Business Central card, without VAT: the price Business Central proposes on an invoice line. Blank when the card has no price. Euro per unit.
+	column card_unit_price
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 5415e1ba-69e4-5d73-996b-75944f24bda1
+		summarizeBy: none
+		sourceColumn: card_unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The item's unit cost on its Business Central card: the average cost of the stock now on hand, its value divided by the quantity on hand. Blank when the card has no cost. Euro per unit.
+	column card_unit_cost
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 2dbd2bcc-dcf0-52b3-9fdb-207be03152d4
+		summarizeBy: none
+		sourceColumn: card_unit_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The profit on the item's Business Central card: (unit price - unit cost) / unit price. Blank when the card has no price. Percentage.
+	column card_profit_rate
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		isAvailableInMdx: false
+		lineageTag: 984ebfb7-9203-5b4a-a565-cae136f00335
+		summarizeBy: none
+		sourceColumn: card_profit_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The product's k-means cluster on the last twelve whole months of the sell-out, by value sold and retailers reached: D the strongest (a product that nearly every retailer buys), C, B, A the weakest. Blank for a product not sold in the sell-out in that time. From the Product Cluster table, worked out at the refresh.
+	column cluster = LOOKUPVALUE( product_cluster[cluster], product_cluster[item_no], 'item'[item_no] )
+		dataType: string
+		lineageTag: 469f7218-3601-5204-a3cb-2cad692cfa95
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The product group of the field representatives: Focus, Standard or Other (PRODUCT_GROUP of the gold notebook).
+	column fieldrep_group
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 95c1ba63-e27b-54a6-8190-83df130c0fad
+		summarizeBy: none
+		sourceColumn: fieldrep_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition item = m
+		mode: import
+		queryGroup: Dimension
+		source =
+				let
+				    // Query group: Dimension (docs/model.md, Query groups).
+				    // Items of Business Central, built in the gold Lakehouse (dbo.item) with Contoso's agent and field-representative product groups,
+				    // the VAT rate for the distributors' accounts and the market family; owned by Contoso / BC. The business rules live in gold.
+				    // Grain: one row per item; key: item_no.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        i.[item_no]                 AS [item_no],
+				                        i.[description]             AS [description],
+				                        i.[product_family]            AS [product_family],
+				                        i.[inventory_posting_group] AS [inventory_posting_group],
+				                        i.[agent_group]             AS [agent_group],
+				                        i.[fieldrep_group]            AS [fieldrep_group],
+				                        i.[vat_percent]             AS [vat_percent],
+				                        i.[market_family]        AS [market_family],
+				                        i.[card_unit_price]         AS [card_unit_price],
+				                        i.[card_unit_cost]          AS [card_unit_cost],
+				                        i.[card_profit_rate]        AS [card_profit_rate]
+				                    FROM dbo.[item] AS i
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"item_no", type text},
+				            {"description", type text},
+				            {"product_family", type text},
+				            {"inventory_posting_group", type text},
+				            {"agent_group", type text},
+				            {"fieldrep_group", type text},
+				            {"vat_percent", type number},
+				            {"market_family", type text},
+				            {"card_unit_price", type number},
+				            {"card_unit_cost", type number},
+				            {"card_profit_rate", type number}
+				        },
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

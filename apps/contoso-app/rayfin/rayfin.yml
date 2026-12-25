@@ -1,0 +1,40 @@
+id: contoso-app
+name: Contoso App
+version: 1.0.0
+services:
+  auth:
+    enabled: true
+    fabric:
+      enabled: true
+    allowedRedirectUris:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+      - http://localhost:5174
+      - http://127.0.0.1:5174
+      - https://YOUR-APP.webapp.fabricapps.net
+  data:
+    enabled: false
+  storage:
+    enabled: false
+  staticHosting:
+    enabled: true
+    assetAccess: protected
+    folder: dist
+    buildCommand: npm run build:fabric
+    indexDocument: index.html
+  functions:
+    enabled: true
+    buildCommand: npm run build
+    auth:
+      type: application
+connectors:
+  - name: contoso
+    type: fabric-semanticmodel
+    config:
+      workspaceId: YOUR-REPORT-WORKSPACE-ID
+      itemId: YOUR-SEMANTIC-MODEL-ID
+    auth:
+      type: delegated
+    version: "1"
+    operations:
+      - name: executeQuery

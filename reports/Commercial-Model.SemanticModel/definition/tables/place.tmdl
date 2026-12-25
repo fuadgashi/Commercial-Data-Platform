@@ -1,0 +1,67 @@
+/// The places of the wholesale ERP, the system of Northwind Logistics, with the sales agent covering each: the place of every sell-out line and plan line, and the dimension the agents' figures are read by (every product of the place). A place with no agent shows with a blank agent. The representatives are in fieldrep_place.
+table place
+	lineageTag: 09982f77-7070-57f6-a597-4be7705b0bae
+
+	/// Id of the place in the wholesale ERP.
+	column place_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: e6b6232c-2305-5e61-b2c6-56a879806813
+		summarizeBy: none
+		sourceColumn: place_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Name of the place (city or town).
+	column place
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 971a09f2-e4f9-5882-aa0f-da7b4633e092
+		summarizeBy: none
+		sourceColumn: place
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The sales agent covering the place: AG1, AG2 and so on (TERRITORY of the gold notebook); blank when none.
+	column agent
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 6a03a02b-fbdb-5350-9215-9a23ac1c4870
+		summarizeBy: none
+		sourceColumn: agent
+
+		annotation SummarizationSetBy = Automatic
+
+	partition place = m
+		mode: import
+		queryGroup: Dimension
+		source =
+				let
+				    // Query group: Dimension (docs/model.md, Query groups).
+				    // The places with their agent, built in the gold Lakehouse (dbo.place) from the place list of the wholesale ERP and Contoso's territory
+				    // (TERRITORY in the gold notebook); owned by Contoso. Every place stays, with or without an agent, so no sell-out or plan line loses its place.
+				    // Grain: one row per place; key: Id.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        p.[place_id] AS [place_id],
+				                        p.[place]    AS [place],
+				                        p.[agent]    AS [agent]
+				                    FROM dbo.[place] AS p
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(Source, {{"place_id", Int64.Type}, {"place", type text}, {"agent", type text}}, "en-US")
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

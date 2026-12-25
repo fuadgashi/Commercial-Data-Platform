@@ -1,0 +1,69 @@
+/// The places that have a field representative, with the representative: the dimension the representatives' sales and plan are read by (fieldrep > place). A sell-out line or a plan line joins here only when it is the representative's: one of the representatives' SKUs (the representatives' SKUs of dbo.plan) in a place they cover. Every other line has no representative. place reads every line of a place; this table only the representative's (docs/business-rules.md, Plan).
+table fieldrep_place
+	lineageTag: f780d4e2-fca1-5f3e-b185-ffd9f529f34d
+
+	/// Id of the place in the wholesale ERP, the system of Northwind Logistics (place[place_id]).
+	column place_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: a1e70476-f0cf-56dc-a05e-5f7aa8e9fb1a
+		summarizeBy: none
+		sourceColumn: place_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The field representative covering the place: FR1, FR2 and so on (TERRITORY of the gold notebook).
+	column fieldrep
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 107d911c-17c7-5038-ad06-150e73a9fe1a
+		summarizeBy: none
+		sourceColumn: fieldrep
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The place (place[place]).
+	column place
+		dataType: string
+		isAvailableInMdx: false
+		lineageTag: 976f1a44-ba5a-5f46-a904-1d3b119db2f9
+		summarizeBy: none
+		sourceColumn: place
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fieldrep_place = m
+		mode: import
+		queryGroup: Dimension
+		source =
+				let
+				    // Query group: Dimension (docs/model.md, Query groups).
+				    // The places with a field representative, built in the gold Lakehouse (dbo.place) from the place list of the wholesale ERP and Contoso's
+				    // territory (TERRITORY in the gold notebook); owned by Contoso.
+				    // Grain: one row per place; key: Id.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        p.[place_id] AS [place_id],
+				                        p.[fieldrep]   AS [fieldrep],
+				                        p.[place]    AS [place]
+				                    FROM dbo.[place] AS p
+				                    -- Business rule: only the places a field representative covers
+				                    WHERE p.[fieldrep] IS NOT NULL
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(Source, {{"place_id", Int64.Type}, {"fieldrep", type text}, {"place", type text}}, "en-US")
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

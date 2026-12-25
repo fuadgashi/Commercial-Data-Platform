@@ -1,0 +1,250 @@
+/// Contoso's sell-in, one row per item line of a posted Business Central sales invoice (plus) or credit memo (minus), from the gold Lakehouse. The data set Contoso of the data_set switch.
+table sell_in
+	lineageTag: b509254c-0912-5353-905d-6677c7b250f9
+
+	/// Posting date of the invoice or credit memo. Joins to date and drives all time intelligence.
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		isAvailableInMdx: false
+		lineageTag: c52e5f52-7ca8-5a42-b654-49c3d9c5674b
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Business Central item sold. Joins to item.
+	column item_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 33ee56fe-5037-5731-bbd9-bed65d6e17ce
+		summarizeBy: none
+		sourceColumn: item_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The distributor the customer is; blank for any other customer. Joins to distributor.
+	column distributor
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 8b21c630-a9ff-53b8-9688-3688a05b5524
+		summarizeBy: none
+		sourceColumn: distributor
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Contoso's sell-to customer. Joins to customer. Business Central only.
+	column customer_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 896e6b02-c580-5b85-a8fd-025490c7fc81
+		summarizeBy: none
+		sourceColumn: customer_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Who bought: the customer number. Numeric Distribution counts it.
+	column outlet_key
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 6b1a5ab8-11b6-5904-bef1-9ed36eac5fe5
+		summarizeBy: none
+		sourceColumn: outlet_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Posted invoice or credit memo number. The grain marker for document counts.
+	column document_no
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: ffcda6e1-275a-5a7a-b69b-0d40fa65b4e7
+		summarizeBy: none
+		sourceColumn: document_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Invoice or Credit memo. A credit memo line is minus in every amount. Business Central only.
+	column document_type
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 49fdd084-7e21-53ce-abf2-260393c5d436
+		summarizeBy: none
+		sourceColumn: document_type
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The type on the credit memo header: CREDIT NOTE, INVOICE, SALE or RETURN. RETURN marks a return. Blank on an invoice. Business Central only.
+	column credit_memo_type
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 960fb0fd-8c92-5e2f-a4fa-f41807df3ade
+		summarizeBy: none
+		sourceColumn: credit_memo_type
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Packs, in the item's own unit; minus on a credit memo line.
+	column quantity
+		dataType: double
+		isHidden
+		formatString: #,0
+		isAvailableInMdx: false
+		lineageTag: 25808702-9364-56f8-b5e1-ef61f997ec37
+		summarizeBy: none
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The headline sales amount: Contoso's list price x quantity WITH VAT, before discount. Euro.
+	column list_amount_with_vat
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 6d990f12-ee67-56b8-90f9-0368cfa16e36
+		summarizeBy: none
+		sourceColumn: list_amount_with_vat
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Quantity x list price, excl. VAT, before discount. Euro.
+	column list_amount
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 0f71fd98-2fce-5b15-b5c8-6d8b3c7b201e
+		summarizeBy: none
+		sourceColumn: list_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The posted amount after line and invoice discount, excl. VAT, as Business Central posts it. Euro. Business Central only.
+	column net_amount
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 3ebd7531-6e22-5513-8a4a-20b2db724888
+		summarizeBy: none
+		sourceColumn: net_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The actual cost of the goods sold from the value ledger, excl. VAT, including cost adjustments; minus on a credit memo line. Euro. Business Central only.
+	column cost_amount
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		isAvailableInMdx: false
+		lineageTag: 7afef70f-5043-5bf1-a9a4-a38192bd719f
+		summarizeBy: none
+		sourceColumn: cost_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Always blank: Contoso's own sales name no retailer. The key to retailer, so a retailer filter leaves no sell-in row, as one sales table did.
+	column tax_no
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: c8268daf-96d6-5e21-bbf6-cbea77e970cc
+		summarizeBy: none
+		sourceColumn: tax_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Always blank: Contoso's own sales name no place. The key to place, so a place filter leaves no sell-in row, as one sales table did.
+	column place_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: 4ac1c721-6fac-513a-8221-04e6b3ea3d7d
+		summarizeBy: none
+		sourceColumn: place_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Always blank: Contoso's own sales are no representative's line. The key to fieldrep_place, so a representative filter leaves no sell-in row, as one sales table did.
+	column fieldrep_place_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		isAvailableInMdx: false
+		lineageTag: fc1d1a8b-9417-5ee7-a614-e89779972cc3
+		summarizeBy: none
+		sourceColumn: fieldrep_place_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sell_in = m
+		mode: import
+		queryGroup: Fact
+		source =
+				let
+				    // Query group: Fact (docs/model.md, Query groups).
+				    // Contoso's sell-in, built in the gold Lakehouse (dbo.sell_in) from the posted Business Central sales invoices (plus) and sales credit
+				    // memos (minus), owned by Contoso / Business Central. The list amounts, the posted net amount, the actual cost and the distributor of the
+				    // customer are set in gold.
+				    // Grain: one row per item line of a posted invoice or credit memo; key: document_type + document_no + the line.
+				    Source = Sql.Database(
+				        pServer,
+				        pDatabase,
+				        [
+				            Query = "
+				                    SELECT
+				                        s.[date]                 AS [date],
+				                        s.[item_no]              AS [item_no],
+				                        s.[distributor]          AS [distributor],
+				                        s.[customer_no]          AS [customer_no],
+				                        s.[customer_no]          AS [outlet_key],
+				                        s.[document_no]          AS [document_no],
+				                        s.[document_type]        AS [document_type],
+				                        s.[credit_memo_type]     AS [credit_memo_type],
+				                        s.[quantity]             AS [quantity],
+				                        s.[list_amount_with_vat] AS [list_amount_with_vat],
+				                        s.[list_amount]          AS [list_amount],
+				                        s.[net_amount]           AS [net_amount],
+				                        s.[cost_amount]          AS [cost_amount],
+				                        -- the keys of the sell-out's dimensions, always blank: a filter on one of them leaves no sell-in row
+				                        CAST(NULL AS BIGINT)     AS [tax_no],
+				                        CAST(NULL AS BIGINT)     AS [place_id],
+				                        CAST(NULL AS BIGINT)     AS [fieldrep_place_id]
+				                    FROM dbo.[sell_in] AS s
+				                    WHERE
+				                        -- Business rule: reporting window = full prior year + current year to date
+				                        s.[date] >= DATEFROMPARTS(YEAR(GETDATE()) - 1, 1, 1)
+				                        AND s.[date] < DATEADD(DAY, 1, CAST(GETDATE() AS DATE))
+				            ",
+				            CommandTimeout = #duration(0, 0, 30, 0)
+				        ]
+				    ),
+				    ColumnTypes = Table.TransformColumnTypes(
+				        Source,
+				        {{"date", type date}, {"item_no", type text}, {"distributor", type text}, {"customer_no", type text}, {"outlet_key", type text},
+				         {"document_no", type text}, {"document_type", type text}, {"credit_memo_type", type text}, {"quantity", type number},
+				         {"list_amount_with_vat", type number}, {"list_amount", type number}, {"net_amount", type number}, {"cost_amount", type number},
+				         {"tax_no", Int64.Type}, {"place_id", Int64.Type}, {"fieldrep_place_id", Int64.Type}},
+				        "en-US"
+				    )
+				in
+				    ColumnTypes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
